@@ -1,0 +1,27 @@
+{
+  "Nondemented / Age-Appropriate Baseline": {
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1-score": 0.9523809523809523,
+    "support": 10.0
+  },
+  "Cognitive Decline / Impairment Pattern": {
+    "precision": 1.0,
+    "recall": 0.9230769230769231,
+    "f1-score": 0.96,
+    "support": 13.0
+  },
+  "accuracy": 0.9565217391304348,
+  "macro avg": {
+    "precision": 0.9545454545454546,
+    "recall": 0.9615384615384616,
+    "f1-score": 0.9561904761904761,
+    "support": 23.0
+  },
+  "weighted avg": {
+    "precision": 0.9604743083003953,
+    "recall": 0.9565217391304348,
+    "f1-score": 0.956687370600414,
+    "support": 23.0
+  }
+}

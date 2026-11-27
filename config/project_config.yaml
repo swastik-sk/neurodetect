@@ -1,0 +1,162 @@
+# ==============================================================================
+# NEURODETECT AI - CONFIGURATION SCHEMA
+# Educational & Research Screening-Support Architecture
+# ==============================================================================
+
+project:
+  name: "NeuroDetect AI"
+  tagline: "Explainable Cognitive Assessment & Early Decline Screening Support"
+  version: "1.0.0"
+  academic_context: "Undergraduate CSE/AI-ML Capstone & Educational Demonstration"
+  disclaimer: >
+    NeuroDetect AI is an educational and research-oriented machine-learning system.
+    It demonstrates dataset exploration, preprocessing, model evaluation, and explainable AI.
+    IT IS NOT A CERTIFIED MEDICAL DEVICE AND DOES NOT PROVIDE MEDICAL DIAGNOSES,
+    CLINICAL PROGNOSES, OR TREATMENT DECISIONS.
+
+dataset:
+  name: "OASIS-2: Longitudinal MRI & Cognitive Data in Older Adults"
+  source: "Open Access Series of Imaging Studies (OASIS)"
+  source_url: "https://www.oasis-brains.org/"
+  citation: "Marcus, D.S., et al. (2010). Open Access Series of Imaging Studies: Longitudinal MRI Data in Nondemented and Demented Older Adults. Journal of Cognitive Neuroscience, 22(12), 2677-2684."
+  default_sample_path: "data/sample/educational_oasis_sample.csv"
+  raw_path: "data/raw/oasis_longitudinal.csv"
+  design_type: "Longitudinal (Repeated visits per participant)"
+
+target:
+  column: "Group"
+  description: "Cognitive assessment status group categorized according to research protocol"
+  binary_classification: true
+  positive_class_label: "Cognitive Decline / Impairment Pattern"
+  negative_class_label: "Nondemented / Age-Appropriate Baseline"
+  # Mapping from OASIS Group categories to binary target (0: Nondemented, 1: Cognitive Decline / Impairment)
+  mapping:
+    "Nondemented": 0
+    "Demented": 1
+    "Converted": 1
+  classes:
+    - "Nondemented"
+    - "Cognitive Decline"
+
+identifiers:
+  participant_id: "Subject ID"
+  visit_id: "MRI ID"
+  visit_number: "Visit"
+
+# Features explicitly excluded to prevent data leakage and confounding
+excluded_columns:
+  CDR: "Clinical Dementia Rating - outcome-derived clinical assessment; constitutes direct target leakage"
+  Subject ID: "Participant identifier - non-generalizable tracking metadata"
+  MRI ID: "Imaging scan identifier - metadata"
+  Hand: "Handedness - invariant across cohort (all subjects right-handed)"
+  MR Delay: "Visit delay in days - post-hoc longitudinal tracking variable"
+
+features:
+  numerical:
+    - name: "Age"
+      unit: "years"
+      min_value: 50.0
+      max_value: 100.0
+      default_value: 73.0
+      step: 1.0
+      description: "Age at cognitive and neuroimaging assessment"
+      clinical_rationale: "Chronological age is the primary epidemiological risk factor for cognitive decline."
+
+    - name: "EDUC"
+      unit: "years of education"
+      min_value: 1.0
+      max_value: 25.0
+      default_value: 14.0
+      step: 1.0
+      description: "Total completed years of formal education"
+      clinical_rationale: "Educational attainment serves as a primary proxy for cognitive reserve theory."
+
+    - name: "SES"
+      unit: "Hollingshead index (1-5)"
+      min_value: 1.0
+      max_value: 5.0
+      default_value: 2.0
+      step: 1.0
+      description: "Socioeconomic status (1=Highest, 5=Lowest)"
+      clinical_rationale: "Correlates with healthcare access, nutrition, and environmental factors."
+
+    - name: "MMSE"
+      unit: "points (0-30)"
+      min_value: 0.0
+      max_value: 30.0
+      default_value: 28.0
+      step: 1.0
+      description: "Mini-Mental State Examination score"
+      clinical_rationale: "Standardized cognitive screening instrument assessing orientation, memory, and attention."
+
+    - name: "eTIV"
+      unit: "mm³"
+      min_value: 1000.0
+      max_value: 2200.0
+      default_value: 1480.0
+      step: 10.0
+      description: "Estimated Total Intracranial Volume"
+      clinical_rationale: "Provides individual premorbid cranial baseline to normalize volumetric loss."
+
+    - name: "nWBV"
+      unit: "fraction (0.0-1.0)"
+      min_value: 0.60
+      max_value: 0.90
+      default_value: 0.74
+      step: 0.01
+      description: "Normalized Whole Brain Volume (brain volume / eTIV ratio)"
+      clinical_rationale: "Reflects progressive neurodegenerative parenchymal tissue atrophy."
+
+    - name: "ASF"
+      unit: "scaling ratio"
+      min_value: 0.80
+      max_value: 1.80
+      default_value: 1.20
+      step: 0.01
+      description: "Atlas Scaling Factor"
+      clinical_rationale: "Volumetric scaling factor calculated for stereotaxic space coregistration."
+
+  categorical:
+    - name: "M/F"
+      description: "Biological sex"
+      allowed_values:
+        - "M"
+        - "F"
+      default_value: "F"
+      clinical_rationale: "Accounts for sex-specific longevity and neuroanatomical baseline differences."
+
+modeling:
+  random_seed: 42
+  test_size: 0.20
+  cv_folds: 5
+  group_by_participant: true
+  imputation:
+    numerical_strategy: "median"
+    categorical_strategy: "most_frequent"
+  scaling: "standard"
+  candidate_models:
+    logistic_regression:
+      penalty: "l2"
+      C: 1.0
+      solver: "lbfgs"
+      max_iter: 1000
+      class_weight: "balanced"
+    random_forest:
+      n_estimators: 100
+      max_depth: 5
+      min_samples_split: 4
+      class_weight: "balanced"
+      random_state: 42
+
+explainability:
+  permutation_n_repeats: 15
+  random_state: 42
+
+artifacts:
+  model_path: "models/neurodetect_pipeline.joblib"
+  metadata_path: "models/model_metadata.json"
+  metrics_path: "reports/evaluation_metrics.json"
+  classification_report_path: "reports/classification_report.json"
+  confusion_matrix_path: "reports/confusion_matrix.json"
+  eda_summary_path: "reports/eda_summary.json"
+  figures_dir: "reports/figures"

@@ -1,0 +1,296 @@
+{
+  "dataset_shape": {
+    "rows": 135,
+    "columns": 15
+  },
+  "column_types": {
+    "Subject ID": "str",
+    "MRI ID": "str",
+    "Group": "str",
+    "Visit": "int64",
+    "MR Delay": "int64",
+    "M/F": "str",
+    "Hand": "str",
+    "Age": "int64",
+    "EDUC": "int64",
+    "SES": "float64",
+    "MMSE": "float64",
+    "CDR": "float64",
+    "eTIV": "int64",
+    "nWBV": "float64",
+    "ASF": "float64"
+  },
+  "missing_values": {
+    "Subject ID": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "MRI ID": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Group": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Visit": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "MR Delay": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "M/F": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Hand": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Age": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "EDUC": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "SES": {
+      "count": 5,
+      "percentage": 3.7
+    },
+    "MMSE": {
+      "count": 1,
+      "percentage": 0.74
+    },
+    "CDR": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "eTIV": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "nWBV": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "ASF": {
+      "count": 0,
+      "percentage": 0.0
+    }
+  },
+  "duplicate_rows": 0,
+  "target_distribution": {
+    "counts": {
+      "Demented": 63,
+      "Nondemented": 59,
+      "Converted": 13
+    },
+    "percentages": {
+      "Demented": 46.67,
+      "Nondemented": 43.7,
+      "Converted": 9.63
+    }
+  },
+  "numerical_summaries": {
+    "Age": {
+      "mean": 74.015,
+      "std": 8.046,
+      "min": 62.0,
+      "q25": 67.0,
+      "median": 74.0,
+      "q75": 81.0,
+      "max": 88.0,
+      "skew": 0.161
+    },
+    "EDUC": {
+      "mean": 14.904,
+      "std": 3.282,
+      "min": 8.0,
+      "q25": 12.0,
+      "median": 16.0,
+      "q75": 18.0,
+      "max": 20.0,
+      "skew": -0.114
+    },
+    "SES": {
+      "mean": 3.031,
+      "std": 1.263,
+      "min": 1.0,
+      "q25": 2.0,
+      "median": 3.0,
+      "q75": 4.0,
+      "max": 5.0,
+      "skew": 0.223
+    },
+    "MMSE": {
+      "mean": 24.082,
+      "std": 5.354,
+      "min": 14.0,
+      "q25": 19.0,
+      "median": 26.5,
+      "q75": 29.0,
+      "max": 30.0,
+      "skew": -0.573
+    },
+    "eTIV": {
+      "mean": 1451.556,
+      "std": 174.478,
+      "min": 1115.0,
+      "q25": 1340.0,
+      "median": 1424.0,
+      "q75": 1579.0,
+      "max": 1836.0,
+      "skew": 0.326
+    },
+    "nWBV": {
+      "mean": 0.735,
+      "std": 0.043,
+      "min": 0.643,
+      "q25": 0.704,
+      "median": 0.731,
+      "q75": 0.762,
+      "max": 0.827,
+      "skew": 0.2
+    },
+    "ASF": {
+      "mean": 1.361,
+      "std": 0.162,
+      "min": 1.061,
+      "q25": 1.234,
+      "median": 1.368,
+      "q75": 1.454,
+      "max": 1.747,
+      "skew": 0.143
+    }
+  },
+  "categorical_summaries": {
+    "M/F": {
+      "F": 68,
+      "M": 67
+    }
+  },
+  "outlier_diagnostics": {
+    "Age": {
+      "iqr": 14.0,
+      "lower_bound": 46.0,
+      "upper_bound": 102.0,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "EDUC": {
+      "iqr": 6.0,
+      "lower_bound": 3.0,
+      "upper_bound": 27.0,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "SES": {
+      "iqr": 2.0,
+      "lower_bound": -1.0,
+      "upper_bound": 7.0,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "MMSE": {
+      "iqr": 10.0,
+      "lower_bound": 4.0,
+      "upper_bound": 44.0,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "eTIV": {
+      "iqr": 239.0,
+      "lower_bound": 981.5,
+      "upper_bound": 1937.5,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "nWBV": {
+      "iqr": 0.058,
+      "lower_bound": 0.618,
+      "upper_bound": 0.848,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "ASF": {
+      "iqr": 0.22,
+      "lower_bound": 0.904,
+      "upper_bound": 1.784,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    }
+  },
+  "correlation_matrix": {
+    "Age": {
+      "Age": 1.0,
+      "EDUC": 0.081,
+      "SES": -0.109,
+      "MMSE": -0.167,
+      "eTIV": 0.036,
+      "nWBV": -0.075,
+      "ASF": -0.065
+    },
+    "EDUC": {
+      "Age": 0.081,
+      "EDUC": 1.0,
+      "SES": -0.016,
+      "MMSE": 0.003,
+      "eTIV": 0.091,
+      "nWBV": -0.181,
+      "ASF": -0.078
+    },
+    "SES": {
+      "Age": -0.109,
+      "EDUC": -0.016,
+      "SES": 1.0,
+      "MMSE": -0.068,
+      "eTIV": -0.255,
+      "nWBV": -0.019,
+      "ASF": 0.274
+    },
+    "MMSE": {
+      "Age": -0.167,
+      "EDUC": 0.003,
+      "SES": -0.068,
+      "MMSE": 1.0,
+      "eTIV": 0.158,
+      "nWBV": 0.669,
+      "ASF": -0.135
+    },
+    "eTIV": {
+      "Age": 0.036,
+      "EDUC": 0.091,
+      "SES": -0.255,
+      "MMSE": 0.158,
+      "eTIV": 1.0,
+      "nWBV": 0.208,
+      "ASF": -0.991
+    },
+    "nWBV": {
+      "Age": -0.075,
+      "EDUC": -0.181,
+      "SES": -0.019,
+      "MMSE": 0.669,
+      "eTIV": 0.208,
+      "nWBV": 1.0,
+      "ASF": -0.188
+    },
+    "ASF": {
+      "Age": -0.065,
+      "EDUC": -0.078,
+      "SES": 0.274,
+      "MMSE": -0.135,
+      "eTIV": -0.991,
+      "nWBV": -0.188,
+      "ASF": 1.0
+    }
+  },
+  "data_quality_observations": [
+    "SES contains missing values typical of aging cohorts; handled via median imputation.",
+    "Dataset exhibits longitudinal structure with 135 total visits across 75 participants. Participant-grouped splitting is essential to prevent patient-level leakage."
+  ]
+}

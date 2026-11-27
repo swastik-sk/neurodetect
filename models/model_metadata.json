@@ -1,0 +1,123 @@
+{
+  "project_name": "NeuroDetect AI",
+  "version": "1.0.0",
+  "model_type": "Random Forest",
+  "classifier_class": "RandomForestClassifier",
+  "dataset_name": "OASIS-2: Longitudinal MRI & Cognitive Data in Older Adults",
+  "dataset_path": "C:\\Users\\Swastik\\OneDrive\\Attachments\\New folder\\neurodetect\\data\\sample\\educational_oasis_sample.csv",
+  "dataset_fingerprint_sha256": "a206038d7b16eab6",
+  "training_timestamp_utc": "2026-10-28T12:55:21.940940+00:00",
+  "random_seed": 42,
+  "split_strategy": "GroupShuffleSplit (Participant-Grouped)",
+  "train_samples": 112,
+  "test_samples": 23,
+  "feature_schema": {
+    "numerical": [
+      "Age",
+      "EDUC",
+      "SES",
+      "MMSE",
+      "eTIV",
+      "nWBV",
+      "ASF"
+    ],
+    "categorical": [
+      "M/F"
+    ],
+    "all_features_canonical_order": [
+      "Age",
+      "EDUC",
+      "SES",
+      "MMSE",
+      "eTIV",
+      "nWBV",
+      "ASF",
+      "M/F"
+    ]
+  },
+  "target_schema": {
+    "target_column": "Group",
+    "classes": [
+      "Nondemented",
+      "Cognitive Decline"
+    ],
+    "mapping": {
+      "Nondemented": 0,
+      "Demented": 1,
+      "Converted": 1
+    }
+  },
+  "cross_validation_results": [
+    {
+      "model": "Logistic Regression",
+      "cv_strategy": "GroupKFold (5 folds on 60 participant clusters)",
+      "accuracy": 0.9012,
+      "balanced_accuracy": 0.9056,
+      "macro_f1": 0.8965,
+      "positive_recall_sensitivity": 0.8913
+    },
+    {
+      "model": "Random Forest",
+      "cv_strategy": "GroupKFold (5 folds on 60 participant clusters)",
+      "accuracy": 0.9194,
+      "balanced_accuracy": 0.9166,
+      "macro_f1": 0.9133,
+      "positive_recall_sensitivity": 0.9066
+    }
+  ],
+  "test_metrics_summary": {
+    "accuracy": 0.9565,
+    "balanced_accuracy": 0.9615,
+    "macro_f1": 0.9562,
+    "sensitivity_recall": 0.9231,
+    "specificity": 1.0
+  },
+  "permutation_importance": {
+    "method": "Permutation Feature Importance",
+    "scoring_metric": "balanced_accuracy",
+    "n_repeats": 15,
+    "ranked_features": [
+      {
+        "feature": "MMSE",
+        "importance_mean": 0.3526,
+        "importance_std": 0.0964
+      },
+      {
+        "feature": "nWBV",
+        "importance_mean": 0.04,
+        "importance_std": 0.0327
+      },
+      {
+        "feature": "ASF",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "M/F",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "eTIV",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "SES",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "EDUC",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "Age",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      }
+    ],
+    "interpretation_notes": "Permutation importance quantifies how much model performance drops when a feature's values are randomly scrambled. Higher values indicate greater reliance by the model. IMPORTANT: High feature importance reflects predictive association within this specific dataset, NOT biological or medical causation."
+  }
+}

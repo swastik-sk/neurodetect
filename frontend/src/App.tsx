@@ -1,0 +1,256 @@
+import { useState } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { Sidebar } from './components/Sidebar';
+import { Navbar } from './components/Navbar';
+import { LandingPage } from './pages/LandingPage';
+import { AuthPage } from './pages/AuthPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { EEGAnalysisPage } from './pages/EEGAnalysisPage';
+import { SignalVisualizationPage } from './pages/SignalVisualizationPage';
+import { ResultsPage } from './pages/ResultsPage';
+import { HistoryPage } from './pages/HistoryPage';
+import { PatientsPage } from './pages/PatientsPage';
+import { AboutPage } from './pages/AboutPage';
+import { SettingsPage } from './pages/SettingsPage';
+import type {
+  AnalysisRecord,
+  AnalysisResultDetails,
+  PageView,
+} from './types';
+import {
+  INITIAL_RECORDS,
+  SAMPLE_RESULT_CLASS_A,
+  SAMPLE_RESULT_CLASS_B,
+} from './data/sampleData';
+
+// ── App shell wired with auth ─────────────────────────────────────────────────
+
+function AppShell() {
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
+
+  // Page routing
+  const [currentPage, setCurrentPage] = useState<PageView>('landing');
+  const [showAuth, setShowAuth] = useState(false);
+
+  // Analysis state
+  const [records, setRecords] = useState<AnalysisRecord[]>(INITIAL_RECORDS);
+  const [currentResult, setCurrentResult] = useState<AnalysisResultDetails>(SAMPLE_RESULT_CLASS_A);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // ── Auth handlers ───────────────────────────────────────────────────────────
+
+  const handleGetStarted = () => {
+    if (isAuthenticated) {
+      setCurrentPage('dashboard');
+    } else {
+      setShowAuth(true);
+    }
+  };
+
+  const handleAuthSuccess = () => {
+    setShowAuth(false);
+    setCurrentPage('dashboard');
+    showToast(`Welcome back, ${user?.name ?? 'Researcher'}!`);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setCurrentPage('landing');
+    showToast('You have been signed out.');
+  };
+
+  // ── Analysis handlers ───────────────────────────────────────────────────────
+
+  const handleAnalysisComplete = (result: AnalysisResultDetails) => {
+    setCurrentResult(result);
+    const newRecord: AnalysisRecord = {
+      id: result.recordId,
+      subjectId: result.subjectId,
+      date: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      duration: '10 min',
+      samplingRate: 256,
+      channelsCount: 16,
+      status: 'Completed',
+      result: result.predictedClass,
+      confidence: result.confidenceScore,
+      modelName: result.modelUsed,
+      notes: result.classDescription,
+    };
+    setRecords((prev) => [newRecord, ...prev]);
+    showToast(`Analysis completed for ${result.subjectId}!`);
+    setCurrentPage('results');
+  };
+
+  const handleSelectRecord = (record: AnalysisRecord) => {
+    if (record.result === 'Model Class B') {
+      setCurrentResult({ ...SAMPLE_RESULT_CLASS_B, recordId: record.id, subjectId: record.subjectId });
+    } else {
+      setCurrentResult({ ...SAMPLE_RESULT_CLASS_A, recordId: record.id, subjectId: record.subjectId });
+    }
+  };
+
+  const handleDeleteRecord = (id: string) => {
+    setRecords((prev) => prev.filter((r) => r.id !== id));
+    showToast(`Record ${id} deleted.`);
+  };
+
+  const handleSelectSubject = (subjectId: string, age: number, gender: string) => {
+    showToast(`Selected ${subjectId} (${age}y, ${gender}) for analysis.`);
+  };
+
+  // ── Route mapping ───────────────────────────────────────────────────────────
+
+  const pageTitles: Record<PageView, string> = {
+    landing: 'Home',
+    dashboard: 'Clinical Overview & Surveillance',
+    analysis: 'EEG Signal Conditioning & ML Pipeline',
+    visualization: '10-20 Electrophysiological Waveform Station',
+    results: 'Spectral Biomarkers & Classification Results',
+    history: 'Longitudinal Analysis Archive',
+    patients: 'Research Cohort Registry',
+    about: 'Scientific Foundations & Ethical Safeguards',
+    settings: 'Signal Filtering & Engine Parameters',
+  };
+
+  if (currentPage === 'landing') {
+    return (
+      <LandingPage
+        onGetStarted={handleGetStarted}
+        onNavigatePage={(p: PageView) => setCurrentPage(p)}
+        onSignIn={() => setShowAuth(true)}
+      />
+    );
+  }
+
+  return (
+    <div
+      className="flex min-h-screen relative"
+      style={{
+        backgroundColor: '#F6F4EF',
+        color: '#353A36',
+        fontFamily: "'Inter', sans-serif",
+      }}
+    >
+      {/* Editorial Navigation Sidebar */}
+      <Sidebar
+        currentPage={currentPage}
+        onNavigate={(page) => {
+          setCurrentPage(page);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onLogout={handleLogout}
+        user={user}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <Navbar
+          pageTitle={pageTitles[currentPage] || 'Workstation'}
+          user={user}
+        />
+
+        <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
+          {currentPage === 'dashboard' && (
+            <DashboardPage
+              records={records}
+              onNavigatePage={(p) => setCurrentPage(p)}
+              onSelectRecord={(r) => {
+                handleSelectRecord(r);
+                setCurrentPage('results');
+              }}
+            />
+          )}
+
+          {currentPage === 'analysis' && (
+            <EEGAnalysisPage
+              onAnalysisComplete={handleAnalysisComplete}
+              onNavigatePage={(p) => setCurrentPage(p)}
+            />
+          )}
+
+          {currentPage === 'visualization' && (
+            <SignalVisualizationPage
+              onNavigatePage={(p) => setCurrentPage(p)}
+            />
+          )}
+
+          {currentPage === 'results' && (
+            <ResultsPage
+              result={currentResult}
+              onNavigatePage={(p) => setCurrentPage(p)}
+            />
+          )}
+
+          {currentPage === 'history' && (
+            <HistoryPage
+              records={records}
+              onSelectRecord={(r) => {
+                handleSelectRecord(r);
+                setCurrentPage('results');
+              }}
+              onDeleteRecord={handleDeleteRecord}
+              onNavigatePage={(p) => setCurrentPage(p)}
+            />
+          )}
+
+          {currentPage === 'patients' && (
+            <PatientsPage
+              onNavigatePage={(p) => setCurrentPage(p)}
+              onSelectSubject={handleSelectSubject}
+            />
+          )}
+
+          {currentPage === 'about' && (
+            <AboutPage onNavigatePage={(p) => setCurrentPage(p)} />
+          )}
+
+          {currentPage === 'settings' && <SettingsPage />}
+        </main>
+      </div>
+
+      {/* Authentication Modal */}
+      {showAuth && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#353A36]/40 backdrop-blur-xs p-4">
+          <AuthPage
+            onCancel={() => setShowAuth(false)}
+            onSuccess={handleAuthSuccess}
+          />
+        </div>
+      )}
+
+      {/* Editorial Toast Banner */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom duration-200">
+          <div
+            className="flex items-center gap-3 px-4 py-2.5 shadow-md text-xs font-['Inter',sans-serif]"
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #789483',
+              color: '#353A36',
+            }}
+          >
+            <span
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ backgroundColor: '#5D8277' }}
+            />
+            <span>{toastMessage}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
+  );
+}
+export default App;

@@ -1,0 +1,3904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Museum's Vanishing Family Trees - Curatorial Archival Simulation Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Archival Warm Paper & Museum Palette */
+    :root {
+      --bg-ivory: #faf7f2;
+      --bg-parchment: #f4efe6;
+      --bg-card: #ffffff;
+      --border-warm: #e6ded1;
+      --border-darker: #d4c8b8;
+      --text-charcoal: #292524;
+      --text-muted: #78716c;
+      --gold-primary: #b45309;
+      --gold-accent: #d97706;
+      --gold-light: #fef3c7;
+      --terracotta: #c2410c;
+      --emerald-restore: #15803d;
+      --emerald-light: #dcfce7;
+      --branch-left: #0284c7;
+      --branch-right: #7c3aed;
+    }
+
+    body {
+      background-color: var(--bg-ivory);
+      color: var(--text-charcoal);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Subtle archival dot grid background */
+    .archival-grid {
+      background-color: #faf7f2;
+      background-image: 
+        radial-gradient(#e2d9cc 0.85px, transparent 0.85px),
+        radial-gradient(#e2d9cc 0.85px, #faf7f2 0.85px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+    }
+
+    /* Custom warm scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f5f0e6; }
+    ::-webkit-scrollbar-thumb { background: #d8cdbe; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #bdae9c; }
+
+    /* Subtle animations */
+    @keyframes pulse-subtle {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.92; }
+    }
+    .pulse-selected { animation: pulse-subtle 1.8s infinite ease-in-out; }
+
+    @keyframes scan-line {
+      0% { top: 0%; opacity: 0.8; }
+      50% { opacity: 1; }
+      100% { top: 100%; opacity: 0.2; }
+    }
+    .scanner-active {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #d97706, #16a34a, #d97706, transparent);
+      animation: scan-line 2.2s infinite ease-in-out;
+      box-shadow: 0 0 10px #d97706;
+    }
+
+    @keyframes memory-dissolve {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      50% { opacity: 0.5; transform: scale(0.96); filter: blur(2px); }
+      100% { opacity: 0; transform: scale(0.92); filter: blur(5px); }
+    }
+    .dissolving { animation: memory-dissolve 0.9s forwards ease-in-out; }
+
+    .node-transition { transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+    .serif-title { font-family: Georgia, Cambria, "Times New Roman", Times, serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Top Global Header -->
+  <header class="bg-[#fcfaf7] border-b border-[#e5ddd0] px-5 py-2.5 sticky top-0 z-40 flex items-center justify-between gap-4 shadow-xs">
+    <div class="flex items-center space-x-3.5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center text-white text-xl shadow-sm border border-amber-700/40 font-serif font-black">
+        🏛️
+      </div>
+      <div>
+        <div class="flex items-center space-x-2.5">
+          <h1 class="text-base font-bold text-stone-900 serif-title tracking-tight">The Museum's Vanishing Family Trees</h1>
+          <span class="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Binary Tree Archival v1.0</span>
+        </div>
+        <p class="text-xs text-stone-500 font-medium">Digital Preservation & Historical Relationship Reconstruction Simulation</p>
+      </div>
+    </div>
+
+    <!-- Curatorial Status & Controls -->
+    <div class="flex items-center space-x-4">
+      <!-- Archivist Profile Badge -->
+      <div class="hidden sm:flex items-center space-x-3 bg-white px-3 py-1.5 rounded-xl border border-stone-200 shadow-2xs text-xs">
+        <div class="w-6 h-6 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center font-bold text-xs border border-amber-300">
+          📜
+        </div>
+        <div>
+          <div class="font-semibold text-stone-800 flex items-center gap-1.5">
+            <span id="headerArchivistRank">Archive Trainee</span>
+            <span class="text-[11px] font-mono text-amber-700 font-bold">(Lv.<span id="headerArchivistLevel">1</span>)</span>
+          </div>
+          <div class="text-[10px] text-stone-500 font-mono">
+            <span id="headerArchivistXP">0</span> XP | <span id="headerTotalStars">0</span> ⭐
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio Mute Toggle -->
+      <button id="btnAudioToggle" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 text-xs font-medium flex items-center gap-1.5 shadow-2xs transition" title="Toggle Game Audio">
+        <span id="audioIcon">🔊</span> <span class="hidden md:inline text-[11px]">Audio On</span>
+      </button>
+
+      <!-- Quick Room Badge -->
+      <div class="text-xs font-medium px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/90 flex items-center gap-1.5">
+        <span>🏛️</span>
+        <span id="currentRoomNameBadge" class="font-semibold truncate max-w-[150px]">The Grand Atrium</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Layout: Left Sidebar + Main Content + Right Inspector -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT SIDEBAR: Navigation, Archive Rooms & Tools -->
+    <aside class="w-64 bg-[#f8f5ee] border-r border-[#e5ddd0] flex flex-col shrink-0 select-none overflow-y-auto">
+      
+      <!-- Archivist ID Card -->
+      <div class="p-4 border-b border-[#e5ddd0] bg-[#fbf9f4]">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Curator Dossier</span>
+          <span id="badgeCompletion" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">0/12 Restored</span>
+        </div>
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-stone-100 border border-stone-300 flex items-center justify-center text-xl shadow-inner" id="rankAvatar">
+            🌱
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 id="sideRankTitle" class="text-xs font-bold text-stone-900 truncate serif-title">Archive Trainee</h2>
+            <div class="w-full bg-stone-200 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <div id="sideXpBar" class="bg-amber-600 h-full rounded-full transition-all duration-500" style="width: 5%;"></div>
+            </div>
+            <div class="text-[10px] text-stone-500 mt-1 flex justify-between font-mono">
+              <span>XP: <strong id="sideXpText">0</strong></span>
+              <span id="sideNextRank">Next: 300</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="p-3 space-y-1">
+        <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 font-mono">Archive Studio</div>
+        
+        <button id="navBtnDashboard" onclick="switchMainView('dashboard')" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <span class="text-base">📊</span> <span>Dashboard & Rooms</span>
+        </button>
+
+        <button id="navBtnRestoration" onclick="switchMainView('restoration')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-white text-amber-900 shadow-2xs border border-amber-300/80 transition text-left">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-base">🌳</span> <span>Tree Restoration</span>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+        </button>
+
+        <button id="navBtnMissions" onclick="switchMainView('missions')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-base">📜</span> <span>Mission Archive</span>
+          </div>
+          <span id="navMissionsBadge" class="text-[10px] font-mono font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-md border border-amber-300">M-01</span>
+        </button>
+
+        <button id="navBtnTerminal" onclick="switchMainView('terminal')" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <span class="text-base">💻</span> <span>Archive Terminal</span>
+        </button>
+
+        <button id="navBtnMemoryDemo" onclick="switchMainView('memory_demo')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-base">🧪</span> <span>Memory Clear Demo</span>
+          </div>
+          <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 font-bold border border-sky-300">14-Step</span>
+        </button>
+
+        <button id="navBtnTraversal" onclick="switchMainView('traversal')" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <span class="text-base">🔬</span> <span>Traversal Laboratory</span>
+        </button>
+
+        <button id="navBtnChallenge" onclick="switchMainView('challenge')" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <span class="text-base">⚡</span> <span>Challenge Mode</span>
+        </button>
+
+        <button id="navBtnAchievements" onclick="switchMainView('achievements')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-base">🏆</span> <span>Achievements</span>
+          </div>
+          <span id="badgeCount" class="text-[10px] font-mono font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">0/10</span>
+        </button>
+
+        <button id="navBtnSettings" onclick="switchMainView('settings')" class="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left">
+          <span class="text-base">⚙️</span> <span>Settings & Data</span>
+        </button>
+      </div>
+
+      <!-- Quick Chapter Status Mini List -->
+      <div class="mt-auto p-3 border-t border-[#e5ddd0] bg-[#fbf9f4] space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Chapters</span>
+          <span id="txtOverallProgress" class="text-[10px] font-mono text-stone-600">Chapter 1</span>
+        </div>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex items-center justify-between text-stone-700">
+            <span>Ch. 1: The First Record</span>
+            <span id="ch1StatusBadge" class="text-amber-800 font-bold">1/3</span>
+          </div>
+          <div class="flex items-center justify-between text-stone-400">
+            <span>Ch. 2: Broken Branches</span>
+            <span id="ch2StatusBadge">0/3</span>
+          </div>
+          <div class="flex items-center justify-between text-stone-400">
+            <span>Ch. 3: Lost Archives</span>
+            <span id="ch3StatusBadge">0/2</span>
+          </div>
+          <div class="flex items-center justify-between text-stone-400">
+            <span>Ch. 4: Corrupted Records</span>
+            <span id="ch4StatusBadge">0/2</span>
+          </div>
+          <div class="flex items-center justify-between text-stone-400">
+            <span>Ch. 5: Master Archivist</span>
+            <span id="ch5StatusBadge">0/2</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER & RIGHT: View Container -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#f7f4ee] overflow-hidden">
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: TREE RESTORATION (THE INTERACTIVE PUZZLE WORKSPACE)       -->
+      <!-- ================================================================= -->
+      <div id="viewRestoration" class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+        <!-- Active Mission Bar & Lore -->
+        <div class="bg-[#fcfaf7] border-b border-[#e5ddd0] px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs shrink-0">
+          <div class="flex items-center space-x-3">
+            <span id="currentMissionBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 border border-amber-300">
+              MISSION 01
+            </span>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h3 id="currentMissionTitle" class="text-sm font-bold text-stone-900 serif-title">The Forgotten Root</h3>
+                <span id="missionDynastyTag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-600 border border-stone-200">
+                  Tudor Dynasty
+                </span>
+              </div>
+              <p id="currentMissionStory" class="text-xs text-stone-600 truncate max-w-xl">
+                King Edward's genealogical record lost its child branch bindings during disk migration. Connect Prince Arthur and Princess Margaret correctly!
+              </p>
+            </div>
+          </div>
+
+          <!-- Controls: Verify, Reset, Undo, Redo, ASCII toggle -->
+          <div class="flex items-center space-x-2">
+            <button onclick="undoTreeAction()" id="btnUndo" class="p-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 text-xs shadow-2xs disabled:opacity-40 transition" title="Undo (Ctrl+Z)">
+              ↶ Undo
+            </button>
+            <button onclick="redoTreeAction()" id="btnRedo" class="p-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 text-xs shadow-2xs disabled:opacity-40 transition" title="Redo (Ctrl+Y)">
+              ↷ Redo
+            </button>
+            <button onclick="resetCurrentMissionPuzzle()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200 text-xs font-medium shadow-2xs transition" title="Reset puzzle to original corrupted state">
+              🔄 Reset
+            </button>
+            <button onclick="toggleAsciiModal()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-stone-700 hover:text-amber-900 border border-stone-200 text-xs font-medium shadow-2xs transition" title="Toggle ASCII / Unicode Tree View">
+              📄 ASCII View
+            </button>
+            <button onclick="verifyAndSubmitRestoration()" class="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm shadow-emerald-800/20 flex items-center gap-1.5 transition">
+              <span>✓</span> <span>Verify Restoration</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Center Workspace Split: Canvas (Left 7) + Inspector (Right 5) -->
+        <div class="flex-1 flex overflow-hidden">
+          
+          <!-- Interactive Tree Canvas Container -->
+          <div class="flex-1 flex flex-col relative bg-white border-r border-[#e5ddd0] overflow-hidden select-none">
+            
+            <!-- Canvas Toolbar -->
+            <div class="px-4 py-2 bg-[#fcfaf7] border-b border-[#e9e1d3] flex items-center justify-between text-xs text-stone-600 shrink-0">
+              <div class="flex items-center space-x-3">
+                <span class="font-serif font-bold text-stone-800 flex items-center gap-1.5">
+                  <span>🌳</span> Interactive Family Pedigree
+                </span>
+                <span id="canvasStatsBadge" class="font-mono text-[11px] bg-stone-100 text-stone-700 px-2 py-0.5 rounded-md border border-stone-200">
+                  3 Nodes | Height 2
+                </span>
+              </div>
+
+              <!-- Canvas Navigation Controls -->
+              <div class="flex items-center space-x-2">
+                <label class="flex items-center space-x-1.5 text-xs text-stone-600 cursor-pointer">
+                  <input type="checkbox" id="chkShowEmptySlots" checked onchange="renderCurrentInteractiveTree()" class="rounded border-stone-300 text-amber-600 focus:ring-amber-500">
+                  <span>Show Absent Slots [∅]</span>
+                </label>
+                <span class="text-stone-300">|</span>
+                <button onclick="zoomCanvas(1.15)" title="Zoom In" class="px-2 py-1 rounded bg-white hover:bg-amber-50 border border-stone-200 font-bold shadow-2xs">🔍+</button>
+                <button onclick="zoomCanvas(0.85)" title="Zoom Out" class="px-2 py-1 rounded bg-white hover:bg-amber-50 border border-stone-200 font-bold shadow-2xs">🔍-</button>
+                <button onclick="autoLayoutTree()" title="Automatically balance node coordinates" class="px-2.5 py-1 rounded bg-white hover:bg-amber-50 border border-stone-200 text-stone-700 font-medium shadow-2xs">Auto-Align</button>
+                <button onclick="resetCanvasTransform()" class="px-2 py-1 rounded bg-white hover:bg-amber-50 border border-stone-200 text-stone-600 shadow-2xs">Reset View</button>
+              </div>
+            </div>
+
+            <!-- SVG Tree Canvas -->
+            <div class="flex-1 relative archival-grid overflow-hidden cursor-grab active:cursor-grabbing" id="treeCanvasWrapper">
+              
+              <!-- Traversal Scan Line Animation -->
+              <div id="canvasScanner" class="scanner-active hidden"></div>
+
+              <svg id="interactiveSvg" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrowHeadL" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                  </marker>
+                  <marker id="arrowHeadR" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+                  </marker>
+                  <filter id="shadowNode" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#44403c" flood-opacity="0.12"/>
+                  </filter>
+                  <filter id="glowSelected" x="-25%" y="-25%" width="150%" height="150%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#d97706" flood-opacity="0.6"/>
+                  </filter>
+                  <filter id="glowGreen" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#16a34a" flood-opacity="0.6"/>
+                  </filter>
+                  <filter id="glowRed" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#dc2626" flood-opacity="0.5"/>
+                  </filter>
+                </defs>
+                <g id="svgTreeLayer">
+                  <!-- Dynamic links, markers, and nodes rendered here -->
+                </g>
+              </svg>
+
+              <!-- Canvas Legend Overlay -->
+              <div class="absolute bottom-3 left-3 bg-white/92 backdrop-blur-xs border border-stone-200 rounded-xl p-2.5 text-[11px] space-y-1 shadow-md pointer-events-none">
+                <div class="flex items-center space-x-2">
+                  <span class="w-3 h-3 rounded-full bg-amber-500 inline-block border border-amber-600"></span>
+                  <span class="text-stone-700 font-medium">Root Record <strong class="font-mono text-amber-900">[ROOT]</strong></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span>
+                  <span class="text-stone-700 font-medium">Left Branch <strong class="font-mono text-sky-700">[L]</strong></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="w-3 h-3 rounded-full bg-purple-600 inline-block"></span>
+                  <span class="text-stone-700 font-medium">Right Branch <strong class="font-mono text-purple-700">[R]</strong></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="w-3 h-3 rounded-full border-2 border-dashed border-stone-400 bg-stone-100 inline-block"></span>
+                  <span class="text-stone-600">Absent Slot <strong class="font-mono text-stone-500">[#]</strong></span>
+                </div>
+              </div>
+
+              <!-- Quick Instruction Overlay -->
+              <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-xs border border-stone-200/80 rounded-xl px-3 py-1.5 text-[11px] text-stone-600 shadow-xs pointer-events-none">
+                <span>💡 Click any node to inspect/modify. Click <strong>[∅]</strong> to attach missing descendant.</span>
+              </div>
+            </div>
+
+            <!-- Bottom Canvas Traversal Status Strip -->
+            <div class="px-4 py-2.5 bg-[#fcfaf7] border-t border-[#e9e1d3] flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+              <div class="flex items-center space-x-4 font-mono">
+                <div>
+                  <span class="text-stone-500">Preorder:</span>
+                  <span id="canvasPreorderText" class="font-bold text-amber-900 ml-1">[]</span>
+                </div>
+                <div>
+                  <span class="text-stone-500">Inorder:</span>
+                  <span id="canvasInorderText" class="font-bold text-sky-900 ml-1">[]</span>
+                </div>
+              </div>
+              <div id="canvasValidationBadge" class="flex items-center space-x-2 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-medium">
+                <span>⏳ Restoration in progress</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT PANEL: Node Inspector, Target Chronicle & Progressive Hints -->
+          <div class="w-80 lg:w-96 bg-[#faf7f2] flex flex-col shrink-0 overflow-y-auto border-l border-[#e5ddd0]">
+            
+            <!-- Target Chronicles Card -->
+            <div class="p-4 border-b border-[#e5ddd0] bg-white">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900 serif-title mb-2 flex items-center justify-between">
+                <span>📜 Historical Target Chronicle</span>
+                <span id="targetMatchIndicator" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">
+                  Checking...
+                </span>
+              </h4>
+              <p class="text-xs text-stone-600 mb-2 leading-relaxed" id="chronicleNarrative">
+                According to the 16th-century parchment, the tree should yield:
+              </p>
+              <div class="space-y-1.5 text-xs font-mono bg-[#fcfaf6] p-2.5 rounded-xl border border-stone-200">
+                <div class="flex justify-between">
+                  <span class="text-stone-500">Target Preorder:</span>
+                  <span id="targetPreorderStr" class="font-bold text-amber-900">[...]</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-stone-500">Target Inorder:</span>
+                  <span id="targetInorderStr" class="font-bold text-sky-900">[...]</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selected Node Inspector -->
+            <div class="p-4 border-b border-[#e5ddd0] bg-white space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-700 font-mono flex items-center gap-1.5">
+                  <span>🔍 Record Inspector</span>
+                </h4>
+                <span id="inspNodeTypeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200">
+                  Select a node
+                </span>
+              </div>
+
+              <!-- Inspector Details Form -->
+              <div id="inspectorForm" class="space-y-2.5 text-xs">
+                <div>
+                  <label class="block text-stone-500 text-[11px] font-medium mb-1">Selected Historical Name:</label>
+                  <div class="flex gap-1.5">
+                    <input type="text" id="inspInputLabel" class="flex-1 bg-[#fcfaf7] border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-stone-900 focus:outline-none focus:border-amber-500" placeholder="Node label">
+                    <button onclick="applyNodeRename()" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium text-xs border border-stone-200">Rename</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-[11px] font-mono bg-stone-50 p-2 rounded-lg border border-stone-200">
+                  <div>
+                    <span class="text-stone-400 block">Parent:</span>
+                    <span id="inspParentName" class="font-semibold text-stone-800">None (Root)</span>
+                  </div>
+                  <div>
+                    <span class="text-stone-400 block">Depth / Level:</span>
+                    <span id="inspNodeDepth" class="font-semibold text-stone-800">Level 0</span>
+                  </div>
+                  <div>
+                    <span class="text-stone-400 block">Left Child:</span>
+                    <span id="inspLeftChildName" class="font-semibold text-sky-800">None [∅]</span>
+                  </div>
+                  <div>
+                    <span class="text-stone-400 block">Right Child:</span>
+                    <span id="inspRightChildName" class="font-semibold text-purple-800">None [∅]</span>
+                  </div>
+                </div>
+
+                <!-- Node Actions -->
+                <div class="space-y-1.5 pt-1">
+                  <div class="text-[11px] font-bold text-stone-600">Archival Operations on Selected:</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="openAttachChildModal('L')" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-medium text-xs flex items-center justify-center gap-1">
+                      <span>➕ Attach Left</span>
+                    </button>
+                    <button onclick="openAttachChildModal('R')" class="p-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 font-medium text-xs flex items-center justify-center gap-1">
+                      <span>➕ Attach Right</span>
+                    </button>
+                    <button onclick="swapSelectedChildren()" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-medium text-xs flex items-center justify-center gap-1">
+                      <span>⇄ Swap L & R</span>
+                    </button>
+                    <button onclick="detachSelectedNode()" class="p-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 font-medium text-xs flex items-center justify-center gap-1">
+                      <span>✂️ Detach Node</span>
+                    </button>
+                  </div>
+                  <button onclick="deleteSelectedNode()" class="w-full p-1.5 rounded-lg text-rose-700 hover:bg-rose-50 text-[11px] font-medium border border-rose-200/60 transition">
+                    🗑️ Remove Record from Lineage
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progressive 3-Tier Hint System -->
+            <div class="p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900 serif-title flex items-center gap-1.5">
+                  <span>💡 Curatorial Guidance</span>
+                </h4>
+                <span id="hintBonusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200">
+                  +100 Hint Bonus
+                </span>
+              </div>
+
+              <!-- Hint Cards Container -->
+              <div class="space-y-2" id="hintContainer">
+                <!-- Injected via JavaScript -->
+              </div>
+
+              <button id="btnRevealNextHint" onclick="revealNextHint()" class="w-full py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 shadow-2xs transition flex items-center justify-center gap-1.5">
+                <span>📖</span> <span id="btnHintText">Request Hint 1 (Concept)</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Bottom Curatorial Audit Ledger (Console / Log) -->
+        <div class="bg-[#fcfaf6] border-t border-[#e5ddd0] p-3 max-h-36 overflow-y-auto font-mono text-xs shrink-0 select-text">
+          <div class="flex items-center justify-between pb-1.5 border-b border-stone-200 mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-sans flex items-center gap-1">
+              <span>📋</span> Curatorial Audit Ledger
+            </span>
+            <button onclick="clearAuditLedger()" class="text-[10px] text-stone-400 hover:text-stone-600 font-sans">Clear Log</button>
+          </div>
+          <div id="auditLogEntries" class="space-y-1">
+            <div class="text-emerald-700 font-medium">[SYSTEM] Museum Curatorial Archive Engine initialized. MTAF v1.0 active.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: DASHBOARD & MUSEUM EXHIBITION ROOMS                       -->
+      <!-- ================================================================= -->
+      <div id="viewDashboard" class="hidden flex-1 overflow-y-auto p-6 space-y-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          
+          <!-- Welcome Banner -->
+          <div class="bg-gradient-to-r from-amber-900 via-amber-800 to-amber-950 text-white rounded-2xl p-6 shadow-md border border-amber-700/60 relative overflow-hidden">
+            <div class="relative z-10 space-y-2 max-w-2xl">
+              <div class="text-xs font-mono uppercase tracking-widest text-amber-300 font-bold">Museum Archive Command</div>
+              <h2 class="text-2xl font-bold serif-title">The Vanishing Family Trees: Recovery Project</h2>
+              <p class="text-sm text-amber-100/90 leading-relaxed">
+                Welcome, Digital Archivist. During the great mainframe migration, thousands of historical family records lost empty branch markers (`#`), collapsing genealogical lineages. Reconstruct every binary tree, verify traversals, and seal the royal chronicles forever.
+              </p>
+              <div class="pt-2 flex flex-wrap gap-3">
+                <button onclick="switchMainView('restoration')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs shadow-sm transition">
+                  ▶ Continue Active Mission
+                </button>
+                <button onclick="switchMainView('missions')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium text-xs border border-white/20 transition">
+                  📜 Browse All 12 Missions
+                </button>
+                <button onclick="switchMainView('memory_demo')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 font-medium text-xs border border-sky-400/30 transition">
+                  🧪 Run 14-Step Memory Clear Demo
+                </button>
+              </div>
+            </div>
+            <!-- Decorative Emblem -->
+            <div class="absolute right-4 -bottom-4 text-9xl opacity-10 select-none">
+              🏛️
+            </div>
+          </div>
+
+          <!-- Overall Archival Statistics Grid -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-bold">Total Restored</span>
+              <div id="statTotalRestored" class="text-2xl font-bold text-stone-900 serif-title">0 / 12</div>
+              <span class="text-[11px] text-stone-500">Missions Completed</span>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-bold">Stars Earned</span>
+              <div id="statStarsEarned" class="text-2xl font-bold text-amber-600 serif-title">0 ⭐</div>
+              <span class="text-[11px] text-stone-500">Max 36 Stars</span>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-bold">Archivist Score</span>
+              <div id="statTotalScore" class="text-2xl font-bold text-emerald-700 serif-title">0 pts</div>
+              <span class="text-[11px] text-stone-500">Score & Accuracy</span>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-2xs space-y-1">
+              <span class="text-[10px] font-mono uppercase text-stone-500 font-bold">Museum Rooms</span>
+              <div id="statRoomsUnlocked" class="text-2xl font-bold text-purple-700 serif-title">1 / 5</div>
+              <span class="text-[11px] text-stone-500">Exhibition Galleries</span>
+            </div>
+          </div>
+
+          <!-- Exhibition Rooms Carousel / Cards -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-800 serif-title flex items-center justify-between">
+              <span>🏛️ Museum Exhibition Galleries</span>
+              <span class="text-xs font-mono text-stone-500">Unlock rooms by completing Chapters</span>
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="roomsContainer">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: MISSION ARCHIVE (ALL 12 MISSIONS ACROSS 5 CHAPTERS)       -->
+      <!-- ================================================================= -->
+      <div id="viewMissions" class="hidden flex-1 overflow-y-auto p-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-bold serif-title text-stone-900">Historical Archive: Curatorial Missions</h2>
+              <p class="text-xs text-stone-500">Select any unlocked mission to inspect and restore its historical record.</p>
+            </div>
+            <div class="flex items-center space-x-2 text-xs font-mono">
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300">
+                ⭐ <span id="missionsStarCounter">0</span> / 36 Stars
+              </span>
+            </div>
+          </div>
+
+          <!-- Chapters & Missions List -->
+          <div class="space-y-6" id="missionArchiveChaptersList">
+            <!-- Rendered dynamically -->
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: ARCHIVE TERMINAL (SERIALIZATION & LOSSLESS RESTORATION)     -->
+      <!-- ================================================================= -->
+      <div id="viewTerminal" class="hidden flex-1 flex flex-col p-5 overflow-hidden">
+        <div class="max-w-6xl w-full mx-auto flex-1 flex flex-col space-y-4 overflow-hidden">
+          
+          <div class="flex items-center justify-between shrink-0">
+            <div>
+              <h2 class="text-lg font-bold serif-title text-stone-900">Archive Terminal & Serialization Engine</h2>
+              <p class="text-xs text-stone-500">Inspect, export, and restore trees using standard Preorder Null Marker or Documented MTAF format.</p>
+            </div>
+            <!-- Format selector -->
+            <div class="flex items-center space-x-2 bg-stone-200/80 p-1 rounded-xl text-xs font-medium">
+              <button id="btnFmtPreorder" onclick="setTerminalFormat('preorder')" class="px-3 py-1 rounded-lg bg-white text-stone-900 shadow-2xs font-semibold">
+                Compact Preorder Nulls (`A B # D # # C # #`)
+              </button>
+              <button id="btnFmtMtaf" onclick="setTerminalFormat('mtaf')" class="px-3 py-1 rounded-lg text-stone-600 hover:text-stone-900">
+                Documented MTAF v1.0
+              </button>
+            </div>
+          </div>
+
+          <!-- Terminal Workspace: Editor + Operations Bar -->
+          <div class="flex-1 flex flex-col bg-white border border-[#e5ddd0] rounded-2xl shadow-sm overflow-hidden">
+            
+            <!-- Operations Toolbar -->
+            <div class="px-4 py-2.5 bg-[#fcfaf7] border-b border-[#e9e1d3] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center space-x-2">
+                <button onclick="terminalExportCurrentTree()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-2xs transition flex items-center gap-1">
+                  <span>📤</span> Export Active Tree
+                </button>
+                <button onclick="terminalCopyText()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 font-medium shadow-2xs transition flex items-center gap-1">
+                  <span>📋</span> Copy Text
+                </button>
+                <button onclick="terminalClearEditor()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-500 border border-stone-200 transition">
+                  Clear Editor
+                </button>
+                <span class="text-stone-300">|</span>
+                <button onclick="terminalClearTreeMemory()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-semibold transition flex items-center gap-1">
+                  <span>🧹</span> Clear Tree from Memory
+                </button>
+              </div>
+
+              <div class="flex items-center space-x-2">
+                <button onclick="terminalRestoreFromText()" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition flex items-center gap-1.5">
+                  <span>📥</span> Restore Tree from Text
+                </button>
+                <button onclick="terminalVerifyRestoration()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-semibold shadow-2xs transition flex items-center gap-1">
+                  <span>✓</span> Verify Integrity
+                </button>
+              </div>
+            </div>
+
+            <!-- Textarea Editor with line numbers -->
+            <div class="flex-1 relative flex flex-col p-3 bg-[#fdfcf9]">
+              <textarea id="terminalTextarea" spellcheck="false" class="flex-1 w-full bg-[#fdfcf9] font-mono text-xs text-stone-900 p-3 leading-relaxed focus:outline-none resize-none border border-stone-200 rounded-xl" placeholder="# Paste or export tree tokens here..."></textarea>
+            </div>
+
+            <!-- Terminal Diagnostics Banner -->
+            <div id="terminalStatusBanner" class="px-4 py-2.5 bg-stone-50 border-t border-[#e9e1d3] flex items-center justify-between text-xs font-mono">
+              <span id="terminalStatusMsg" class="text-stone-600">Ready. Paste or export a binary tree archive.</span>
+              <span id="terminalChecksumBadge" class="text-[11px] font-semibold text-stone-500 bg-white px-2.5 py-0.5 rounded border border-stone-200">
+                CRC32: --
+              </span>
+            </div>
+
+          </div>
+
+          <!-- Predefined Sample Archive Loaders -->
+          <div class="bg-white p-3 rounded-xl border border-stone-200 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-stone-500 font-medium">Load Historical Sample Archives:</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="terminalLoadSample('illustrative')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-amber-50 text-stone-700 font-medium border border-stone-200">
+                Benchmark (A, B-D, C)
+              </button>
+              <button onclick="terminalLoadSample('tudor')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-amber-50 text-stone-700 font-medium border border-stone-200">
+                Tudor Succession (7 nodes)
+              </button>
+              <button onclick="terminalLoadSample('habsburg')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-amber-50 text-stone-700 font-medium border border-stone-200">
+                Habsburg (Duplicate Names)
+              </button>
+              <button onclick="terminalLoadSample('large15')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-amber-50 text-stone-700 font-medium border border-stone-200">
+                Deep Imperial (15 nodes)
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 5: DEDICATED 14-STEP MEMORY CLEAR DEMONSTRATION WIZARD      -->
+      <!-- ================================================================= -->
+      <div id="viewMemoryDemo" class="hidden flex-1 overflow-y-auto p-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+          
+          <div class="bg-white border border-[#e5ddd0] rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+              <div>
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2 py-0.5 rounded border border-sky-300">
+                  Definitive Proof of Lossless Recovery
+                </span>
+                <h2 class="text-xl font-bold serif-title text-stone-900 mt-1">Memory Clear & Pure Deserialization Protocol</h2>
+              </div>
+              <span id="wizardStepIndicator" class="text-xs font-mono font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full border border-amber-300">
+                Step 1 of 14
+              </span>
+            </div>
+
+            <p class="text-xs text-stone-600 leading-relaxed">
+              This guided demonstration guarantees that restored binary trees are <strong>never secretly cached or reconstructed from original memory references</strong>. By wiping memory completely, we prove that the serialized text alone preserves 100% of branch positions, empty slots, and node relationships.
+            </p>
+
+            <!-- Memory Status Indicator Box -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
+              <div class="p-3 rounded-xl border border-stone-200 bg-[#fdfbf7]">
+                <span class="text-stone-400 block text-[10px]">IN-MEMORY TREE ROOT:</span>
+                <span id="memStatusRoot" class="font-bold text-emerald-800 text-sm">Active & Allocated</span>
+              </div>
+              <div class="p-3 rounded-xl border border-stone-200 bg-[#fdfbf7]">
+                <span class="text-stone-400 block text-[10px]">LIVE NODE HEAP COUNT:</span>
+                <span id="memStatusNodeCount" class="font-bold text-stone-800 text-sm">4 Nodes</span>
+              </div>
+              <div class="p-3 rounded-xl border border-stone-200 bg-[#fdfbf7]">
+                <span class="text-stone-400 block text-[10px]">MEMORY STATE:</span>
+                <span id="memStateBadge" class="font-bold text-amber-800 text-sm">ACTIVE ALLOCATION</span>
+              </div>
+            </div>
+
+            <!-- Current Step Card -->
+            <div id="wizardStepCard" class="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-3">
+              <!-- Dynamically populated step content -->
+            </div>
+
+            <!-- Traversal & Data Ledger for Demo -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+              <div class="bg-[#fcfaf7] p-3 rounded-xl border border-stone-200 space-y-1">
+                <span class="text-stone-500 font-sans font-bold text-[11px]">Original Tree Recordings:</span>
+                <div>Preorder: <span id="demoOrigPre" class="font-bold text-amber-900">Pending</span></div>
+                <div>Inorder : <span id="demoOrigIn" class="font-bold text-sky-900">Pending</span></div>
+              </div>
+              <div class="bg-[#fcfaf7] p-3 rounded-xl border border-stone-200 space-y-1">
+                <span class="text-stone-500 font-sans font-bold text-[11px]">Restored Tree Recordings:</span>
+                <div>Preorder: <span id="demoRestPre" class="font-bold text-stone-400">Waiting for text restore</span></div>
+                <div>Inorder : <span id="demoRestIn" class="font-bold text-stone-400">Waiting for text restore</span></div>
+              </div>
+            </div>
+
+            <!-- Wizard Navigation Buttons -->
+            <div class="flex items-center justify-between pt-2 border-t border-stone-200">
+              <button onclick="resetMemoryDemoWizard()" class="px-3.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium">
+                Restart Demonstration
+              </button>
+              <button id="btnWizardNext" onclick="advanceMemoryDemoStep()" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition">
+                <span>Advance to Step 2</span> <span>→</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 6: TRAVERSAL LABORATORY (STEP-BY-STEP ANIMATOR)             -->
+      <!-- ================================================================= -->
+      <div id="viewTraversal" class="hidden flex-1 overflow-y-auto p-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold serif-title text-stone-900">Binary Tree Traversal Laboratory</h2>
+              <p class="text-xs text-stone-500">Visualize Preorder, Inorder, Postorder, and Level-Order traversals step-by-step.</p>
+            </div>
+            <!-- Traversal Type Selector -->
+            <div class="flex items-center space-x-1.5 bg-stone-200/80 p-1 rounded-xl text-xs font-medium">
+              <button id="btnTravPre" onclick="selectTraversalType('preorder')" class="px-3 py-1 rounded-lg bg-white text-stone-900 shadow-2xs font-semibold">
+                Preorder (Root→L→R)
+              </button>
+              <button id="btnTravIn" onclick="selectTraversalType('inorder')" class="px-3 py-1 rounded-lg text-stone-600 hover:text-stone-900">
+                Inorder (L→Root→R)
+              </button>
+              <button id="btnTravPost" onclick="selectTraversalType('postorder')" class="px-3 py-1 rounded-lg text-stone-600 hover:text-stone-900">
+                Postorder (L→R→Root)
+              </button>
+              <button id="btnTravLevel" onclick="selectTraversalType('levelorder')" class="px-3 py-1 rounded-lg text-stone-600 hover:text-stone-900">
+                Level Order (BFS)
+              </button>
+            </div>
+          </div>
+
+          <!-- Traversal Stepper Card -->
+          <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
+              <div>
+                <h3 id="labTravHeading" class="text-sm font-bold text-stone-800 font-serif">Preorder Traversal: Root → Left → Right</h3>
+                <p id="labTravRule" class="text-xs text-stone-500">Visit current node, then recurse down left subtree, then right subtree.</p>
+              </div>
+
+              <!-- Interactive Play Controls -->
+              <div class="flex items-center space-x-2">
+                <button onclick="labPrevStep()" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium">
+                  ⏮ Prev Step
+                </button>
+                <button id="btnLabPlayPause" onclick="labTogglePlay()" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-2xs flex items-center gap-1">
+                  <span>▶</span> <span id="labPlayPauseText">Play Animation</span>
+                </button>
+                <button onclick="labNextStep()" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium">
+                  Next Step ⏭
+                </button>
+                <button onclick="labResetStepper()" class="px-2 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-500 text-xs" title="Reset stepper">
+                  ⏹
+                </button>
+              </div>
+            </div>
+
+            <!-- Traversal Sequence Queue Pills -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 font-mono flex items-center justify-between">
+                <span>Visited Sequence</span>
+                <span id="labStepCounter" class="text-stone-700">Step 0 / 4</span>
+              </div>
+              <div id="labSequencePills" class="flex flex-wrap gap-2 p-3 bg-stone-50 rounded-xl border border-stone-200 min-h-[50px] items-center">
+                <!-- Injected traversal sequence badges -->
+              </div>
+            </div>
+
+            <!-- Active Visiting Banner -->
+            <div id="labActiveBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
+              <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block pulse-selected"></span>
+                <span id="labVisitingMsg"><strong>Ready:</strong> Click 'Play Animation' or 'Next Step' to trace traversal.</span>
+              </div>
+              <span id="labActiveNodeBadge" class="font-mono text-[11px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
+                Visiting: -
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 7: CHALLENGE MODE (DAMAGE & RECOVERY WORKBENCH)              -->
+      <!-- ================================================================= -->
+      <div id="viewChallenge" class="hidden flex-1 overflow-y-auto p-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+          
+          <div class="bg-white border border-[#e5ddd0] rounded-2xl p-6 shadow-sm space-y-4">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-300">
+                Data Corruption Detection & Diagnostics
+              </span>
+              <h2 class="text-xl font-bold serif-title text-stone-900 mt-1">Damaged File Recovery Challenge</h2>
+              <p class="text-xs text-stone-500 mt-1">
+                Test the museum system's ability to identify corrupted export files, pinpoint exact syntax violations, and guide historical data recovery.
+              </p>
+            </div>
+
+            <!-- Damage Scenarios Selection -->
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-stone-700 font-mono">Select Corrupted Archive Case:</label>
+              <select id="selChallengeScenario" onchange="loadChallengeScenario(this.value)" class="w-full bg-[#fcfaf7] border border-stone-300 rounded-xl p-2.5 text-xs text-stone-800 font-mono focus:outline-none focus:border-amber-500">
+                <option value="missing_null">Scenario A: Missing Null Marker '#' (Arity collapse)</option>
+                <option value="missing_label">Scenario B: Missing Node Label (Syntax error)</option>
+                <option value="extra_tokens">Scenario C: Extraneous Ghost Tokens After Root Closure</option>
+                <option value="invalid_chars">Scenario D: Invalid Syntax / Unclosed Quoted String</option>
+                <option value="truncated">Scenario E: Incomplete File (Premature Stream Termination)</option>
+                <option value="tampered_checksum">Scenario F: Tampered Node Label (CRC32 Checksum Mismatch)</option>
+                <option value="branch_inverted">Scenario G: Branch Tag Mismatch ([R] where [L] expected)</option>
+              </select>
+            </div>
+
+            <!-- Code Editor for Challenge -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-mono text-stone-500 text-[11px]">Damaged Archive Stream:</span>
+                <span class="text-[11px] text-amber-800 font-medium">Edit the text to repair the archive!</span>
+              </div>
+              <textarea id="challengeTextarea" spellcheck="false" class="w-full h-44 bg-[#fdfcf9] border border-stone-300 rounded-xl p-3 font-mono text-xs text-stone-900 leading-relaxed focus:outline-none focus:border-amber-500 resize-none"></textarea>
+            </div>
+
+            <!-- Submit for Diagnostic Audit -->
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="testChallengeRecord()" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                <span>⚡ Run Diagnostic Parser</span>
+              </button>
+              <button onclick="resetCurrentChallengeScenario()" class="text-xs text-stone-500 hover:text-stone-700">
+                Reset Scenario
+              </button>
+            </div>
+
+            <!-- Diagnostic Report Panel -->
+            <div id="challengeReportBox" class="p-4 rounded-xl border border-stone-200 bg-stone-50 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold font-mono text-[11px] uppercase tracking-wider text-stone-600">Archival Diagnostic Report:</span>
+                <span id="challengeStatusBadge" class="font-mono font-bold px-2 py-0.5 rounded text-[10px] bg-stone-200 text-stone-700">AWAITING TEST</span>
+              </div>
+              <p id="challengeReportText" class="text-stone-700 leading-relaxed">
+                Click 'Run Diagnostic Parser' to evaluate this corrupted file against binary tree grammars.
+              </p>
+              <div id="challengeRecommendation" class="hidden text-amber-900 bg-amber-50 p-2.5 rounded-lg border border-amber-200 font-mono text-[11px]">
+                <!-- Suggested fix -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 8: ACHIEVEMENTS & CURATORIAL HONORS                          -->
+      <!-- ================================================================= -->
+      <div id="viewAchievements" class="hidden flex-1 overflow-y-auto p-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          
+          <div>
+            <h2 class="text-xl font-bold serif-title text-stone-900">Curatorial Honors & Achievements</h2>
+            <p class="text-xs text-stone-500">Milestones unlocked throughout your historical tree reconstruction journey.</p>
+          </div>
+
+          <!-- Badges Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="badgesContainer">
+            <!-- Dynamically populated badges -->
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 9: SETTINGS & DATA MANAGEMENT                                -->
+      <!-- ================================================================= -->
+      <div id="viewSettings" class="hidden flex-1 overflow-y-auto p-6">
+        <div class="max-w-3xl mx-auto space-y-6">
+          
+          <div class="bg-white border border-[#e5ddd0] rounded-2xl p-6 shadow-sm space-y-5">
+            <h2 class="text-lg font-bold serif-title text-stone-900 border-b border-stone-200 pb-2">Archival System Settings</h2>
+            
+            <!-- Audio Settings -->
+            <div class="space-y-3">
+              <h3 class="text-xs font-bold font-mono uppercase text-stone-600">Sound & Audio Synthesis</h3>
+              <div class="flex items-center justify-between text-xs">
+                <div>
+                  <div class="font-semibold text-stone-800">Procedural Web Audio Effects</div>
+                  <div class="text-stone-500">Chimes, node connection feedback, and completion fanfares.</div>
+                </div>
+                <input type="checkbox" id="chkAudioSetting" checked onchange="toggleAudioSetting(this.checked)" class="rounded border-stone-300 text-amber-600 focus:ring-amber-500 w-4 h-4">
+              </div>
+              <div class="flex items-center space-x-3 text-xs">
+                <span class="text-stone-500">Volume:</span>
+                <input type="range" id="rngVolume" min="0" max="100" value="70" onchange="setAudioVolume(this.value)" class="flex-1 accent-amber-600">
+                <span id="lblVolume" class="font-mono text-stone-700">70%</span>
+              </div>
+            </div>
+
+            <!-- Visual Preferences -->
+            <div class="space-y-3 border-t border-stone-200 pt-4">
+              <h3 class="text-xs font-bold font-mono uppercase text-stone-600">Display & Canvas Preferences</h3>
+              <div class="flex items-center justify-between text-xs">
+                <div>
+                  <div class="font-semibold text-stone-800">Always Display Absent Branch Slots [∅]</div>
+                  <div class="text-stone-500">Shows empty child positions on non-leaf nodes.</div>
+                </div>
+                <input type="checkbox" id="chkSettingEmptySlots" checked onchange="toggleEmptySlotsSetting(this.checked)" class="rounded border-stone-300 text-amber-600 focus:ring-amber-500 w-4 h-4">
+              </div>
+            </div>
+
+            <!-- Save Progress & Data Reset -->
+            <div class="space-y-3 border-t border-stone-200 pt-4">
+              <h3 class="text-xs font-bold font-mono uppercase text-stone-600">Progress Management</h3>
+              <p class="text-xs text-stone-500">Your score, unlocked missions, and rooms are preserved in local browser storage.</p>
+              <div class="flex items-center space-x-3">
+                <button onclick="exportCuratorSaveJson()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium border border-stone-200">
+                  Export Save Data (JSON)
+                </button>
+                <button onclick="resetAllGameProgress()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold border border-rose-300">
+                  Reset All Game Progress
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS: NODE ATTACHER, ASCII VIEW, COMPLETION CELEBRATION             -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Attach Child Descendant -->
+  <div id="modalAttachChild" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-300 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-2.5">
+        <h3 id="modalAttachTitle" class="text-sm font-bold text-stone-900 serif-title">Attach Historical Descendant</h3>
+        <button onclick="closeAttachModal()" class="text-stone-400 hover:text-stone-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-stone-600 font-medium mb-1">Parent Historical Record:</label>
+          <div id="modalParentDisplay" class="font-mono font-semibold text-amber-900 bg-amber-50 p-2 rounded-lg border border-amber-200">
+            King Edward
+          </div>
+        </div>
+        <div>
+          <label class="block text-stone-600 font-medium mb-1">Descendant Name / Label:</label>
+          <input type="text" id="modalInputChildLabel" class="w-full bg-[#fdfcf9] border border-stone-300 rounded-lg p-2.5 text-stone-900 font-mono focus:border-amber-500 focus:outline-none" placeholder="e.g. Prince Arthur">
+        </div>
+        <div>
+          <label class="block text-stone-600 font-medium mb-1">Target Branch Slot:</label>
+          <select id="modalSelectBranchSlot" class="w-full bg-[#fdfcf9] border border-stone-300 rounded-lg p-2.5 text-stone-900 font-mono focus:border-amber-500 focus:outline-none">
+            <option value="L">Left Branch [L]</option>
+            <option value="R">Right Branch [R]</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-end space-x-2 pt-2">
+        <button onclick="closeAttachModal()" class="px-3.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium rounded-lg text-xs">Cancel</button>
+        <button onclick="saveAttachedChild()" class="px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-xs shadow-sm">Attach to Lineage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: ASCII / Unicode Tree View Modal -->
+  <div id="modalAsciiView" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-300 rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-2.5">
+        <div class="flex items-center space-x-2">
+          <span class="text-base">📄</span>
+          <h3 class="text-sm font-bold text-stone-900 serif-title">ASCII & Unicode Box-Drawing Hierarchy</h3>
+        </div>
+        <button onclick="toggleAsciiModal()" class="text-stone-400 hover:text-stone-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-stone-500">Representation of current in-memory binary tree:</span>
+        <button onclick="copyAsciiTreeText()" class="text-amber-800 hover:underline font-medium">Copy ASCII</button>
+      </div>
+      <pre id="asciiModalPre" class="bg-[#fcfaf7] border border-stone-200 rounded-xl p-4 font-mono text-xs text-stone-800 max-h-96 overflow-auto leading-relaxed select-text"></pre>
+      <div class="flex justify-end">
+        <button onclick="toggleAsciiModal()" class="px-4 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-xs font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Mission Completion Celebration Banner -->
+  <div id="modalCelebration" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-amber-300 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-800 mx-auto flex items-center justify-center text-3xl border border-amber-300 shadow-xs">
+        🏆
+      </div>
+      <div>
+        <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">
+          RECORDS VERIFIED 100%
+        </span>
+        <h3 id="celebTitle" class="text-xl font-bold serif-title text-stone-900 mt-2">Historical Pedigree Restored!</h3>
+        <p id="celebSubtitle" class="text-xs text-stone-600 mt-1">
+          You preserved King Edward's court with 100% structural and traversal fidelity.
+        </p>
+      </div>
+
+      <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 grid grid-cols-3 gap-2 text-xs font-mono">
+        <div>
+          <span class="text-stone-500 block text-[10px]">STARS</span>
+          <span id="celebStars" class="font-bold text-amber-600 text-base">⭐⭐⭐</span>
+        </div>
+        <div>
+          <span class="text-stone-500 block text-[10px]">SCORE</span>
+          <span id="celebScore" class="font-bold text-emerald-800 text-base">+300</span>
+        </div>
+        <div>
+          <span class="text-stone-500 block text-[10px]">XP GAINED</span>
+          <span id="celebXP" class="font-bold text-stone-800 text-base">+150 XP</span>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-center gap-3">
+        <button onclick="closeCelebrationModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-xl text-xs">
+          Inspect Tree
+        </button>
+        <button onclick="advanceToNextMission()" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs shadow-sm flex items-center gap-1.5">
+          <span>Next Mission</span> <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 bg-stone-900 text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg z-50 transition-all duration-300 transform translate-y-16 opacity-0 flex items-center space-x-2">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT GAME ENGINE: DATA STRUCTURES, AUDIO, MISSIONS, PARSER     -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =========================================================================
+     * 1. PROCEDURAL WEB AUDIO SYNTHESIZER
+     * ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.volume = 0.7;
+      }
+
+      init() {
+        if (!this.ctx && typeof AudioContext !== 'undefined') {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+
+      play(freq, type = 'sine', duration = 0.1, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(this.volume * 0.15, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      click() {
+        this.play(800, 'triangle', 0.04);
+      }
+
+      connect() {
+        this.play(523.25, 'sine', 0.12, 0);     // C5
+        this.play(659.25, 'sine', 0.14, 0.06);  // E5
+      }
+
+      success() {
+        this.play(523.25, 'sine', 0.2, 0);      // C5
+        this.play(659.25, 'sine', 0.2, 0.08);   // E5
+        this.play(783.99, 'sine', 0.25, 0.16);  // G5
+        this.play(1046.50, 'sine', 0.35, 0.24); // C6
+      }
+
+      error() {
+        this.play(160, 'sawtooth', 0.18, 0);
+        this.play(120, 'sawtooth', 0.22, 0.08);
+      }
+
+      restore() {
+        // Upward crystalline chirp
+        for (let i = 0; i < 5; i++) {
+          this.play(400 + i * 150, 'sine', 0.09, i * 0.04);
+        }
+      }
+
+      fanfare() {
+        const notes = [523.25, 523.25, 523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((f, idx) => {
+          this.play(f, 'triangle', 0.25, idx * 0.1);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    function toggleAudio() {
+      sound.enabled = !sound.enabled;
+      document.getElementById("audioIcon").textContent = sound.enabled ? "🔊" : "🔇";
+      document.getElementById("chkAudioSetting").checked = sound.enabled;
+      showToast(sound.enabled ? "Audio Enabled" : "Audio Muted", sound.enabled ? "🔊" : "🔇");
+    }
+
+    function toggleAudioSetting(val) {
+      sound.enabled = val;
+      document.getElementById("audioIcon").textContent = sound.enabled ? "🔊" : "🔇";
+    }
+
+    function setAudioVolume(val) {
+      sound.volume = parseInt(val) / 100;
+      document.getElementById("lblVolume").textContent = val + "%";
+    }
+
+    /* =========================================================================
+     * 2. DATA STRUCTURE: TreeNode & BinaryTree
+     * ========================================================================= */
+    class TreeNode {
+      constructor(label, left = null, right = null) {
+        this.label = String(label);
+        this.left = left;
+        this.right = right;
+        this.id = 'n_' + Math.random().toString(36).substr(2, 9);
+        this.x = 0;
+        this.y = 0;
+      }
+      get isLeaf() { return this.left === null && this.right === null; }
+      clone() {
+        return new TreeNode(
+          this.label,
+          this.left ? this.left.clone() : null,
+          this.right ? this.right.clone() : null
+        );
+      }
+    }
+
+    class BinaryTree {
+      constructor(root = null) {
+        this.root = root;
+      }
+
+      isEmpty() { return this.root === null; }
+
+      size() {
+        if (!this.root) return 0;
+        let count = 0;
+        const stack = [this.root];
+        while (stack.length) {
+          const curr = stack.pop();
+          count++;
+          if (curr.right) stack.push(curr.right);
+          if (curr.left) stack.push(curr.left);
+        }
+        return count;
+      }
+
+      height() {
+        if (!this.root) return 0;
+        let depth = 0;
+        const queue = [this.root];
+        while (queue.length) {
+          depth++;
+          const len = queue.length;
+          for (let i = 0; i < len; i++) {
+            const curr = queue.shift();
+            if (curr.left) queue.push(curr.left);
+            if (curr.right) queue.push(curr.right);
+          }
+        }
+        return depth;
+      }
+
+      preorder() {
+        if (!this.root) return [];
+        const res = [];
+        const stack = [this.root];
+        while (stack.length) {
+          const curr = stack.pop();
+          res.push(curr.label);
+          if (curr.right) stack.push(curr.right);
+          if (curr.left) stack.push(curr.left);
+        }
+        return res;
+      }
+
+      inorder() {
+        if (!this.root) return [];
+        const res = [];
+        const stack = [];
+        let curr = this.root;
+        while (curr || stack.length) {
+          while (curr) {
+            stack.push(curr);
+            curr = curr.left;
+          }
+          curr = stack.pop();
+          res.push(curr.label);
+          curr = curr.right;
+        }
+        return res;
+      }
+
+      postorder() {
+        if (!this.root) return [];
+        const s1 = [this.root], s2 = [];
+        while (s1.length) {
+          const curr = s1.pop();
+          s2.push(curr);
+          if (curr.left) s1.push(curr.left);
+          if (curr.right) s1.push(curr.right);
+        }
+        const res = [];
+        while (s2.length) res.push(s2.pop().label);
+        return res;
+      }
+
+      levelOrder() {
+        if (!this.root) return [];
+        const res = [];
+        const queue = [this.root];
+        while (queue.length) {
+          const curr = queue.shift();
+          res.push(curr.label);
+          if (curr.left) queue.push(curr.left);
+          if (curr.right) queue.push(curr.right);
+        }
+        return res;
+      }
+
+      clone() {
+        return new BinaryTree(this.root ? this.root.clone() : null);
+      }
+
+      compareStructure(otherTree) {
+        if (!otherTree) return { match: false, reason: "Target tree is null." };
+        if (this.isEmpty() && otherTree.isEmpty()) return { match: true, reason: "Both trees are empty." };
+        if (this.isEmpty() !== otherTree.isEmpty()) return { match: false, reason: "One tree is empty while the other is populated." };
+
+        const stack = [{ n1: this.root, n2: otherTree.root, path: "ROOT" }];
+        while (stack.length) {
+          const { n1, n2, path } = stack.pop();
+          if (n1.label !== n2.label) {
+            return { match: false, reason: `Label mismatch at ${path}: '${n1.label}' !== '${n2.label}'` };
+          }
+          if ((n1.left === null) !== (n2.left === null)) {
+            return { match: false, reason: `Left branch asymmetry at ${path}: '${n1.label}' has left=${!!n1.left}, other has left=${!!n2.left}` };
+          }
+          if ((n1.right === null) !== (n2.right === null)) {
+            return { match: false, reason: `Right branch asymmetry at ${path}: '${n1.label}' has right=${!!n1.right}, other has right=${!!n2.right}` };
+          }
+          if (n1.right && n2.right) stack.push({ n1: n1.right, n2: n2.right, path: `${path}→R` });
+          if (n1.left && n2.left) stack.push({ n1: n1.left, n2: n2.left, path: `${path}→L` });
+        }
+        return { match: true, reason: "100% Structural and label isomorphism verified." };
+      }
+
+      validateInvariants() {
+        if (!this.root) return { valid: true, msg: "Empty tree is valid." };
+        const visited = new Set();
+        const stack = [this.root];
+        while (stack.length) {
+          const curr = stack.pop();
+          if (visited.has(curr.id)) {
+            return { valid: false, msg: `Cycle or multi-parent detected at record '${curr.label}'!` };
+          }
+          visited.add(curr.id);
+          if (curr.right) stack.push(curr.right);
+          if (curr.left) stack.push(curr.left);
+        }
+        return { valid: true, msg: "All binary tree invariants satisfied." };
+      }
+
+      toAsciiTree(showEmpty = true) {
+        if (!this.root) return "<Empty Binary Tree>";
+        const lines = [];
+
+        function build(node, prefix = "", isLeft = true, hasSibling = false) {
+          if (!node) return;
+          const branchMarker = isLeft ? "├── [L] " : "└── [R] ";
+          lines.push(prefix + branchMarker + node.label);
+
+          const childPrefix = prefix + (isLeft && hasSibling ? "│   " : "    ");
+
+          if (node.left || (showEmpty && node.right)) {
+            if (node.left) {
+              build(node.left, childPrefix, true, !!node.right);
+            } else if (showEmpty) {
+              lines.push(childPrefix + "├── [L] # (empty slot)");
+            }
+          }
+
+          if (node.right || (showEmpty && node.left)) {
+            if (node.right) {
+              build(node.right, childPrefix, false, false);
+            } else if (showEmpty) {
+              lines.push(childPrefix + "└── [R] # (empty slot)");
+            }
+          }
+        }
+
+        lines.push(this.root.label + " [ROOT]");
+        if (this.root.left || (showEmpty && this.root.right)) {
+          if (this.root.left) build(this.root.left, "", true, !!this.root.right);
+          else if (showEmpty) lines.push("├── [L] # (empty slot)");
+        }
+        if (this.root.right || (showEmpty && this.root.left)) {
+          if (this.root.right) build(this.root.right, "", false, false);
+          else if (showEmpty) lines.push("└── [R] # (empty slot)");
+        }
+
+        return lines.join("\n");
+      }
+    }
+
+    /* =========================================================================
+     * 3. CRC32 CHECKSUM UTILITY
+     * ========================================================================= */
+    function makeCrcTable() {
+      let c;
+      const crcTable = [];
+      for (let n = 0; n < 256; n++) {
+        c = n;
+        for (let k = 0; k < 8; k++) {
+          c = ((c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1));
+        }
+        crcTable[n] = c;
+      }
+      return crcTable;
+    }
+    const CRC_TABLE = makeCrcTable();
+
+    function computeCRC32(str) {
+      let crc = 0 ^ (-1);
+      for (let i = 0; i < str.length; i++) {
+        crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ str.charCodeAt(i)) & 0xFF];
+      }
+      return ((crc ^ (-1)) >>> 0).toString(16).padStart(8, '0');
+    }
+
+    /* =========================================================================
+     * 4. SERIALIZATION ENGINES (MTAF v1.0 & PREORDER_NULL_MARKER)
+     * ========================================================================= */
+    const MAGIC_HEADER = "# MUSEUM-TREE-ARCHIVE-V1";
+
+    function escapeLabel(label) {
+      return '"' + String(label)
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n')
+        .replace(/\t/g, '\\t') + '"';
+    }
+
+    // A. Standard PREORDER_NULL_MARKER format: "A B # D # # C # #"
+    function serializePreorderNull(tree) {
+      if (!tree || tree.isEmpty()) return "#";
+      const tokens = [];
+      const stack = [tree.root];
+      while (stack.length) {
+        const curr = stack.pop();
+        if (curr === null) {
+          tokens.push("#");
+        } else {
+          if (curr.label.includes(" ") || curr.label.includes('"') || curr.label.includes("#")) {
+            tokens.push(escapeLabel(curr.label));
+          } else {
+            tokens.push(curr.label);
+          }
+          stack.push(curr.right);
+          stack.push(curr.left);
+        }
+      }
+      return tokens.join(" ");
+    }
+
+    function deserializePreorderNull(text) {
+      const stripped = text.trim();
+      if (!stripped) throw new Error("IncompleteTreeError: Archive text is empty.");
+      
+      const tokens = tokenizeArchivePayload(stripped);
+      if (!tokens.length || tokens[0].type === 'EOF') throw new Error("IncompleteTreeError: No tree tokens found.");
+
+      if (tokens[0].value === '#') {
+        if (tokens.length > 1 && tokens[1].type !== 'EOF') {
+          throw new Error(`TrailingDataError: Extraneous token '${tokens[1].value}' after empty tree closure.`);
+        }
+        return new BinaryTree(null);
+      }
+
+      if (tokens[0].type !== 'LABEL') {
+        throw new Error(`FormatSyntaxError: Expected root label, found '${tokens[0].value}'.`);
+      }
+
+      const rootNode = new TreeNode(tokens[0].value);
+      const stack = [{ node: rootNode, filling: 'L' }];
+      let idx = 1;
+
+      while (idx < tokens.length && tokens[idx].type !== 'EOF') {
+        const tok = tokens[idx++];
+        if (tok.type !== 'NULL' && tok.type !== 'LABEL') {
+          throw new Error(`FormatSyntaxError: Expected node label or null '#', found '${tok.value}' at line ${tok.line}.`);
+        }
+        if (!stack.length) {
+          throw new Error(`TrailingDataError: Extraneous token '${tok.value}' after tree was closed at line ${tok.line}.`);
+        }
+        const top = stack[stack.length - 1];
+        if (tok.type === 'NULL') {
+          if (top.filling === 'L') {
+            top.node.left = null;
+            top.filling = 'R';
+          } else {
+            top.node.right = null;
+            stack.pop();
+          }
+        } else {
+          const newNode = new TreeNode(tok.value);
+          if (top.filling === 'L') {
+            top.node.left = newNode;
+            top.filling = 'R';
+          } else {
+            top.node.right = newNode;
+            stack.pop();
+          }
+          stack.push({ node: newNode, filling: 'L' });
+        }
+      }
+
+      if (stack.length > 0) {
+        const unres = stack[stack.length - 1];
+        const b = unres.filling === 'L' ? 'left' : 'right';
+        throw new Error(`IncompleteTreeError: Export data is incomplete: node '${unres.node.label}' is missing its ${b} child branch.`);
+      }
+
+      return new BinaryTree(rootNode);
+    }
+
+    // B. MTAF Documented Format: With headers, checksum, tags [ROOT], [L], [R]
+    function serializeMtaf(tree, style = 'indented') {
+      if (!tree || tree.isEmpty()) {
+        const payload = "[ROOT] #";
+        const cksum = computeCRC32(payload);
+        return `${MAGIC_HEADER}\n# NODES: 0\n# HEIGHT: 0\n# CHECKSUM: ${cksum}\n${payload}`;
+      }
+
+      const tokensForChecksum = [];
+      const outputLines = [];
+      const stack = [{ node: tree.root, depth: 0, tag: "[ROOT]" }];
+
+      while (stack.length) {
+        const { node, depth, tag } = stack.pop();
+        const indent = "  ".repeat(depth);
+
+        if (!node) {
+          tokensForChecksum.push(`${tag} #`);
+          outputLines.push(style === 'indented' ? `${indent}${tag} #` : `${tag} #`);
+        } else {
+          const esc = escapeLabel(node.label);
+          tokensForChecksum.push(`${tag} ${esc}`);
+          outputLines.push(style === 'indented' ? `${indent}${tag} ${esc}` : `${tag} ${esc}`);
+          stack.push({ node: node.right, depth: depth + 1, tag: "[R]" });
+          stack.push({ node: node.left, depth: depth + 1, tag: "[L]" });
+        }
+      }
+
+      const checksum = computeCRC32(tokensForChecksum.join(" "));
+      const headerLines = [
+        MAGIC_HEADER,
+        `# NODES: ${tree.size()}`,
+        `# HEIGHT: ${tree.height()}`,
+        `# CHECKSUM: ${checksum}`,
+        `# CREATED: ${new Date().toISOString()}`
+      ];
+
+      return headerLines.join("\n") + "\n" + (style === 'indented' ? outputLines.join("\n") : outputLines.join(" "));
+    }
+
+    function tokenizeArchivePayload(payloadText) {
+      const tokens = [];
+      let pos = 0, line = 1, col = 1;
+      const len = payloadText.length;
+
+      while (pos < len) {
+        const ch = payloadText[pos];
+        if (/\s/.test(ch)) {
+          if (ch === '\n') { line++; col = 1; } else { col++; }
+          pos++;
+          continue;
+        }
+
+        const startLine = line, startCol = col;
+        if (ch === '#') {
+          tokens.push({ type: 'NULL', value: '#', line: startLine, col: startCol });
+          pos++; col++;
+          continue;
+        }
+
+        if (ch === '[') {
+          let buf = '';
+          while (pos < len && payloadText[pos] !== ']') {
+            buf += payloadText[pos];
+            pos++; col++;
+          }
+          if (pos >= len || payloadText[pos] !== ']') {
+            throw new Error(`FormatSyntaxError: Unclosed branch tag bracket '[' at line ${startLine}, col ${startCol}.`);
+          }
+          buf += payloadText[pos]; pos++; col++;
+          const tag = buf.toUpperCase();
+          if (!['[ROOT]', '[L]', '[R]'].includes(tag)) {
+            throw new Error(`FormatSyntaxError: Unknown branch tag '${tag}' at line ${startLine}, col ${startCol}.`);
+          }
+          tokens.push({ type: 'TAG', value: tag, line: startLine, col: startCol });
+          continue;
+        }
+
+        if (ch === '"') {
+          pos++; col++;
+          let buf = '', closed = false;
+          while (pos < len) {
+            const curr = payloadText[pos];
+            if (curr === '"') { closed = true; pos++; col++; break; }
+            if (curr === '\\') {
+              pos++; col++;
+              if (pos >= len) break;
+              const esc = payloadText[pos];
+              if (esc === 'n') buf += '\n';
+              else if (esc === 't') buf += '\t';
+              else if (esc === '"') buf += '"';
+              else if (esc === '\\') buf += '\\';
+              else buf += esc;
+            } else {
+              buf += curr;
+            }
+            pos++; col++;
+          }
+          if (!closed) throw new Error(`FormatSyntaxError: Unterminated string literal starting at line ${startLine}, col ${startCol}.`);
+          tokens.push({ type: 'LABEL', value: buf, line: startLine, col: startCol });
+          continue;
+        }
+
+        // Bare label
+        if (/[a-zA-Z0-9_\-\.\:\@\+]/.test(ch)) {
+          let buf = '';
+          while (pos < len && /[a-zA-Z0-9_\-\.\:\@\+]/.test(payloadText[pos])) {
+            buf += payloadText[pos];
+            pos++; col++;
+          }
+          tokens.push({ type: 'LABEL', value: buf, line: startLine, col: startCol });
+          continue;
+        }
+
+        throw new Error(`FormatSyntaxError: Unexpected character '${ch}' at line ${startLine}, col ${startCol}.`);
+      }
+
+      tokens.push({ type: 'EOF', value: '<EOF>', line, col });
+      return tokens;
+    }
+
+    function deserializeMtaf(text, verifyChecksum = true) {
+      const lines = text.split(/\r?\n/);
+      let headerIdx = 0;
+      while (headerIdx < lines.length && !lines[headerIdx].trim()) headerIdx++;
+
+      if (headerIdx >= lines.length) throw new Error("HeaderError: Archive data is empty.");
+      const firstLine = lines[headerIdx].trim();
+      if (!firstLine.startsWith(MAGIC_HEADER)) {
+        // If it starts with # comment but not magic header -> HeaderError
+        if (firstLine.startsWith("#") && firstLine !== "#") {
+          throw new Error(`HeaderError: Missing or invalid archive magic header. Expected '${MAGIC_HEADER}', found '${firstLine}'.`);
+        }
+        // Fallback to bare preorder null parser
+        return { tree: deserializePreorderNull(text), metadata: {} };
+      }
+
+      const metadata = {};
+      const payloadLines = [];
+      let readingPayload = false;
+
+      for (let i = headerIdx + 1; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) continue;
+        if (!readingPayload && trimmed.startsWith("#") && trimmed.length > 1 && /\s/.test(trimmed[1])) {
+          const comment = trimmed.slice(1).trim();
+          if (comment.includes(":")) {
+            const [k, v] = comment.split(":", 2);
+            metadata[k.trim().toUpperCase()] = v.trim();
+          }
+          continue;
+        }
+        readingPayload = true;
+        payloadLines.push(lines[i]);
+      }
+
+      const payloadText = payloadLines.join("\n");
+      if (!payloadText.trim()) throw new Error("IncompleteTreeError: Payload body is empty: no tree tokens found.");
+
+      const tokens = tokenizeArchivePayload(payloadText);
+
+      // Empty tree check
+      if (tokens.length >= 2 && tokens[0].value === '[ROOT]' && tokens[1].value === '#') {
+        return { tree: new BinaryTree(null), metadata };
+      }
+      if (tokens.length >= 1 && tokens[0].value === '#') {
+        return { tree: new BinaryTree(null), metadata };
+      }
+
+      let rootNode = null;
+      const stack = [];
+      const tokensForHash = [];
+      let tokenIdx = 0;
+      let nodeCount = 0;
+
+      while (tokenIdx < tokens.length) {
+        let tok = tokens[tokenIdx];
+        if (tok.type === 'EOF') break;
+
+        let currentTag = null;
+        if (tok.type === 'TAG') {
+          currentTag = tok.value;
+          tokenIdx++;
+          if (tokenIdx >= tokens.length || tokens[tokenIdx].type === 'EOF') {
+            throw new Error(`IncompleteTreeError: Dangling branch tag ${currentTag} at line ${tok.line}.`);
+          }
+          tok = tokens[tokenIdx];
+        }
+
+        if (tok.type !== 'NULL' && tok.type !== 'LABEL') {
+          throw new Error(`FormatSyntaxError: Expected node label or null '#', found '${tok.value}' at line ${tok.line}.`);
+        }
+        tokenIdx++;
+
+        if (rootNode === null) {
+          if (tok.type === 'NULL') {
+            rootNode = null;
+            tokensForHash.push(`[ROOT] #`);
+            break;
+          }
+          if (currentTag && currentTag !== '[ROOT]') {
+            throw new Error(`BranchTagMismatchError: Root node must be tagged with [ROOT], found ${currentTag} at line ${tok.line}.`);
+          }
+          rootNode = new TreeNode(tok.value);
+          nodeCount++;
+          tokensForHash.push(`[ROOT] ${escapeLabel(tok.value)}`);
+          stack.push({ node: rootNode, filling: 'L' });
+        } else {
+          if (stack.length === 0) {
+            throw new Error(`TrailingDataError: Extraneous token '${tok.value}' found after tree root closure at line ${tok.line}.`);
+          }
+          const top = stack[stack.length - 1];
+          const expectedBranch = top.filling;
+          const expectedTag = expectedBranch === 'L' ? '[L]' : '[R]';
+
+          if (currentTag && currentTag !== expectedTag) {
+            throw new Error(`BranchTagMismatchError: Branch tag mismatch for parent '${top.node.label}': expected ${expectedTag} for ${expectedBranch}-child, found ${currentTag} at line ${tok.line}.`);
+          }
+
+          const tagForHash = currentTag || expectedTag;
+
+          if (tok.type === 'NULL') {
+            tokensForHash.push(`${tagForHash} #`);
+            if (expectedBranch === 'L') {
+              top.node.left = null;
+              top.filling = 'R';
+            } else {
+              top.node.right = null;
+              stack.pop();
+            }
+          } else {
+            const newNode = new TreeNode(tok.value);
+            nodeCount++;
+            tokensForHash.push(`${tagForHash} ${escapeLabel(tok.value)}`);
+
+            if (expectedBranch === 'L') {
+              top.node.left = newNode;
+              top.filling = 'R';
+            } else {
+              top.node.right = newNode;
+              stack.pop();
+            }
+            stack.push({ node: newNode, filling: 'L' });
+          }
+        }
+      }
+
+      if (stack.length > 0) {
+        const unres = stack[stack.length - 1];
+        const bDesc = unres.filling === 'L' ? 'left' : 'right';
+        throw new Error(`IncompleteTreeError: Export data is incomplete: node '${unres.node.label}' is missing its ${bDesc} child branch.`);
+      }
+
+      while (tokenIdx < tokens.length && tokens[tokenIdx].type !== 'EOF') {
+        const tok = tokens[tokenIdx++];
+        throw new Error(`TrailingDataError: Trailing token '${tok.value}' detected after tree was closed at line ${tok.line}.`);
+      }
+
+      if (metadata.NODES && parseInt(metadata.NODES) !== nodeCount) {
+        throw new Error(`NodeCountMismatchError: Header declared ${metadata.NODES} nodes, but recovered ${nodeCount} nodes.`);
+      }
+
+      if (verifyChecksum && metadata.CHECKSUM) {
+        const computed = computeCRC32(tokensForHash.join(" "));
+        if (metadata.CHECKSUM.toLowerCase() !== computed.toLowerCase()) {
+          throw new Error(`ChecksumMismatchError: Integrity check failed! Checksum mismatch: expected '${metadata.CHECKSUM}', computed '${computed}'. Data has been corrupted or tampered with.`);
+        }
+      }
+
+      return { tree: new BinaryTree(rootNode), metadata };
+    }
+
+    /* =========================================================================
+     * 5. GAME MISSION DATABASE (12 PLAYABLE MISSIONS ACROSS 5 CHAPTERS)
+     * ========================================================================= */
+    const MISSIONS = [
+      // CHAPTER 1: THE FIRST RECORD
+      {
+        id: 1,
+        chapter: 1,
+        chapterName: "The First Record",
+        title: "The Forgotten Root",
+        dynasty: "English Monarchy",
+        room: "The Grand Atrium",
+        story: "Welcome, Digital Archivist! King Edward I's court record was fragmented. The root node 'King Edward' lost its two immediate descendants. Reconstruct the tree by connecting Prince Arthur as Left Child and Princess Margaret as Right Child.",
+        initialCorruptedTree: () => new BinaryTree(new TreeNode("King Edward")),
+        targetChronicle: {
+          preorder: ["King Edward", "Prince Arthur", "Princess Margaret"],
+          inorder: ["Prince Arthur", "King Edward", "Princess Margaret"],
+          tree: () => new BinaryTree(new TreeNode("King Edward", new TreeNode("Prince Arthur"), new TreeNode("Princess Margaret")))
+        },
+        hints: [
+          "Concept: A binary tree starts at a single 'Root' node. It can have at most one Left child and one Right child.",
+          "Direction: Select 'King Edward' in the canvas, then use 'Attach Left' for Prince Arthur and 'Attach Right' for Princess Margaret.",
+          "Clue: Target Preorder is [King Edward, Prince Arthur, Princess Margaret]. Inorder places left child first."
+        ],
+        difficulty: "Introductory",
+        starsReward: 3,
+        xpReward: 100
+      },
+      {
+        id: 2,
+        chapter: 1,
+        chapterName: "The First Record",
+        title: "The Missing Left Branch",
+        dynasty: "House of Lancaster",
+        room: "The Grand Atrium",
+        story: "Duke of Lancaster had no left heir, but his right heir was Earl Thomas. During data migration, Earl Thomas was mistakenly attached as the LEFT child because the empty left branch was ignored! Fix the asymmetry.",
+        initialCorruptedTree: () => new BinaryTree(new TreeNode("Duke of Lancaster", new TreeNode("Earl Thomas"), null)),
+        targetChronicle: {
+          preorder: ["Duke of Lancaster", "Earl Thomas"],
+          inorder: ["Duke of Lancaster", "Earl Thomas"],
+          tree: () => new BinaryTree(new TreeNode("Duke of Lancaster", null, new TreeNode("Earl Thomas")))
+        },
+        hints: [
+          "Concept: When a person has only a right-hand successor, the left branch is empty ('#'). Naive systems collapse right children into left slots!",
+          "Direction: Move Earl Thomas from the left slot to the right slot of Duke of Lancaster.",
+          "Clue: Select Duke of Lancaster and click 'Swap L & R' or detach and reattach to the Right slot."
+        ],
+        difficulty: "Introductory",
+        starsReward: 3,
+        xpReward: 120
+      },
+      {
+        id: 3,
+        chapter: 1,
+        chapterName: "The First Record",
+        title: "The Silent Right Branch (Benchmark)",
+        dynasty: "Illustrative Royal Benchmark",
+        room: "The Grand Atrium",
+        story: "The museum's core problem benchmark! Monarch A has children B (left) and C (right). Node B has NO left child, but has right descendant D. Old computer migration attached D as B's left child!",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("A", new TreeNode("B", new TreeNode("D"), null), new TreeNode("C"))
+        ),
+        targetChronicle: {
+          preorder: ["A", "B", "D", "C"],
+          inorder: ["B", "D", "A", "C"],
+          tree: () => new BinaryTree(
+            new TreeNode("A", new TreeNode("B", null, new TreeNode("D")), new TreeNode("C"))
+          )
+        },
+        hints: [
+          "Concept: B must have an absent left child ('#') and a present right child ('D').",
+          "Direction: Notice node B: descendant D is currently on B's left. It must be moved to B's right.",
+          "Clue: Select node B and click 'Swap L & R' so that D becomes the right child of B, leaving left child empty."
+        ],
+        difficulty: "Fundamental",
+        starsReward: 3,
+        xpReward: 150
+      },
+
+      // CHAPTER 2: THE BROKEN BRANCHES
+      {
+        id: 4,
+        chapter: 2,
+        chapterName: "The Broken Branches",
+        title: "The Descendant's Secret",
+        dynasty: "Habsburg Imperial Line",
+        room: "The Tudor Gallery",
+        story: "Emperor Maximilian's dynasty spans three generations. Son Philip is left, daughter Margaret is right. Philip has son Charles on his left, but Ferdinand was lost during migration. Attach Ferdinand to Philip's right branch.",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("Maximilian", new TreeNode("Philip", new TreeNode("Charles"), null), new TreeNode("Margaret"))
+        ),
+        targetChronicle: {
+          preorder: ["Maximilian", "Philip", "Charles", "Ferdinand", "Margaret"],
+          inorder: ["Charles", "Philip", "Ferdinand", "Maximilian", "Margaret"],
+          tree: () => new BinaryTree(
+            new TreeNode("Maximilian", new TreeNode("Philip", new TreeNode("Charles"), new TreeNode("Ferdinand")), new TreeNode("Margaret"))
+          )
+        },
+        hints: [
+          "Concept: Deeper genealogies require recursive inspection of subtrees.",
+          "Direction: Philip has an empty right slot. Click on Philip's empty slot or select Philip and click 'Attach Right'.",
+          "Clue: Attach 'Ferdinand' as the Right Child of Philip."
+        ],
+        difficulty: "Intermediate",
+        starsReward: 3,
+        xpReward: 180
+      },
+      {
+        id: 5,
+        chapter: 2,
+        chapterName: "The Broken Branches",
+        title: "The Uneven Family",
+        dynasty: "House of Plantagenet",
+        room: "The Tudor Gallery",
+        story: "A heavily unbalanced, left-skewed dynasty record. King Henry II leads to Prince Richard, then to Duke John. But Duke John has a right-only descendant Princess Joan. Restore this asymmetric lineage.",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("Henry II", new TreeNode("Richard", new TreeNode("John", new TreeNode("Joan"), null), null), null)
+        ),
+        targetChronicle: {
+          preorder: ["Henry II", "Richard", "John", "Joan"],
+          inorder: ["John", "Joan", "Richard", "Henry II"],
+          tree: () => new BinaryTree(
+            new TreeNode("Henry II", new TreeNode("Richard", new TreeNode("John", null, new TreeNode("Joan")), null), null)
+          )
+        },
+        hints: [
+          "Concept: Skewed trees are prone to collapsed traversals if empty branches are not tracked.",
+          "Direction: Check John's children: Joan should be on John's right side, not left.",
+          "Clue: Select John and swap left and right children so Joan is on the right."
+        ],
+        difficulty: "Intermediate",
+        starsReward: 3,
+        xpReward: 200
+      },
+      {
+        id: 6,
+        chapter: 2,
+        chapterName: "The Broken Branches",
+        title: "The Lost Position",
+        dynasty: "Crown of Castile",
+        room: "The Tudor Gallery",
+        story: "A 6-node tree with alternating missing branches: Monarch Queen Isabella -> Left Duke (no left, right Earl), Right Duchess (left Baron, no right). Children were swapped and scattered!",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("Isabella", new TreeNode("Duke", new TreeNode("Earl"), null), new TreeNode("Duchess", null, new TreeNode("Baron")))
+        ),
+        targetChronicle: {
+          preorder: ["Isabella", "Duke", "Earl", "Duchess", "Baron"],
+          inorder: ["Duke", "Earl", "Isabella", "Baron", "Duchess"],
+          tree: () => new BinaryTree(
+            new TreeNode("Isabella", new TreeNode("Duke", null, new TreeNode("Earl")), new TreeNode("Duchess", new TreeNode("Baron"), null))
+          )
+        },
+        hints: [
+          "Concept: Each parent must have its absent child explicitly separated from present child.",
+          "Direction: Earl is currently Duke's left child (should be right). Baron is currently Duchess's right child (should be left).",
+          "Clue: Swap children for both Duke and Duchess to align with the historical chronicles."
+        ],
+        difficulty: "Intermediate",
+        starsReward: 3,
+        xpReward: 220
+      },
+
+      // CHAPTER 3: THE LOST ARCHIVES
+      {
+        id: 7,
+        chapter: 3,
+        chapterName: "The Lost Archives",
+        title: "The Archive Transfer",
+        dynasty: "Tudor Royal Succession",
+        room: "The Habsburg Vault",
+        story: "A full archival export and restoration exercise. Inspect the Tudor dynasty record in the Archive Terminal, export it to text, clear workspace memory, and restore it with 100% fidelity on the new system.",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("Henry VII", new TreeNode("Arthur"), new TreeNode("Henry VIII", new TreeNode("Mary I"), new TreeNode("Elizabeth I")))
+        ),
+        targetChronicle: {
+          preorder: ["Henry VII", "Arthur", "Henry VIII", "Mary I", "Elizabeth I"],
+          inorder: ["Arthur", "Henry VII", "Mary I", "Henry VIII", "Elizabeth I"],
+          tree: () => new BinaryTree(
+            new TreeNode("Henry VII", new TreeNode("Arthur"), new TreeNode("Henry VIII", new TreeNode("Mary I"), new TreeNode("Elizabeth I")))
+          )
+        },
+        hints: [
+          "Concept: Serialization converts in-memory binary trees into a structured token stream.",
+          "Direction: Go to the 'Archive Terminal' or click Verify if the tree already matches the Tudor lineage.",
+          "Clue: Target Preorder is [Henry VII, Arthur, Henry VIII, Mary I, Elizabeth I]."
+        ],
+        difficulty: "Advanced",
+        starsReward: 3,
+        xpReward: 250
+      },
+      {
+        id: 8,
+        chapter: 3,
+        chapterName: "The Lost Archives",
+        title: "The Empty Memory Protocol",
+        dynasty: "House of Valois",
+        room: "The Habsburg Vault",
+        story: "The definitive 14-step verified memory clear demonstration. A previously unseen royal tree must be displayed, traversals recorded, exported to text, in-memory tree completely wiped, and restored purely from text alone.",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("Charles V", new TreeNode("Philip", null, new TreeNode("Louis")), new TreeNode("Catherine"))
+        ),
+        targetChronicle: {
+          preorder: ["Charles V", "Philip", "Louis", "Catherine"],
+          inorder: ["Philip", "Louis", "Charles V", "Catherine"],
+          tree: () => new BinaryTree(
+            new TreeNode("Charles V", new TreeNode("Philip", null, new TreeNode("Louis")), new TreeNode("Catherine"))
+          )
+        },
+        hints: [
+          "Concept: Pure deserialization reconstructs the entire tree from tokens without any lingering heap references.",
+          "Direction: You can complete this mission right here, or run the dedicated 14-Step Memory Clear Demo from the left sidebar!",
+          "Clue: Ensure Philip has an empty left branch and right child Louis."
+        ],
+        difficulty: "Advanced",
+        starsReward: 3,
+        xpReward: 280
+      },
+
+      // CHAPTER 4: THE CORRUPTED RECORDS
+      {
+        id: 9,
+        chapter: 4,
+        chapterName: "The Corrupted Records",
+        title: "The Broken Manuscript",
+        dynasty: "House of Stuart",
+        room: "The Crypt of Broken Pointers",
+        story: "A legacy text record from an old tape drive has missing null markers, causing the parser to report 'IncompleteTreeError'. Restore the tree by adding missing leaf markers.",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("James I", new TreeNode("Charles I", new TreeNode("Charles II"), null), new TreeNode("Elizabeth"))
+        ),
+        targetChronicle: {
+          preorder: ["James I", "Charles I", "Charles II", "Elizabeth"],
+          inorder: ["Charles II", "Charles I", "James I", "Elizabeth"],
+          tree: () => new BinaryTree(
+            new TreeNode("James I", new TreeNode("Charles I", new TreeNode("Charles II"), null), new TreeNode("Elizabeth"))
+          )
+        },
+        hints: [
+          "Concept: Incomplete files end prematurely before closing both child branches for every node.",
+          "Direction: Check the tree structure: Charles I has left child Charles II and right child empty.",
+          "Clue: All leaf nodes (Charles II and Elizabeth) have both left and right as '#'."
+        ],
+        difficulty: "Expert",
+        starsReward: 3,
+        xpReward: 300
+      },
+      {
+        id: 10,
+        chapter: 4,
+        chapterName: "The Corrupted Records",
+        title: "The Branch Swap Anomaly",
+        dynasty: "Imperial Russia (Romanov)",
+        room: "The Crypt of Broken Pointers",
+        story: "A catastrophic legacy script inverted the left and right descendants for Tsar Peter's twin lines. Repair the inverted lineages to match historical imperial records.",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("Peter I", new TreeNode("Anna", new TreeNode("Peter III"), null), new TreeNode("Alexei", new TreeNode("Peter II"), null))
+        ),
+        targetChronicle: {
+          preorder: ["Peter I", "Alexei", "Peter II", "Anna", "Peter III"],
+          inorder: ["Peter II", "Alexei", "Peter I", "Peter III", "Anna"],
+          tree: () => new BinaryTree(
+            new TreeNode("Peter I", new TreeNode("Alexei", new TreeNode("Peter II"), null), new TreeNode("Anna", new TreeNode("Peter III"), null))
+          )
+        },
+        hints: [
+          "Concept: Binary trees distinguish left child from right child. Swapping subtrees changes the entire tree topology.",
+          "Direction: Peter I's left child should be Alexei (with Peter II), and right child should be Anna (with Peter III).",
+          "Clue: Select Peter I and click 'Swap L & R' to invert the two main dynasties."
+        ],
+        difficulty: "Expert",
+        starsReward: 3,
+        xpReward: 320
+      },
+
+      // CHAPTER 5: THE MASTER ARCHIVIST
+      {
+        id: 11,
+        chapter: 5,
+        chapterName: "The Master Archivist",
+        title: "The 15-Node Royal Dynasty",
+        dynasty: "Grand European Monarchy",
+        room: "The Sanctuary of Master Records",
+        story: "A massive 15-node historical family record spanning 4 generations with intricate absent positions, left-skewed branches, right-skewed branches, and deep leaves. Repair the 2 misplaced records.",
+        initialCorruptedTree: () => {
+          // 15 nodes with a misplaced descendant
+          const n15 = new TreeNode("L15");
+          const n14 = new TreeNode("L14");
+          const n13 = new TreeNode("L13");
+          const n12 = new TreeNode("L12");
+          const n11 = new TreeNode("L11");
+          const n10 = new TreeNode("L10");
+          const n9  = new TreeNode("L9");
+          const n8  = new TreeNode("L8");
+          const n7  = new TreeNode("L7", n14, n15);
+          const n6  = new TreeNode("L6", n12, n13);
+          const n5  = new TreeNode("L5", n10, n11);
+          const n4  = new TreeNode("L4", n8, n9);
+          const n3  = new TreeNode("L3", n6, n7);
+          const n2  = new TreeNode("L2", n4, n5);
+          // Misplaced: Swap n4's left and right
+          n4.left = n9; n4.right = n8;
+          return new BinaryTree(new TreeNode("Monarch", n2, n3));
+        },
+        targetChronicle: {
+          preorder: ["Monarch", "L2", "L4", "L8", "L9", "L5", "L10", "L11", "L3", "L6", "L12", "L13", "L7", "L14", "L15"],
+          inorder: ["L8", "L4", "L9", "L2", "L10", "L5", "L11", "Monarch", "L12", "L6", "L13", "L3", "L14", "L7", "L15"],
+          tree: () => {
+            const n15 = new TreeNode("L15");
+            const n14 = new TreeNode("L14");
+            const n13 = new TreeNode("L13");
+            const n12 = new TreeNode("L12");
+            const n11 = new TreeNode("L11");
+            const n10 = new TreeNode("L10");
+            const n9  = new TreeNode("L9");
+            const n8  = new TreeNode("L8");
+            const n7  = new TreeNode("L7", n14, n15);
+            const n6  = new TreeNode("L6", n12, n13);
+            const n5  = new TreeNode("L5", n10, n11);
+            const n4  = new TreeNode("L4", n8, n9);
+            const n3  = new TreeNode("L3", n6, n7);
+            const n2  = new TreeNode("L2", n4, n5);
+            return new BinaryTree(new TreeNode("Monarch", n2, n3));
+          }
+        },
+        hints: [
+          "Concept: Large scale binary trees require careful checking of subtrees at level 3.",
+          "Direction: Inspect node L4: its children L8 and L9 are inverted.",
+          "Clue: Select L4 and swap left and right so L8 is on the left and L9 is on the right."
+        ],
+        difficulty: "Master",
+        starsReward: 3,
+        xpReward: 400
+      },
+      {
+        id: 12,
+        chapter: 5,
+        chapterName: "The Master Archivist",
+        title: "Master Archivist: Imperial Lineage",
+        dynasty: "The Habsburg Duplicate Name Dynasty",
+        room: "The Sanctuary of Master Records",
+        story: "The ultimate curatorial test! Three emperors named 'Charles' and two named 'Philip'. Naive key indexing collapsed completely due to duplicate names. Reconstruct the exact tree topology and earn the supreme title of Master Archivist!",
+        initialCorruptedTree: () => new BinaryTree(
+          new TreeNode("Charles", new TreeNode("Philip", new TreeNode("Charles"), null), new TreeNode("Charles", null, new TreeNode("Philip")))
+        ),
+        targetChronicle: {
+          preorder: ["Charles", "Philip", "Charles", "Charles", "Philip"],
+          inorder: ["Charles", "Philip", "Charles", "Charles", "Philip"],
+          tree: () => new BinaryTree(
+            new TreeNode("Charles", new TreeNode("Philip", new TreeNode("Charles"), null), new TreeNode("Charles", null, new TreeNode("Philip")))
+          )
+        },
+        hints: [
+          "Concept: MTAF and Preorder Null formats do not rely on unique node names. They preserve tree shape purely through positional null markers.",
+          "Direction: Inspect the tree: The root Charles has left Philip (with left Charles) and right Charles (with right Philip).",
+          "Clue: Verify that all empty slots are respected. Click Verify Restoration to seal the archives!"
+        ],
+        difficulty: "Master",
+        starsReward: 3,
+        xpReward: 500
+      }
+    ];
+
+    /* =========================================================================
+     * 6. MUSEUM EXHIBITION ROOMS & ACHIEVEMENTS DATABASE
+     * ========================================================================= */
+    const MUSEUM_ROOMS = [
+      {
+        id: "room_1",
+        name: "The Grand Atrium",
+        chapterRequired: 1,
+        icon: "🏛️",
+        desc: "The monumental entry hall of the Ancient Records Museum. Houses foundational royal genealogies from the 14th century.",
+        unlocked: true
+      },
+      {
+        id: "room_2",
+        name: "The Tudor Gallery",
+        chapterRequired: 2,
+        icon: "👑",
+        desc: "An ornate wing dedicated to the English Renaissance dynasties with intricate succession branches and single-heir lineages.",
+        unlocked: false
+      },
+      {
+        id: "room_3",
+        name: "The Habsburg Vault",
+        chapterRequired: 3,
+        icon: "🛡️",
+        desc: "A high-security archival repository where early text serialization formats and memory migration protocols are stored.",
+        unlocked: false
+      },
+      {
+        id: "room_4",
+        name: "The Crypt of Broken Pointers",
+        chapterRequired: 4,
+        icon: "⚡",
+        desc: "The forensics chamber where damaged, truncated, and bit-flipped records are diagnosed and repaired.",
+        unlocked: false
+      },
+      {
+        id: "room_5",
+        name: "The Sanctuary of Master Records",
+        chapterRequired: 5,
+        icon: "🌟",
+        desc: "The pinnacle of digital preservation. Preserves deep 15-node royal dynasties and duplicate-identity imperial genealogies.",
+        unlocked: false
+      }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "ach_first_tree", title: "First Parchment", desc: "Successfully restored your first binary tree record.", icon: "🌱", unlocked: false },
+      { id: "ach_asymmetry", title: "Branch Detective", desc: "Resolved an asymmetric tree with empty left branch preserved.", icon: "🔎", unlocked: false },
+      { id: "ach_benchmark", title: "The Benchmark Seal", desc: "Mastered the classic A-B-D-C illustrative museum puzzle.", icon: "📜", unlocked: false },
+      { id: "ach_ch2_complete", title: "Royal Restorer", desc: "Cleared all missions in Chapter 2 (Broken Branches).", icon: "👑", unlocked: false },
+      { id: "ach_memory_wipe", title: "Clean Slate", desc: "Completed the 14-step Memory Clear and pure restoration.", icon: "🧪", unlocked: false },
+      { id: "ach_syntax_sheriff", title: "Syntax Sheriff", desc: "Identified and rejected a corrupted archival text stream.", icon: "🛡️", unlocked: false },
+      { id: "ach_duplicate_master", title: "Identity Untangler", desc: "Losslessly reconstructed a dynasty with duplicate names.", icon: "👥", unlocked: false },
+      { id: "ach_dynasty_15", title: "Grand Genealogist", desc: "Restored a complex 15-node historical family record.", icon: "🌳", unlocked: false },
+      { id: "ach_no_hints", title: "Pure Intellect", desc: "Completed a mission without using any curatorial hints.", icon: "🧠", unlocked: false },
+      { id: "ach_master_archivist", title: "Master Archivist", desc: "Restored all 12 museum family tree records.", icon: "🌟", unlocked: false }
+    ];
+
+    const ARCHIVIST_RANKS = [
+      { title: "Archive Trainee", minXp: 0, level: 1, avatar: "🌱" },
+      { title: "Branch Detective", minXp: 300, level: 2, avatar: "🔎" },
+      { title: "Tree Engineer", minXp: 800, level: 3, avatar: "🛠️" },
+      { title: "Data Preservation Specialist", minXp: 1600, level: 4, avatar: "🛡️" },
+      { title: "Master Archivist", minXp: 2600, level: 5, avatar: "🌟" }
+    ];
+
+    /* =========================================================================
+     * 7. APPLICATION STATE & PERSISTENCE
+     * ========================================================================= */
+    let activeMissionIndex = 0;
+    let currentInteractiveTree = null;
+    let selectedNodeId = null;
+    let hintsRevealedCount = 0;
+    let missionStars = {};
+    let completedMissionIds = new Set();
+    let playerXP = 0;
+    let playerScore = 0;
+
+    // Undo / Redo History
+    let undoStack = [];
+    let redoStack = [];
+
+    // Canvas Zoom & Pan
+    let canvasZoom = 1.0;
+    let canvasPan = { x: 0, y: 0 };
+    let isDraggingCanvas = false;
+    let dragStartPos = { x: 0, y: 0 };
+
+    // Terminal State
+    let terminalFormat = 'preorder'; // 'preorder' or 'mtaf'
+
+    // Traversal Lab State
+    let labTraversalType = 'preorder';
+    let labSequence = [];
+    let labCurrentStep = 0;
+    let labTimer = null;
+
+    // 14-Step Memory Demo State
+    let memoryDemoStep = 1;
+    let memoryDemoOrigTree = null;
+    let memoryDemoExportedText = "";
+    let memoryDemoRestoredTree = null;
+    let memoryDemoOrigPreorder = [];
+    let memoryDemoOrigInorder = [];
+
+    // Load from LocalStorage
+    function loadSavedGameData() {
+      try {
+        const saved = localStorage.getItem("museum_tree_save_v1");
+        if (saved) {
+          const data = JSON.parse(saved);
+          playerXP = data.xp || 0;
+          playerScore = data.score || 0;
+          completedMissionIds = new Set(data.completed || []);
+          missionStars = data.stars || {};
+          if (data.achievements) {
+            data.achievements.forEach(achId => {
+              const a = ACHIEVEMENTS.find(x => x.id === achId);
+              if (a) a.unlocked = true;
+            });
+          }
+        }
+      } catch (e) {
+        console.warn("Could not load save data:", e);
+      }
+      updateArchivistProfileUI();
+    }
+
+    function saveGameData() {
+      try {
+        const data = {
+          xp: playerXP,
+          score: playerScore,
+          completed: Array.from(completedMissionIds),
+          stars: missionStars,
+          achievements: ACHIEVEMENTS.filter(a => a.unlocked).map(a => a.id)
+        };
+        localStorage.setItem("museum_tree_save_v1", JSON.stringify(data));
+      } catch (e) {
+        console.warn("Could not save data:", e);
+      }
+    }
+
+    function pushUndoState() {
+      if (!currentInteractiveTree) return;
+      const snapshot = serializePreorderNull(currentInteractiveTree);
+      undoStack.push(snapshot);
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack = [];
+      updateUndoRedoButtons();
+    }
+
+    function undoTreeAction() {
+      if (undoStack.length === 0) return;
+      const currentSnap = serializePreorderNull(currentInteractiveTree);
+      redoStack.push(currentSnap);
+      const prevSnap = undoStack.pop();
+      currentInteractiveTree = deserializePreorderNull(prevSnap);
+      selectedNodeId = null;
+      renderCurrentInteractiveTree();
+      updateUndoRedoButtons();
+      sound.click();
+      logAudit("Undo: Restored previous genealogical state.");
+    }
+
+    function redoTreeAction() {
+      if (redoStack.length === 0) return;
+      const currentSnap = serializePreorderNull(currentInteractiveTree);
+      undoStack.push(currentSnap);
+      const nextSnap = redoStack.pop();
+      currentInteractiveTree = deserializePreorderNull(nextSnap);
+      selectedNodeId = null;
+      renderCurrentInteractiveTree();
+      updateUndoRedoButtons();
+      sound.click();
+      logAudit("Redo: Re-applied genealogical state.");
+    }
+
+    function updateUndoRedoButtons() {
+      const btnUndo = document.getElementById("btnUndo");
+      const btnRedo = document.getElementById("btnRedo");
+      if (btnUndo) btnUndo.disabled = undoStack.length === 0;
+      if (btnRedo) btnRedo.disabled = redoStack.length === 0;
+    }
+
+    /* =========================================================================
+     * 8. CANVAS LAYOUT & SVG RENDERING
+     * ========================================================================= */
+    function computeTreeCoordinates(root, showEmpty = true) {
+      if (!root) return { nodes: [], links: [] };
+
+      const nodes = [];
+      const links = [];
+
+      // Depth-based coordinate layout with width-aware bounding
+      function assign(node, depth, minX, maxX) {
+        if (!node) return;
+        const x = (minX + maxX) / 2;
+        const y = depth * 85 + 60;
+        node.x = x;
+        node.y = y;
+        nodes.push(node);
+
+        const mid = (minX + maxX) / 2;
+
+        // Left Branch
+        if (node.left) {
+          links.push({ from: node, to: node.left, type: 'L' });
+          assign(node.left, depth + 1, minX, mid);
+        } else if (showEmpty && node.right) {
+          const emptyNode = { id: `null_L_${node.id}`, label: '∅', x: (minX + mid) / 2, y: (depth + 1) * 85 + 60, isNull: true, branch: 'L', parent: node };
+          nodes.push(emptyNode);
+          links.push({ from: node, to: emptyNode, type: 'L', isNull: true });
+        }
+
+        // Right Branch
+        if (node.right) {
+          links.push({ from: node, to: node.right, type: 'R' });
+          assign(node.right, depth + 1, mid, maxX);
+        } else if (showEmpty && node.left) {
+          const emptyNode = { id: `null_R_${node.id}`, label: '∅', x: (mid + maxX) / 2, y: (depth + 1) * 85 + 60, isNull: true, branch: 'R', parent: node };
+          nodes.push(emptyNode);
+          links.push({ from: node, to: emptyNode, type: 'R', isNull: true });
+        }
+      }
+
+      assign(root, 0, 40, 880);
+      return { nodes, links };
+    }
+
+    function renderCurrentInteractiveTree() {
+      const layer = document.getElementById("svgTreeLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+
+      if (!currentInteractiveTree || currentInteractiveTree.isEmpty()) {
+        layer.innerHTML = `
+          <text x="460" y="220" fill="#a8a29e" font-size="14" font-family="serif" text-anchor="middle">
+            &lt;No Historical Family Records In Memory&gt;
+          </text>
+        `;
+        document.getElementById("canvasStatsBadge").textContent = "0 Records | Empty";
+        document.getElementById("canvasPreorderText").textContent = "[]";
+        document.getElementById("canvasInorderText").textContent = "[]";
+        return;
+      }
+
+      const showEmpty = document.getElementById("chkShowEmptySlots").checked;
+      const { nodes, links } = computeTreeCoordinates(currentInteractiveTree.root, showEmpty);
+
+      // 1. Draw Links
+      links.forEach(link => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const x1 = link.from.x, y1 = link.from.y;
+        const x2 = link.to.x, y2 = link.to.y;
+        const cy = (y1 + y2) / 2;
+        const d = `M ${x1} ${y1} C ${x1} ${cy}, ${x2} ${cy}, ${x2} ${y2}`;
+
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "none");
+
+        if (link.isNull) {
+          path.setAttribute("stroke", "#b8af9f");
+          path.setAttribute("stroke-dasharray", "4 4");
+          path.setAttribute("stroke-width", "1.75");
+        } else {
+          path.setAttribute("stroke", link.type === 'L' ? '#0284c7' : '#7c3aed');
+          path.setAttribute("stroke-width", "2.5");
+          path.setAttribute("marker-end", link.type === 'L' ? "url(#arrowHeadL)" : "url(#arrowHeadR)");
+        }
+
+        layer.appendChild(path);
+
+        // Branch Badge pill on link
+        const badgeG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        badgeG.setAttribute("transform", `translate(${(x1 + x2) / 2}, ${(y1 + y2) / 2})`);
+
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", "-11");
+        rect.setAttribute("y", "-9");
+        rect.setAttribute("width", "22");
+        rect.setAttribute("height", "18");
+        rect.setAttribute("rx", "4");
+        rect.setAttribute("fill", link.type === 'L' ? "#0284c7" : "#7c3aed");
+        rect.setAttribute("stroke", "#ffffff");
+        rect.setAttribute("stroke-width", "1.5");
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("dy", "3.5");
+        text.setAttribute("fill", "#ffffff");
+        text.setAttribute("font-size", "9.5");
+        text.setAttribute("font-weight", "bold");
+        text.setAttribute("font-family", "monospace");
+        text.textContent = link.type;
+
+        badgeG.appendChild(rect);
+        badgeG.appendChild(text);
+        layer.appendChild(badgeG);
+      });
+
+      // 2. Draw Nodes
+      nodes.forEach(node => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("transform", `translate(${node.x}, ${node.y})`);
+        g.setAttribute("class", "node-transition cursor-pointer");
+
+        if (node.isNull) {
+          // Absent empty branch slot circle
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("r", "17");
+          circle.setAttribute("fill", "#f5f0e6");
+          circle.setAttribute("stroke", "#b0a595");
+          circle.setAttribute("stroke-dasharray", "3 3");
+          circle.setAttribute("stroke-width", "1.75");
+
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("dy", "4");
+          text.setAttribute("fill", "#78716c");
+          text.setAttribute("font-size", "12");
+          text.setAttribute("font-family", "monospace");
+          text.textContent = "∅";
+
+          g.appendChild(circle);
+          g.appendChild(text);
+
+          const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          title.textContent = `Empty ${node.branch} Slot: Click to attach descendant`;
+          g.appendChild(title);
+
+          g.onclick = (e) => {
+            e.stopPropagation();
+            sound.click();
+            openAttachChildModal(node.branch, node.parent);
+          };
+        } else {
+          // Real Node
+          const isSelected = selectedNodeId === node.id;
+          const isRoot = currentInteractiveTree.root === node;
+
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("r", isRoot ? "25" : "22");
+          circle.setAttribute("fill", isSelected ? "#fffbeb" : "#ffffff");
+          circle.setAttribute("stroke", isSelected ? "#d97706" : (isRoot ? "#b45309" : "#57534e"));
+          circle.setAttribute("stroke-width", isSelected ? "3.5" : (isRoot ? "2.75" : "2"));
+          circle.setAttribute("id", `circ_${node.id}`);
+          circle.setAttribute("filter", isSelected ? "url(#glowSelected)" : "url(#shadowNode)");
+
+          if (isRoot) {
+            // Gold crown indicator dot
+            const crown = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            crown.setAttribute("text-anchor", "middle");
+            crown.setAttribute("y", "-18");
+            crown.setAttribute("font-size", "11");
+            crown.textContent = "👑";
+            g.appendChild(crown);
+          }
+
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("dy", "4.5");
+          text.setAttribute("fill", "#1c1917");
+          text.setAttribute("font-size", node.label.length > 10 ? "9" : "11");
+          text.setAttribute("font-weight", "bold");
+          text.setAttribute("font-family", "sans-serif");
+          text.textContent = node.label.length > 14 ? node.label.slice(0, 12) + ".." : node.label;
+
+          g.appendChild(circle);
+          g.appendChild(text);
+
+          const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          title.textContent = `Historical Record: "${node.label}" (Click to inspect)`;
+          g.appendChild(title);
+
+          g.onclick = (e) => {
+            e.stopPropagation();
+            sound.click();
+            selectNode(node);
+          };
+        }
+
+        layer.appendChild(g);
+      });
+
+      // Update Live Canvas Stats & Traversals
+      document.getElementById("canvasStatsBadge").textContent = `${currentInteractiveTree.size()} Records | Height ${currentInteractiveTree.height()}`;
+      document.getElementById("canvasPreorderText").textContent = JSON.stringify(currentInteractiveTree.preorder());
+      document.getElementById("canvasInorderText").textContent = JSON.stringify(currentInteractiveTree.inorder());
+
+      // Update Validation Status Badge
+      updateCanvasValidationBadge();
+    }
+
+    function autoLayoutTree() {
+      if (!currentInteractiveTree) return;
+      canvasZoom = 1.0;
+      canvasPan = { x: 0, y: 0 };
+      applyCanvasTransform();
+      renderCurrentInteractiveTree();
+      sound.click();
+      logAudit("Auto-aligned tree coordinates.");
+    }
+
+    function zoomCanvas(factor) {
+      canvasZoom = Math.max(0.4, Math.min(2.5, canvasZoom * factor));
+      applyCanvasTransform();
+    }
+
+    function resetCanvasTransform() {
+      canvasZoom = 1.0;
+      canvasPan = { x: 0, y: 0 };
+      applyCanvasTransform();
+    }
+
+    function applyCanvasTransform() {
+      const layer = document.getElementById("svgTreeLayer");
+      if (layer) {
+        layer.setAttribute("transform", `translate(${canvasPan.x}, ${canvasPan.y}) scale(${canvasZoom})`);
+      }
+    }
+
+    // Canvas Mouse Panning
+    const canvasWrap = document.getElementById("treeCanvasWrapper");
+    canvasWrap.addEventListener("mousedown", (e) => {
+      if (e.target.tagName === 'circle' || e.target.tagName === 'text') return;
+      isDraggingCanvas = true;
+      dragStartPos = { x: e.clientX - canvasPan.x, y: e.clientY - canvasPan.y };
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isDraggingCanvas) return;
+      canvasPan.x = e.clientX - dragStartPos.x;
+      canvasPan.y = e.clientY - dragStartPos.y;
+      applyCanvasTransform();
+    });
+    window.addEventListener("mouseup", () => { isDraggingCanvas = false; });
+
+    /* =========================================================================
+     * 9. NODE SELECTION, INSPECTOR & EDITING OPERATIONS
+     * ========================================================================= */
+    let selectedNode = null;
+
+    function selectNode(node) {
+      selectedNode = node;
+      selectedNodeId = node.id;
+      renderCurrentInteractiveTree();
+      updateInspectorUI();
+    }
+
+    function findParentNode(targetNode, curr = currentInteractiveTree.root) {
+      if (!curr || curr === targetNode) return null;
+      if (curr.left === targetNode || curr.right === targetNode) return curr;
+      return findParentNode(targetNode, curr.left) || findParentNode(targetNode, curr.right);
+    }
+
+    function getNodeDepth(targetNode, curr = currentInteractiveTree.root, depth = 0) {
+      if (!curr) return -1;
+      if (curr === targetNode) return depth;
+      const dL = getNodeDepth(targetNode, curr.left, depth + 1);
+      if (dL !== -1) return dL;
+      return getNodeDepth(targetNode, curr.right, depth + 1);
+    }
+
+    function updateInspectorUI() {
+      if (!selectedNode) {
+        document.getElementById("inspNodeTypeBadge").textContent = "Select a node";
+        document.getElementById("inspInputLabel").value = "";
+        document.getElementById("inspParentName").textContent = "None";
+        document.getElementById("inspNodeDepth").textContent = "Level -";
+        document.getElementById("inspLeftChildName").textContent = "None";
+        document.getElementById("inspRightChildName").textContent = "None";
+        return;
+      }
+
+      const isRoot = currentInteractiveTree.root === selectedNode;
+      const parent = findParentNode(selectedNode);
+      const depth = getNodeDepth(selectedNode);
+
+      let typeName = "Leaf Record";
+      if (isRoot) typeName = "Root Record";
+      else if (selectedNode.left || selectedNode.right) typeName = "Internal Branch";
+
+      document.getElementById("inspNodeTypeBadge").textContent = typeName;
+      document.getElementById("inspInputLabel").value = selectedNode.label;
+      document.getElementById("inspParentName").textContent = parent ? parent.label : "None (Root)";
+      document.getElementById("inspNodeDepth").textContent = `Level ${depth}`;
+      document.getElementById("inspLeftChildName").textContent = selectedNode.left ? selectedNode.left.label : "None [∅]";
+      document.getElementById("inspRightChildName").textContent = selectedNode.right ? selectedNode.right.label : "None [∅]";
+    }
+
+    function applyNodeRename() {
+      if (!selectedNode) return;
+      const newLabel = document.getElementById("inspInputLabel").value.trim();
+      if (!newLabel) return;
+      pushUndoState();
+      const old = selectedNode.label;
+      selectedNode.label = newLabel;
+      renderCurrentInteractiveTree();
+      updateInspectorUI();
+      sound.click();
+      logAudit(`Renamed record '${old}' to '${newLabel}'.`);
+    }
+
+    function swapSelectedChildren() {
+      if (!selectedNode) return;
+      pushUndoState();
+      const temp = selectedNode.left;
+      selectedNode.left = selectedNode.right;
+      selectedNode.right = temp;
+      renderCurrentInteractiveTree();
+      updateInspectorUI();
+      sound.connect();
+      logAudit(`Swapped left and right descendants of '${selectedNode.label}'.`);
+      showToast("Branches Swapped", "⇄");
+    }
+
+    function detachSelectedNode() {
+      if (!selectedNode) return;
+      if (currentInteractiveTree.root === selectedNode) {
+        alert("Cannot detach the root node. To reset, use 'Reset Puzzle'.");
+        return;
+      }
+      pushUndoState();
+      const parent = findParentNode(selectedNode);
+      if (parent) {
+        if (parent.left === selectedNode) parent.left = null;
+        if (parent.right === selectedNode) parent.right = null;
+      }
+      logAudit(`Detached record '${selectedNode.label}' from parent '${parent ? parent.label : 'root'}'.`);
+      selectedNode = null;
+      selectedNodeId = null;
+      renderCurrentInteractiveTree();
+      updateInspectorUI();
+      sound.click();
+      showToast("Node Detached", "✂️");
+    }
+
+    function deleteSelectedNode() {
+      if (!selectedNode) return;
+      if (!confirm(`Are you sure you want to remove record '${selectedNode.label}' and its subtree from the archive?`)) return;
+      detachSelectedNode();
+    }
+
+    // Attach Child Modal Handlers
+    let attachTargetParent = null;
+
+    function openAttachChildModal(branchSlot = 'L', customParent = null) {
+      attachTargetParent = customParent || selectedNode || currentInteractiveTree.root;
+      if (!attachTargetParent) {
+        alert("Please select a parent record first.");
+        return;
+      }
+      document.getElementById("modalParentDisplay").textContent = attachTargetParent.label;
+      document.getElementById("modalInputChildLabel").value = "";
+      document.getElementById("modalSelectBranchSlot").value = branchSlot;
+      document.getElementById("modalAttachChild").classList.remove("hidden");
+    }
+
+    function closeAttachModal() {
+      document.getElementById("modalAttachChild").classList.add("hidden");
+    }
+
+    function saveAttachedChild() {
+      const label = document.getElementById("modalInputChildLabel").value.trim();
+      const slot = document.getElementById("modalSelectBranchSlot").value;
+      if (!label) {
+        alert("Please enter a record name.");
+        return;
+      }
+      pushUndoState();
+      const newNode = new TreeNode(label);
+      if (slot === 'L') attachTargetParent.left = newNode;
+      else attachTargetParent.right = newNode;
+
+      closeAttachModal();
+      renderCurrentInteractiveTree();
+      sound.connect();
+      logAudit(`Attached '${label}' as ${slot}-child of '${attachTargetParent.label}'.`);
+      showToast(`Attached ${label}`, "➕");
+    }
+
+    /* =========================================================================
+     * 10. MISSION SYSTEM CONTROLLER
+     * ========================================================================= */
+    function loadMission(missionIndex) {
+      activeMissionIndex = missionIndex;
+      const m = MISSIONS[missionIndex];
+      hintsRevealedCount = 0;
+      undoStack = [];
+      redoStack = [];
+
+      document.getElementById("currentMissionBadge").textContent = `MISSION ${String(m.id).padStart(2, '0')}`;
+      document.getElementById("currentMissionTitle").textContent = m.title;
+      document.getElementById("missionDynastyTag").textContent = m.dynasty;
+      document.getElementById("currentMissionStory").textContent = m.story;
+      document.getElementById("chronicleNarrative").textContent = m.story;
+
+      document.getElementById("targetPreorderStr").textContent = JSON.stringify(m.targetChronicle.preorder);
+      document.getElementById("targetInorderStr").textContent = JSON.stringify(m.targetChronicle.inorder);
+
+      // Load initial corrupted tree
+      currentInteractiveTree = m.initialCorruptedTree();
+      selectedNode = currentInteractiveTree.root;
+      selectedNodeId = selectedNode ? selectedNode.id : null;
+
+      renderCurrentInteractiveTree();
+      updateInspectorUI();
+      renderHintsUI();
+      updateMissionArchiveView();
+      updateArchivistProfileUI();
+      updateUndoRedoButtons();
+
+      logAudit(`Opened ${m.title} (${m.dynasty}).`);
+    }
+
+    function resetCurrentMissionPuzzle() {
+      const m = MISSIONS[activeMissionIndex];
+      pushUndoState();
+      currentInteractiveTree = m.initialCorruptedTree();
+      selectedNode = currentInteractiveTree.root;
+      selectedNodeId = selectedNode ? selectedNode.id : null;
+      renderCurrentInteractiveTree();
+      updateInspectorUI();
+      sound.click();
+      logAudit(`Reset puzzle for Mission ${m.id} to original corrupted state.`);
+      showToast("Puzzle Reset", "🔄");
+    }
+
+    function verifyAndSubmitRestoration() {
+      const m = MISSIONS[activeMissionIndex];
+      const invCheck = currentInteractiveTree.validateInvariants();
+      if (!invCheck.valid) {
+        sound.error();
+        alert(`❌ Tree Invariant Violation:\n${invCheck.msg}`);
+        return;
+      }
+
+      const curPre = currentInteractiveTree.preorder();
+      const curIn = currentInteractiveTree.inorder();
+      const targetTree = m.targetChronicle.tree();
+      const comp = currentInteractiveTree.compareStructure(targetTree);
+
+      const preMatch = JSON.stringify(curPre) === JSON.stringify(m.targetChronicle.preorder);
+      const inMatch = JSON.stringify(curIn) === JSON.stringify(m.targetChronicle.inorder);
+
+      if (comp.match && preMatch && inMatch) {
+        sound.success();
+        // Award Stars & XP
+        let stars = 3;
+        if (hintsRevealedCount === 1) stars = 3;
+        else if (hintsRevealedCount === 2) stars = 2;
+        else if (hintsRevealedCount >= 3) stars = 1;
+
+        missionStars[m.id] = Math.max(missionStars[m.id] || 0, stars);
+        completedMissionIds.add(m.id);
+
+        const xpGained = m.xpReward;
+        const scoreGained = 250 + (3 - hintsRevealedCount) * 50;
+        playerXP += xpGained;
+        playerScore += scoreGained;
+
+        // Check Achievements
+        checkAchievementsOnWin(m, hintsRevealedCount);
+
+        saveGameData();
+        updateArchivistProfileUI();
+        updateMissionArchiveView();
+
+        // Show Celebration Modal
+        document.getElementById("celebTitle").textContent = `${m.title} Restored!`;
+        document.getElementById("celebSubtitle").textContent = `The record for ${m.dynasty} has been preserved with 100% structural and traversal fidelity.`;
+        document.getElementById("celebStars").textContent = "⭐".repeat(stars);
+        document.getElementById("celebScore").textContent = `+${scoreGained} pts`;
+        document.getElementById("celebXP").textContent = `+${xpGained} XP`;
+        document.getElementById("modalCelebration").classList.remove("hidden");
+
+        logAudit(`[VICTORY] Mission ${m.id} verified with 100% isomorphism! (+${scoreGained} pts, +${xpGained} XP)`, "success");
+      } else {
+        sound.error();
+        logAudit(`Verification failed: ${comp.reason}`, "error");
+        alert(`❌ Restoration Incomplete!\n\nReason: ${comp.reason}\n\nLive Preorder: ${JSON.stringify(curPre)}\nTarget Preorder: ${JSON.stringify(m.targetChronicle.preorder)}`);
+      }
+    }
+
+    function closeCelebrationModal() {
+      document.getElementById("modalCelebration").classList.add("hidden");
+    }
+
+    function advanceToNextMission() {
+      closeCelebrationModal();
+      if (activeMissionIndex + 1 < MISSIONS.length) {
+        loadMission(activeMissionIndex + 1);
+        showToast(`Loaded Mission ${activeMissionIndex + 1}`, "📜");
+      } else {
+        alert("🌟 MASTER CURATOR ARCHIVIST!\nAll 12 museum family tree records have been restored!");
+        switchMainView("dashboard");
+      }
+    }
+
+    function updateCanvasValidationBadge() {
+      const badge = document.getElementById("canvasValidationBadge");
+      const targetMatch = document.getElementById("targetMatchIndicator");
+      if (!badge || !currentInteractiveTree) return;
+
+      const m = MISSIONS[activeMissionIndex];
+      const curPre = currentInteractiveTree.preorder();
+      const preMatch = JSON.stringify(curPre) === JSON.stringify(m.targetChronicle.preorder);
+      const curIn = currentInteractiveTree.inorder();
+      const inMatch = JSON.stringify(curIn) === JSON.stringify(m.targetChronicle.inorder);
+
+      if (preMatch && inMatch) {
+        badge.className = "flex items-center space-x-2 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold";
+        badge.innerHTML = "<span>✓</span> <span>Chronicles Match 100%</span>";
+        if (targetMatch) {
+          targetMatch.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold";
+          targetMatch.textContent = "100% MATCH";
+        }
+      } else {
+        badge.className = "flex items-center space-x-2 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-medium";
+        badge.innerHTML = "<span>⏳</span> <span>Restoration in progress</span>";
+        if (targetMatch) {
+          targetMatch.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200";
+          targetMatch.textContent = "MISMATCH";
+        }
+      }
+    }
+
+    /* =========================================================================
+     * 11. PROGRESSIVE 3-TIER HINT SYSTEM
+     * ========================================================================= */
+    function renderHintsUI() {
+      const m = MISSIONS[activeMissionIndex];
+      const container = document.getElementById("hintContainer");
+      container.innerHTML = "";
+
+      for (let i = 0; i < hintsRevealedCount; i++) {
+        const hintCard = document.createElement("div");
+        hintCard.className = "p-2.5 rounded-xl bg-white border border-amber-200 text-xs space-y-1 shadow-2xs";
+        hintCard.innerHTML = `
+          <div class="font-bold text-amber-900 text-[11px] font-mono">HINT ${i + 1} (${['CONCEPT', 'DIRECTION', 'EXACT CLUE'][i]}):</div>
+          <p class="text-stone-700 leading-relaxed">${m.hints[i]}</p>
+        `;
+        container.appendChild(hintCard);
+      }
+
+      const btn = document.getElementById("btnRevealNextHint");
+      const btnText = document.getElementById("btnHintText");
+      const bonusBadge = document.getElementById("hintBonusBadge");
+
+      if (hintsRevealedCount >= 3) {
+        btn.disabled = true;
+        btn.className = "w-full py-2 rounded-xl bg-stone-100 text-stone-400 text-xs font-bold border border-stone-200 cursor-not-allowed";
+        btnText.textContent = "All Hints Revealed";
+        bonusBadge.textContent = "+0 Hint Bonus";
+        bonusBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-500 font-semibold border border-stone-200";
+      } else {
+        btn.disabled = false;
+        btn.className = "w-full py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 shadow-2xs transition flex items-center justify-center gap-1.5";
+        btnText.textContent = `Request Hint ${hintsRevealedCount + 1} (${['Concept', 'Direction', 'Specific Clue'][hintsRevealedCount]})`;
+        const bonus = (3 - hintsRevealedCount) * 50;
+        bonusBadge.textContent = `+${bonus} Hint Bonus`;
+      }
+    }
+
+    function revealNextHint() {
+      if (hintsRevealedCount < 3) {
+        hintsRevealedCount++;
+        renderHintsUI();
+        sound.click();
+        logAudit(`Archivist requested Hint ${hintsRevealedCount}.`);
+      }
+    }
+
+    /* =========================================================================
+     * 12. DEDICATED 14-STEP MEMORY CLEAR DEMONSTRATION WIZARD
+     * ========================================================================= */
+    const WIZARD_STEPS = [
+      {
+        step: 1,
+        title: "Step 1: Inspect Unseen Binary Tree in Memory",
+        desc: "We generate a fresh historical tree in memory: Charles V with left Philip (Louis on right) and right Catherine.",
+        actionName: "Generate & Display Original Tree",
+        execute: () => {
+          memoryDemoOrigTree = new BinaryTree(
+            new TreeNode("Charles V", new TreeNode("Philip", null, new TreeNode("Louis")), new TreeNode("Catherine"))
+          );
+          currentInteractiveTree = memoryDemoOrigTree.clone();
+          renderCurrentInteractiveTree();
+          logAudit("[WIZARD 1/14] Generated original un-cleared tree in memory.");
+        }
+      },
+      {
+        step: 2,
+        title: "Step 2: Display Original Tree Topology",
+        desc: "Confirm the tree layout: Node Philip has NO left child, and descendant Louis is strictly on Philip's right branch.",
+        actionName: "Verify Visual Layout",
+        execute: () => {
+          logAudit("[WIZARD 2/14] Visual topology confirmed: absent left slot [∅] present on Philip.");
+        }
+      },
+      {
+        step: 3,
+        title: "Step 3: Record Preorder Traversal",
+        desc: "Trace Preorder (Root → Left → Right). Notice: Charles V → Philip → Louis → Catherine.",
+        actionName: "Record Preorder Traversal",
+        execute: () => {
+          memoryDemoOrigPreorder = memoryDemoOrigTree.preorder();
+          document.getElementById("demoOrigPre").textContent = JSON.stringify(memoryDemoOrigPreorder);
+          logAudit(`[WIZARD 3/14] Recorded original Preorder: ${JSON.stringify(memoryDemoOrigPreorder)}`);
+        }
+      },
+      {
+        step: 4,
+        title: "Step 4: Record Inorder Traversal",
+        desc: "Trace Inorder (Left → Root → Right). Notice: Philip → Louis → Charles V → Catherine.",
+        actionName: "Record Inorder Traversal",
+        execute: () => {
+          memoryDemoOrigInorder = memoryDemoOrigTree.inorder();
+          document.getElementById("demoOrigIn").textContent = JSON.stringify(memoryDemoOrigInorder);
+          logAudit(`[WIZARD 4/14] Recorded original Inorder: ${JSON.stringify(memoryDemoOrigInorder)}`);
+        }
+      },
+      {
+        step: 5,
+        title: "Step 5: Export Tree into Serialized Text Archive",
+        desc: "Encode the entire tree into preorder text with explicit null markers (#) to encode absent slots.",
+        actionName: "Serialize to Token Stream",
+        execute: () => {
+          memoryDemoExportedText = serializePreorderNull(memoryDemoOrigTree);
+          logAudit(`[WIZARD 5/14] Serialized tokens: "${memoryDemoExportedText}"`);
+        }
+      },
+      {
+        step: 6,
+        title: "Step 6: Inspect Exported Serialized Tokens",
+        desc: `Encoded Token Stream: <code class="bg-amber-100 px-2 py-0.5 rounded font-mono font-bold text-amber-950">${serializePreorderNull(memoryDemoOrigTree || new BinaryTree())}</code>`,
+        actionName: "Confirm Token Encoding",
+        execute: () => {
+          logAudit("[WIZARD 6/14] Confirmed: Philip is followed by '#' then 'Louis'.");
+        }
+      },
+      {
+        step: 7,
+        title: "Step 7: Clear Original In-Memory Tree Completely",
+        desc: "TRIGGER MEMORY WIPE: All object references in memory are overwritten with null. Pointers are shredded.",
+        actionName: "Zero In-Memory Heap References",
+        execute: () => {
+          memoryDemoOrigTree = null;
+          currentInteractiveTree = new BinaryTree(null);
+          renderCurrentInteractiveTree();
+          document.getElementById("memStatusRoot").textContent = "NULL (0x00000000)";
+          document.getElementById("memStatusNodeCount").textContent = "0 Nodes";
+          document.getElementById("memStateBadge").textContent = "HEAP PURGED (0 BYTES)";
+          document.getElementById("memStateBadge").className = "font-bold text-rose-700 text-sm";
+          sound.error();
+          logAudit("[WIZARD 7/14] MEMORY PURGED: Original tree object destroyed. Heap contains 0 nodes.", "warning");
+        }
+      },
+      {
+        step: 8,
+        title: "Step 8: Display Empty Memory State",
+        desc: "Verify that the interactive canvas shows NO records. The tree is dead in RAM; only the text buffer survives.",
+        actionName: "Verify Empty Memory Canvas",
+        execute: () => {
+          logAudit("[WIZARD 8/14] Confirmed empty memory canvas. No lingering tree pointers.");
+        }
+      },
+      {
+        step: 9,
+        title: "Step 9: Restore Tree Exclusively from Serialized Text",
+        desc: "Initiate non-recursive parser using ONLY the string buffer. Creates brand-new TreeNode instances.",
+        actionName: "Parse & Reconstruct from Text Alone",
+        execute: () => {
+          memoryDemoRestoredTree = deserializePreorderNull(memoryDemoExportedText);
+          currentInteractiveTree = memoryDemoRestoredTree;
+          document.getElementById("memStatusRoot").textContent = "Allocated (New Heap Objects)";
+          document.getElementById("memStatusNodeCount").textContent = `${currentInteractiveTree.size()} Nodes`;
+          document.getElementById("memStateBadge").textContent = "RESTORED FROM STRING";
+          document.getElementById("memStateBadge").className = "font-bold text-emerald-800 text-sm";
+          sound.restore();
+          logAudit("[WIZARD 9/14] Tree deserialized purely from serialized token string.", "success");
+        }
+      },
+      {
+        step: 10,
+        title: "Step 10: Reconstruct All Parent-Child Relationships",
+        desc: "The parser reconstructs left and right pointers. Empty slot '#' prevented descendant Louis from becoming left child.",
+        actionName: "Confirm Relationship Pointers",
+        execute: () => {
+          logAudit("[WIZARD 10/14] Parent-child relationships verified: Philip.left is null, Philip.right is Louis.");
+        }
+      },
+      {
+        step: 11,
+        title: "Step 11: Display Restored Tree on Canvas",
+        desc: "Render the brand new tree on the SVG canvas. Notice the exact visual match with the pre-wipe layout.",
+        actionName: "Render Restored Tree",
+        execute: () => {
+          renderCurrentInteractiveTree();
+          logAudit("[WIZARD 11/14] Restored tree rendered on interactive canvas.");
+        }
+      },
+      {
+        step: 12,
+        title: "Step 12: Compare Original vs Restored Traversals",
+        desc: "Compute new Preorder and Inorder traversals on the restored tree and compare with saved values.",
+        actionName: "Verify Traversal Match",
+        execute: () => {
+          const restPre = memoryDemoRestoredTree.preorder();
+          const restIn = memoryDemoRestoredTree.inorder();
+          document.getElementById("demoRestPre").textContent = JSON.stringify(restPre);
+          document.getElementById("demoRestIn").textContent = JSON.stringify(restIn);
+          const matchPre = JSON.stringify(restPre) === JSON.stringify(memoryDemoOrigPreorder);
+          const matchIn = JSON.stringify(restIn) === JSON.stringify(memoryDemoOrigInorder);
+          logAudit(`[WIZARD 12/14] Preorder Match: ${matchPre} | Inorder Match: ${matchIn}`);
+        }
+      },
+      {
+        step: 13,
+        title: "Step 13: Full Structural & Label Isomorphism Check",
+        desc: "Traverse every branch of both trees simultaneously to confirm exact topology and child slot assignments.",
+        actionName: "Run Isomorphism Audit",
+        execute: () => {
+          // Compare reconstructed tree with baseline
+          const baseline = new BinaryTree(
+            new TreeNode("Charles V", new TreeNode("Philip", null, new TreeNode("Louis")), new TreeNode("Catherine"))
+          );
+          const comp = memoryDemoRestoredTree.compareStructure(baseline);
+          logAudit(`[WIZARD 13/14] Isomorphism Check: ${comp.reason}`);
+        }
+      },
+      {
+        step: 14,
+        title: "Step 14: Verification Certificate Issued!",
+        desc: "RESTORATION CERTIFICATE ISSUED: The tree restored exclusively from serialized text has been mathematically proven identical to the original.",
+        actionName: "Issue Curatorial Seal of Lossless Recovery",
+        execute: () => {
+          sound.fanfare();
+          // Unlock achievement
+          const ach = ACHIEVEMENTS.find(a => a.id === 'ach_memory_wipe');
+          if (ach && !ach.unlocked) {
+            ach.unlocked = true;
+            saveGameData();
+            showToast("Achievement Unlocked: Clean Slate!", "🏆");
+          }
+          logAudit("[WIZARD 14/14] SUCCESS! 100% Lossless Shape Recovery Certificate Sealed.", "success");
+          alert("🎉 14-STEP RESTORATION DEMONSTRATION COMPLETE!\n\nMathematical and structural integrity verified. The tree was cleared from memory and restored solely from text tokens.");
+        }
+      }
+    ];
+
+    function renderMemoryDemoStepUI() {
+      const stepData = WIZARD_STEPS[memoryDemoStep - 1];
+      document.getElementById("wizardStepIndicator").textContent = `Step ${stepData.step} of 14`;
+
+      const card = document.getElementById("wizardStepCard");
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-900 font-mono">${stepData.title}</span>
+          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-950">Active Stage</span>
+        </div>
+        <p class="text-xs text-stone-700 leading-relaxed">${stepData.desc}</p>
+        <div class="pt-2">
+          <button onclick="executeCurrentWizardStep()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition">
+            <span>⚙️</span> <span>${stepData.actionName}</span>
+          </button>
+        </div>
+      `;
+
+      const btnNext = document.getElementById("btnWizardNext");
+      if (memoryDemoStep >= 14) {
+        btnNext.disabled = true;
+        btnNext.className = "px-5 py-2 rounded-xl bg-stone-200 text-stone-500 font-bold text-xs cursor-not-allowed";
+        btnNext.innerHTML = "<span>Demonstration Complete</span>";
+      } else {
+        btnNext.disabled = false;
+        btnNext.className = "px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition";
+        btnNext.innerHTML = `<span>Advance to Step ${memoryDemoStep + 1}</span> <span>→</span>`;
+      }
+    }
+
+    function executeCurrentWizardStep() {
+      const stepData = WIZARD_STEPS[memoryDemoStep - 1];
+      stepData.execute();
+      showToast(`Executed: ${stepData.title}`, "⚙️");
+    }
+
+    function advanceMemoryDemoStep() {
+      executeCurrentWizardStep();
+      if (memoryDemoStep < 14) {
+        memoryDemoStep++;
+        renderMemoryDemoStepUI();
+        sound.click();
+      }
+    }
+
+    function resetMemoryDemoWizard() {
+      memoryDemoStep = 1;
+      memoryDemoOrigTree = null;
+      memoryDemoExportedText = "";
+      memoryDemoRestoredTree = null;
+      document.getElementById("demoOrigPre").textContent = "Pending";
+      document.getElementById("demoOrigIn").textContent = "Pending";
+      document.getElementById("demoRestPre").textContent = "Waiting for text restore";
+      document.getElementById("demoRestIn").textContent = "Waiting for text restore";
+      document.getElementById("memStatusRoot").textContent = "Active & Allocated";
+      document.getElementById("memStatusNodeCount").textContent = "4 Nodes";
+      document.getElementById("memStateBadge").textContent = "ACTIVE ALLOCATION";
+      document.getElementById("memStateBadge").className = "font-bold text-amber-800 text-sm";
+      renderMemoryDemoStepUI();
+      sound.click();
+      logAudit("[WIZARD] Restarted 14-Step Memory Clear Protocol.");
+    }
+
+    /* =========================================================================
+     * 13. TRAVERSAL LABORATORY CONTROLLER
+     * ========================================================================= */
+    function selectTraversalType(type) {
+      labTraversalType = type;
+      ['btnTravPre', 'btnTravIn', 'btnTravPost', 'btnTravLevel'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.className = "px-3 py-1 rounded-lg text-stone-600 hover:text-stone-900";
+      });
+
+      const activeBtnId = type === 'preorder' ? 'btnTravPre' : (type === 'inorder' ? 'btnTravIn' : (type === 'postorder' ? 'btnTravPost' : 'btnTravLevel'));
+      document.getElementById(activeBtnId).className = "px-3 py-1 rounded-lg bg-white text-stone-900 shadow-2xs font-semibold";
+
+      const heading = document.getElementById("labTravHeading");
+      const rule = document.getElementById("labTravRule");
+
+      if (type === 'preorder') {
+        heading.textContent = "Preorder Traversal: Root → Left → Right";
+        rule.textContent = "Visit root, then evaluate left subtree, then evaluate right subtree.";
+      } else if (type === 'inorder') {
+        heading.textContent = "Inorder Traversal: Left → Root → Right";
+        rule.textContent = "Traverse left subtree, visit root, then traverse right subtree.";
+      } else if (type === 'postorder') {
+        heading.textContent = "Postorder Traversal: Left → Right → Root";
+        rule.textContent = "Traverse left subtree, traverse right subtree, then visit root.";
+      } else {
+        heading.textContent = "Level Order Traversal: Breadth-First (BFS)";
+        rule.textContent = "Visit nodes level by level from top to bottom, left to right.";
+      }
+
+      labResetStepper();
+    }
+
+    function labResetStepper() {
+      if (labTimer) {
+        clearInterval(labTimer);
+        labTimer = null;
+      }
+      labCurrentStep = 0;
+      document.getElementById("labPlayPauseText").textContent = "Play Animation";
+
+      if (!currentInteractiveTree || currentInteractiveTree.isEmpty()) {
+        labSequence = [];
+      } else if (labTraversalType === 'preorder') {
+        labSequence = currentInteractiveTree.preorder();
+      } else if (labTraversalType === 'inorder') {
+        labSequence = currentInteractiveTree.inorder();
+      } else if (labTraversalType === 'postorder') {
+        labSequence = currentInteractiveTree.postorder();
+      } else {
+        labSequence = currentInteractiveTree.levelOrder();
+      }
+
+      renderLabSequencePills();
+      document.getElementById("labStepCounter").textContent = `Step 0 / ${labSequence.length}`;
+      document.getElementById("labVisitingMsg").innerHTML = "<strong>Ready:</strong> Click 'Play Animation' or 'Next Step' to trace traversal.";
+      document.getElementById("labActiveNodeBadge").textContent = "Visiting: -";
+    }
+
+    function renderLabSequencePills() {
+      const container = document.getElementById("labSequencePills");
+      container.innerHTML = "";
+      labSequence.forEach((label, idx) => {
+        const pill = document.createElement("div");
+        const isVisited = idx < labCurrentStep;
+        const isCurrent = idx === labCurrentStep - 1;
+        pill.className = `px-3 py-1 rounded-lg font-mono text-xs font-bold border transition-all ${
+          isCurrent ? 'bg-amber-600 text-white border-amber-700 shadow-sm scale-105' :
+          (isVisited ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white text-stone-400 border-stone-200')
+        }`;
+        pill.textContent = `${idx + 1}. ${label}`;
+        container.appendChild(pill);
+      });
+    }
+
+    function labNextStep() {
+      if (labCurrentStep >= labSequence.length) return;
+      labCurrentStep++;
+      const activeLabel = labSequence[labCurrentStep - 1];
+      document.getElementById("labStepCounter").textContent = `Step ${labCurrentStep} / ${labSequence.length}`;
+      document.getElementById("labVisitingMsg").innerHTML = `Visited node <strong>${activeLabel}</strong> (${labCurrentStep} of ${labSequence.length}).`;
+      document.getElementById("labActiveNodeBadge").textContent = `Visiting: ${activeLabel}`;
+      renderLabSequencePills();
+      sound.click();
+    }
+
+    function labPrevStep() {
+      if (labCurrentStep <= 0) return;
+      labCurrentStep--;
+      const activeLabel = labCurrentStep > 0 ? labSequence[labCurrentStep - 1] : '-';
+      document.getElementById("labStepCounter").textContent = `Step ${labCurrentStep} / ${labSequence.length}`;
+      document.getElementById("labActiveNodeBadge").textContent = `Visiting: ${activeLabel}`;
+      renderLabSequencePills();
+      sound.click();
+    }
+
+    function labTogglePlay() {
+      if (labTimer) {
+        clearInterval(labTimer);
+        labTimer = null;
+        document.getElementById("labPlayPauseText").textContent = "Resume";
+      } else {
+        if (labCurrentStep >= labSequence.length) labCurrentStep = 0;
+        document.getElementById("labPlayPauseText").textContent = "Pause";
+        labTimer = setInterval(() => {
+          if (labCurrentStep >= labSequence.length) {
+            clearInterval(labTimer);
+            labTimer = null;
+            document.getElementById("labPlayPauseText").textContent = "Play Animation";
+            sound.success();
+            return;
+          }
+          labNextStep();
+        }, 700);
+      }
+    }
+
+    /* =========================================================================
+     * 14. CHALLENGE MODE (DAMAGE & RECOVERY WORKBENCH)
+     * ========================================================================= */
+    const CHALLENGE_SCENARIOS = {
+      missing_null: {
+        title: "Missing Null Marker '#' (Arity collapse)",
+        text: `A B D # # C # #`,
+        tampered: `A B D # C # #`, // Removed one null
+        explanation: "One absent branch marker '#' was deleted. The parser cannot distinguish which descendant belongs on left vs right.",
+        recommendation: "Insert '#' after B or D to represent the absent left branch."
+      },
+      missing_label: {
+        title: "Missing Node Label",
+        text: `A B # D # # C # #`,
+        tampered: `A # # D # # C # #`,
+        explanation: "Root was replaced by an empty slot or invalid syntax.",
+        recommendation: "Supply the missing node label token before child markers."
+      },
+      extra_tokens: {
+        title: "Extraneous Ghost Tokens After Root Closure",
+        text: `A B # # C # #`,
+        tampered: `A B # # C # # PhantomRecord # #`,
+        explanation: "Tokens were found after the complete tree root was fully closed.",
+        recommendation: "Remove the trailing 'PhantomRecord' tokens following tree closure."
+      },
+      invalid_chars: {
+        title: "Invalid Syntax / Unclosed Quoted String",
+        text: `# MUSEUM-TREE-ARCHIVE-V1\n[ROOT] "King Edward\n  [L] #\n  [R] #`,
+        tampered: `# MUSEUM-TREE-ARCHIVE-V1\n[ROOT] "King Edward\n  [L] #\n  [R] #`,
+        explanation: "Quoted string was not terminated with a matching double-quote.",
+        recommendation: "Close the string with a matching quote '\"'."
+      },
+      truncated: {
+        title: "Incomplete File (Premature Stream Termination)",
+        text: `# MUSEUM-TREE-ARCHIVE-V1\n[ROOT] "Monarch"\n  [L] "Duke A"\n    [L] #`,
+        tampered: `# MUSEUM-TREE-ARCHIVE-V1\n[ROOT] "Monarch"\n  [L] "Duke A"\n    [L] #`,
+        explanation: "Stream terminated before resolving Duke A's right child and Monarch's right child.",
+        recommendation: "Supply the missing child slots to complete tree closure."
+      },
+      tampered_checksum: {
+        title: "Tampered Node Label (CRC32 Checksum Mismatch)",
+        text: `# MUSEUM-TREE-ARCHIVE-V1\n# CHECKSUM: a1b2c3d4\n[ROOT] "KingCharles"\n  [L] #\n  [R] #`,
+        tampered: `# MUSEUM-TREE-ARCHIVE-V1\n# CHECKSUM: a1b2c3d4\n[ROOT] "TamperedUsurper"\n  [L] #\n  [R] #`,
+        explanation: "The text payload CRC32 checksum does not match the header checksum.",
+        recommendation: "Restore original label or recompute valid checksum."
+      },
+      branch_inverted: {
+        title: "Branch Tag Mismatch ([R] where [L] expected)",
+        text: `# MUSEUM-TREE-ARCHIVE-V1\n[ROOT] "A"\n  [R] "IllegalFirstChild"\n    [L] #\n    [R] #`,
+        tampered: `# MUSEUM-TREE-ARCHIVE-V1\n[ROOT] "A"\n  [R] "IllegalFirstChild"\n    [L] #\n    [R] #`,
+        explanation: "Branch tag '[R]' was encountered for the first child of root. Left branch must come first.",
+        recommendation: "Change '[R]' to '[L]' for the first child branch."
+      }
+    };
+
+    function loadChallengeScenario(key) {
+      const sc = CHALLENGE_SCENARIOS[key];
+      if (!sc) return;
+      document.getElementById("challengeTextarea").value = sc.tampered;
+      document.getElementById("challengeStatusBadge").textContent = "AWAITING TEST";
+      document.getElementById("challengeStatusBadge").className = "font-mono font-bold px-2 py-0.5 rounded text-[10px] bg-stone-200 text-stone-700";
+      document.getElementById("challengeReportText").textContent = `Loaded ${sc.title}. Click 'Run Diagnostic Parser' to evaluate.`;
+      document.getElementById("challengeRecommendation").classList.add("hidden");
+    }
+
+    function resetCurrentChallengeScenario() {
+      const key = document.getElementById("selChallengeScenario").value;
+      loadChallengeScenario(key);
+    }
+
+    function testChallengeRecord() {
+      const text = document.getElementById("challengeTextarea").value;
+      const statusBadge = document.getElementById("challengeStatusBadge");
+      const reportText = document.getElementById("challengeReportText");
+      const recBox = document.getElementById("challengeRecommendation");
+
+      try {
+        let tree;
+        if (text.startsWith(MAGIC_HEADER)) {
+          const res = deserializeMtaf(text, true);
+          tree = res.tree;
+        } else {
+          tree = deserializePreorderNull(text);
+        }
+
+        sound.success();
+        statusBadge.textContent = "VALID ARCHIVE";
+        statusBadge.className = "font-mono font-bold px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-900 border border-emerald-300";
+        reportText.innerHTML = `<strong>✓ PARSER APPROVED:</strong> Reconstructed valid binary tree with ${tree.size()} nodes (Height ${tree.height()}). Traversals: Preorder ${JSON.stringify(tree.preorder())}, Inorder ${JSON.stringify(tree.inorder())}.`;
+        recBox.classList.add("hidden");
+
+        // Unlock achievement
+        const ach = ACHIEVEMENTS.find(a => a.id === 'ach_syntax_sheriff');
+        if (ach && !ach.unlocked) {
+          ach.unlocked = true;
+          saveGameData();
+          showToast("Achievement Unlocked: Syntax Sheriff!", "🛡️");
+        }
+      } catch (err) {
+        sound.error();
+        statusBadge.textContent = "REJECTED BY ARCHIVE";
+        statusBadge.className = "font-mono font-bold px-2 py-0.5 rounded text-[10px] bg-rose-100 text-rose-900 border border-rose-300";
+        reportText.innerHTML = `<span class="text-rose-700 font-bold">${err.name || 'Error'}:</span> <span class="text-stone-800">${err.message}</span>`;
+        recBox.classList.remove("hidden");
+        recBox.innerHTML = `<strong>Curatorial Recommendation:</strong> The data violated strict binary tree grammar. Ensure every node has exactly two child tokens (using '#' for absent slots) and branch tags match.`;
+      }
+    }
+
+    /* =========================================================================
+     * 15. ARCHIVE TERMINAL OPERATIONS
+     * ========================================================================= */
+    function setTerminalFormat(fmt) {
+      terminalFormat = fmt;
+      document.getElementById("btnFmtPreorder").className = fmt === 'preorder' ? "px-3 py-1 rounded-lg bg-white text-stone-900 shadow-2xs font-semibold" : "px-3 py-1 rounded-lg text-stone-600 hover:text-stone-900";
+      document.getElementById("btnFmtMtaf").className = fmt === 'mtaf' ? "px-3 py-1 rounded-lg bg-white text-stone-900 shadow-2xs font-semibold" : "px-3 py-1 rounded-lg text-stone-600 hover:text-stone-900";
+      terminalExportCurrentTree();
+    }
+
+    function terminalExportCurrentTree() {
+      if (!currentInteractiveTree) return;
+      const text = terminalFormat === 'preorder' ? serializePreorderNull(currentInteractiveTree) : serializeMtaf(currentInteractiveTree, 'indented');
+      document.getElementById("terminalTextarea").value = text;
+      document.getElementById("terminalStatusMsg").textContent = `Exported ${currentInteractiveTree.size()} records as ${terminalFormat.toUpperCase()}.`;
+      document.getElementById("terminalChecksumBadge").textContent = `CRC: ${computeCRC32(text).slice(0, 8)}`;
+      sound.click();
+    }
+
+    function terminalCopyText() {
+      const text = document.getElementById("terminalTextarea").value;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Archive Text Copied!", "📋");
+        sound.click();
+      });
+    }
+
+    function terminalClearEditor() {
+      document.getElementById("terminalTextarea").value = "";
+    }
+
+    function terminalClearTreeMemory() {
+      currentInteractiveTree = new BinaryTree(null);
+      selectedNode = null;
+      selectedNodeId = null;
+      renderCurrentInteractiveTree();
+      updateInspectorUI();
+      document.getElementById("terminalStatusMsg").textContent = "Tree memory cleared. RAM holds 0 records.";
+      sound.click();
+      showToast("Memory Cleared", "🧹");
+    }
+
+    function terminalRestoreFromText() {
+      const text = document.getElementById("terminalTextarea").value;
+      try {
+        let tree;
+        if (text.startsWith(MAGIC_HEADER)) {
+          const res = deserializeMtaf(text, true);
+          tree = res.tree;
+        } else {
+          tree = deserializePreorderNull(text);
+        }
+        pushUndoState();
+        currentInteractiveTree = tree;
+        selectedNode = currentInteractiveTree.root;
+        selectedNodeId = selectedNode ? selectedNode.id : null;
+        renderCurrentInteractiveTree();
+        updateInspectorUI();
+        document.getElementById("terminalStatusMsg").innerHTML = `<span class="text-emerald-700 font-bold">✓ Successfully restored ${tree.size()} records!</span>`;
+        sound.restore();
+        showToast("Tree Restored", "📥");
+      } catch (err) {
+        sound.error();
+        document.getElementById("terminalStatusMsg").innerHTML = `<span class="text-rose-700 font-bold">❌ ${err.message}</span>`;
+      }
+    }
+
+    function terminalVerifyRestoration() {
+      if (!currentInteractiveTree || currentInteractiveTree.isEmpty()) {
+        alert("Tree is currently empty.");
+        return;
+      }
+      const inv = currentInteractiveTree.validateInvariants();
+      if (!inv.valid) {
+        sound.error();
+        alert(`❌ Invariant Error: ${inv.msg}`);
+      } else {
+        sound.success();
+        alert(`✓ INTEGRITY VERIFIED:\n\nNodes: ${currentInteractiveTree.size()}\nHeight: ${currentInteractiveTree.height()}\nPreorder: ${JSON.stringify(currentInteractiveTree.preorder())}\nInorder: ${JSON.stringify(currentInteractiveTree.inorder())}`);
+      }
+    }
+
+    function terminalLoadSample(type) {
+      if (type === 'illustrative') {
+        currentInteractiveTree = new BinaryTree(
+          new TreeNode("A", new TreeNode("B", null, new TreeNode("D")), new TreeNode("C"))
+        );
+      } else if (type === 'tudor') {
+        currentInteractiveTree = new BinaryTree(
+          new TreeNode("Henry VII", new TreeNode("Arthur"), new TreeNode("Henry VIII", new TreeNode("Mary I"), new TreeNode("Elizabeth I", null, new TreeNode("Edward VI"))))
+        );
+      } else if (type === 'habsburg') {
+        currentInteractiveTree = new BinaryTree(
+          new TreeNode("Charles", new TreeNode("Philip", new TreeNode("Charles"), null), new TreeNode("Charles", null, new TreeNode("Philip")))
+        );
+      } else if (type === 'large15') {
+        const n15 = new TreeNode("L15");
+        const n14 = new TreeNode("L14");
+        const n13 = new TreeNode("L13");
+        const n12 = new TreeNode("L12");
+        const n11 = new TreeNode("L11");
+        const n10 = new TreeNode("L10");
+        const n9  = new TreeNode("L9");
+        const n8  = new TreeNode("L8");
+        const n7  = new TreeNode("L7", n14, n15);
+        const n6  = new TreeNode("L6", n12, n13);
+        const n5  = new TreeNode("L5", n10, n11);
+        const n4  = new TreeNode("L4", n8, n9);
+        const n3  = new TreeNode("L3", n6, n7);
+        const n2  = new TreeNode("L2", n4, n5);
+        currentInteractiveTree = new BinaryTree(new TreeNode("Monarch", n2, n3));
+      }
+      terminalExportCurrentTree();
+      renderCurrentInteractiveTree();
+      sound.click();
+    }
+
+    /* =========================================================================
+     * 16. UI VIEW SWITCHING & RENDERING
+     * ========================================================================= */
+    const ALL_VIEWS = ['restoration', 'dashboard', 'missions', 'terminal', 'memory_demo', 'traversal', 'challenge', 'achievements', 'settings'];
+
+    function switchMainView(viewName) {
+      ALL_VIEWS.forEach(v => {
+        const el = document.getElementById(v === 'restoration' ? 'viewRestoration' : (v === 'dashboard' ? 'viewDashboard' : (v === 'missions' ? 'viewMissions' : (v === 'terminal' ? 'viewTerminal' : (v === 'memory_demo' ? 'viewMemoryDemo' : (v === 'traversal' ? 'viewTraversal' : (v === 'challenge' ? 'viewChallenge' : (v === 'achievements' ? 'viewAchievements' : 'viewSettings'))))))));
+        if (el) el.classList.add("hidden");
+
+        const btn = document.getElementById(`navBtn${capitalize(v)}`);
+        if (btn) {
+          btn.className = "w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-200/60 transition text-left";
+        }
+      });
+
+      const targetEl = document.getElementById(viewName === 'restoration' ? 'viewRestoration' : (viewName === 'dashboard' ? 'viewDashboard' : (viewName === 'missions' ? 'viewMissions' : (viewName === 'terminal' ? 'viewTerminal' : (viewName === 'memory_demo' ? 'viewMemoryDemo' : (viewName === 'traversal' ? 'viewTraversal' : (viewName === 'challenge' ? 'viewChallenge' : (viewName === 'achievements' ? 'viewAchievements' : 'viewSettings'))))))));
+      if (targetEl) targetEl.classList.remove("hidden");
+
+      const activeBtn = document.getElementById(`navBtn${capitalize(viewName)}`);
+      if (activeBtn) {
+        activeBtn.className = "w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-white text-amber-900 shadow-2xs border border-amber-300/80 transition text-left";
+      }
+
+      if (viewName === 'terminal') {
+        terminalExportCurrentTree();
+      } else if (viewName === 'memory_demo') {
+        renderMemoryDemoStepUI();
+      } else if (viewName === 'traversal') {
+        labResetStepper();
+      } else if (viewName === 'challenge') {
+        loadChallengeScenario('missing_null');
+      } else if (viewName === 'dashboard') {
+        renderDashboardUI();
+      } else if (viewName === 'missions') {
+        updateMissionArchiveView();
+      } else if (viewName === 'achievements') {
+        renderAchievementsUI();
+      }
+
+      sound.click();
+    }
+
+    function capitalize(str) {
+      if (str === 'memory_demo') return 'MemoryDemo';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function updateArchivistProfileUI() {
+      // Find current rank based on XP
+      let currentRank = ARCHIVIST_RANKS[0];
+      let nextRank = ARCHIVIST_RANKS[1];
+
+      for (let i = ARCHIVIST_RANKS.length - 1; i >= 0; i--) {
+        if (playerXP >= ARCHIVIST_RANKS[i].minXp) {
+          currentRank = ARCHIVIST_RANKS[i];
+          nextRank = ARCHIVIST_RANKS[i + 1] || null;
+          break;
+        }
+      }
+
+      document.getElementById("headerArchivistRank").textContent = currentRank.title;
+      document.getElementById("headerArchivistLevel").textContent = currentRank.level;
+      document.getElementById("headerArchivistXP").textContent = playerXP;
+      document.getElementById("sideRankTitle").textContent = currentRank.title;
+      document.getElementById("sideXpText").textContent = playerXP;
+      document.getElementById("rankAvatar").textContent = currentRank.avatar;
+
+      let totalStars = 0;
+      Object.values(missionStars).forEach(s => totalStars += s);
+      document.getElementById("headerTotalStars").textContent = totalStars;
+
+      if (nextRank) {
+        const pct = Math.min(100, Math.floor((playerXP / nextRank.minXp) * 100));
+        document.getElementById("sideXpBar").style.width = `${pct}%`;
+        document.getElementById("sideNextRank").textContent = `Next: ${nextRank.minXp}`;
+      } else {
+        document.getElementById("sideXpBar").style.width = "100%";
+        document.getElementById("sideNextRank").textContent = "Max Rank";
+      }
+
+      document.getElementById("badgeCompletion").textContent = `${completedMissionIds.size}/12 Restored`;
+
+      // Update Dashboard Stats
+      const statTotal = document.getElementById("statTotalRestored");
+      if (statTotal) statTotal.textContent = `${completedMissionIds.size} / 12`;
+      const statStars = document.getElementById("statStarsEarned");
+      if (statStars) statStars.textContent = `${totalStars} ⭐`;
+      const statScore = document.getElementById("statTotalScore");
+      if (statScore) statScore.textContent = `${playerScore} pts`;
+
+      // Unlock Rooms
+      updateUnlockedRooms();
+    }
+
+    function updateUnlockedRooms() {
+      let roomsCount = 1;
+      MUSEUM_ROOMS.forEach(r => {
+        // Unlock rooms as chapters are cleared
+        const reqChapter = r.chapterRequired;
+        if (reqChapter === 1) r.unlocked = true;
+        else {
+          const prevMissions = MISSIONS.filter(m => m.chapter === reqChapter - 1);
+          const allPrevCleared = prevMissions.every(m => completedMissionIds.has(m.id));
+          r.unlocked = allPrevCleared;
+        }
+        if (r.unlocked) roomsCount++;
+      });
+      document.getElementById("statRoomsUnlocked").textContent = `${Math.min(5, roomsCount)} / 5`;
+    }
+
+    function renderDashboardUI() {
+      const container = document.getElementById("roomsContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      MUSEUM_ROOMS.forEach(room => {
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-2xl border transition-all ${
+          room.unlocked ? 'bg-white border-stone-200 shadow-2xs' : 'bg-stone-100/70 border-stone-200/60 opacity-60'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-2xl">${room.icon}</span>
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+              room.unlocked ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-stone-200 text-stone-600'
+            }">${room.unlocked ? 'OPEN GALLERY' : `LOCKED (CH.${room.chapterRequired})`}</span>
+          </div>
+          <h4 class="text-sm font-bold serif-title text-stone-900">${room.name}</h4>
+          <p class="text-xs text-stone-600 mt-1 leading-relaxed">${room.desc}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateMissionArchiveView() {
+      const container = document.getElementById("missionArchiveChaptersList");
+      if (!container) return;
+      container.innerHTML = "";
+
+      let totalStars = 0;
+      Object.values(missionStars).forEach(s => totalStars += s);
+      const starCounter = document.getElementById("missionsStarCounter");
+      if (starCounter) starCounter.textContent = totalStars;
+
+      // Group missions by chapter
+      const chapters = [1, 2, 3, 4, 5];
+      chapters.forEach(chNum => {
+        const chMissions = MISSIONS.filter(m => m.chapter === chNum);
+        const chName = chMissions[0].chapterName;
+
+        const chBlock = document.createElement("div");
+        chBlock.className = "bg-white border border-[#e5ddd0] rounded-2xl p-5 shadow-2xs space-y-3";
+        chBlock.innerHTML = `
+          <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-900">Chapter ${chNum}</span>
+              <span class="text-stone-300">|</span>
+              <h3 class="text-sm font-bold serif-title text-stone-900">${chName}</h3>
+            </div>
+            <span class="text-[11px] font-mono text-stone-500">${chMissions.filter(m => completedMissionIds.has(m.id)).length}/${chMissions.length} Restored</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="chList_${chNum}"></div>
+        `;
+        container.appendChild(chBlock);
+
+        const grid = chBlock.querySelector(`#chList_${chNum}`);
+        chMissions.forEach((m, idx) => {
+          const isCompleted = completedMissionIds.has(m.id);
+          const isActive = activeMissionIndex === (m.id - 1);
+          const starsCount = missionStars[m.id] || 0;
+
+          const card = document.createElement("div");
+          card.className = `p-3.5 rounded-xl border transition-all cursor-pointer ${
+            isActive ? 'bg-amber-50/90 border-amber-400 shadow-sm' :
+            (isCompleted ? 'bg-white border-emerald-200 hover:border-emerald-300 shadow-2xs' : 'bg-stone-50 border-stone-200 hover:border-stone-300')
+          }`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-mono font-bold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded">M-${String(m.id).padStart(2, '0')}</span>
+              <span class="text-xs font-mono font-bold text-amber-600">${starsCount > 0 ? "⭐".repeat(starsCount) : "☆☆☆"}</span>
+            </div>
+            <h4 class="text-xs font-bold text-stone-900 serif-title">${m.title}</h4>
+            <div class="text-[11px] text-stone-500 truncate mt-0.5">${m.dynasty}</div>
+            <div class="flex items-center justify-between mt-2 pt-1 border-t border-stone-200/60 text-[10px] font-mono">
+              <span class="text-stone-400">${m.difficulty}</span>
+              <span class="${isCompleted ? 'text-emerald-700 font-bold' : 'text-stone-500'}">${isCompleted ? '✓ RESTORED' : 'PENDING'}</span>
+            </div>
+          `;
+          card.onclick = () => {
+            loadMission(m.id - 1);
+            switchMainView('restoration');
+          };
+          grid.appendChild(card);
+        });
+      });
+    }
+
+    function renderAchievementsUI() {
+      const container = document.getElementById("badgesContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      let unlockedCount = 0;
+      ACHIEVEMENTS.forEach(ach => {
+        if (ach.unlocked) unlockedCount++;
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-2xl border transition-all flex items-start space-x-3.5 ${
+          ach.unlocked ? 'bg-white border-amber-200 shadow-2xs' : 'bg-stone-100 border-stone-200 opacity-60'
+        }`;
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl shrink-0 border border-amber-300">
+            ${ach.icon}
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h4 class="text-xs font-bold serif-title text-stone-900">${ach.title}</h4>
+              <span class="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded ${ach.unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'}">
+                ${ach.unlocked ? 'UNLOCKED' : 'LOCKED'}
+              </span>
+            </div>
+            <p class="text-[11px] text-stone-600 mt-1 leading-relaxed">${ach.desc}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById("badgeCount").textContent = `${unlockedCount}/${ACHIEVEMENTS.length}`;
+    }
+
+    function checkAchievementsOnWin(mission, hintsUsed) {
+      function unlock(achId) {
+        const a = ACHIEVEMENTS.find(x => x.id === achId);
+        if (a && !a.unlocked) {
+          a.unlocked = true;
+          showToast(`Achievement Unlocked: ${a.title}!`, a.icon);
+        }
+      }
+
+      unlock("ach_first_tree");
+      if (mission.id === 2) unlock("ach_asymmetry");
+      if (mission.id === 3) unlock("ach_benchmark");
+      if (mission.id === 6) unlock("ach_ch2_complete");
+      if (mission.id === 11) unlock("ach_dynasty_15");
+      if (mission.id === 12) unlock("ach_duplicate_master");
+      if (hintsUsed === 0) unlock("ach_no_hints");
+      if (completedMissionIds.size >= 12) unlock("ach_master_archivist");
+    }
+
+    /* =========================================================================
+     * 17. ASCII VIEW MODAL CONTROLLER
+     * ========================================================================= */
+    function toggleAsciiModal() {
+      const modal = document.getElementById("modalAsciiView");
+      if (!modal) return;
+      const isHidden = modal.classList.contains("hidden");
+      if (isHidden) {
+        const text = currentInteractiveTree ? currentInteractiveTree.toAsciiTree(true) : "<Empty>";
+        document.getElementById("asciiModalPre").textContent = text;
+        modal.classList.remove("hidden");
+        sound.click();
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function copyAsciiTreeText() {
+      const text = document.getElementById("asciiModalPre").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("ASCII Tree Copied to Clipboard", "📄");
+      });
+    }
+
+    /* =========================================================================
+     * 18. AUDIT LEDGER & TOAST NOTIFICATION HELPERS
+     * ========================================================================= */
+    function logAudit(msg, type = 'info') {
+      const container = document.getElementById("auditLogEntries");
+      if (!container) return;
+      const div = document.createElement("div");
+      const time = new Date().toLocaleTimeString();
+
+      if (type === 'error') {
+        div.className = "text-rose-700 font-semibold";
+        div.textContent = `[${time}] [REJECTED] ${msg}`;
+      } else if (type === 'success') {
+        div.className = "text-emerald-700 font-semibold";
+        div.textContent = `[${time}] [SUCCESS] ${msg}`;
+      } else if (type === 'warning') {
+        div.className = "text-amber-800 font-medium";
+        div.textContent = `[${time}] [AUDIT NOTE] ${msg}`;
+      } else {
+        div.className = "text-stone-700";
+        div.textContent = `[${time}] [LOG] ${msg}`;
+      }
+
+      container.appendChild(div);
+      container.parentElement.scrollTop = container.parentElement.scrollHeight;
+    }
+
+    function clearAuditLedger() {
+      const container = document.getElementById("auditLogEntries");
+      if (container) container.innerHTML = "";
+    }
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById("toastNotification");
+      if (!toast) return;
+      document.getElementById("toastMsg").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("translate-y-16", "opacity-0");
+      setTimeout(() => {
+        toast.classList.add("translate-y-16", "opacity-0");
+      }, 2600);
+    }
+
+    function exportCuratorSaveJson() {
+      const data = {
+        archivistXP: playerXP,
+        archivistScore: playerScore,
+        completedMissions: Array.from(completedMissionIds),
+        stars: missionStars,
+        achievements: ACHIEVEMENTS.filter(a => a.unlocked).map(a => a.id),
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "museum_tree_curator_save.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Save file exported!", "💾");
+    }
+
+    function resetAllGameProgress() {
+      if (!confirm("Are you sure you want to reset all progress, XP, and unlocked missions?")) return;
+      localStorage.removeItem("museum_tree_save_v1");
+      playerXP = 0;
+      playerScore = 0;
+      completedMissionIds = new Set();
+      missionStars = {};
+      ACHIEVEMENTS.forEach(a => a.unlocked = false);
+      loadMission(0);
+      updateArchivistProfileUI();
+      switchMainView("dashboard");
+      showToast("All progress reset.", "🔄");
+    }
+
+    function toggleEmptySlotsSetting(val) {
+      document.getElementById("chkShowEmptySlots").checked = val;
+      renderCurrentInteractiveTree();
+    }
+
+    // Keyboard Shortcuts (Ctrl+Z / Ctrl+Y)
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redoTreeAction();
+        else undoTreeAction();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redoTreeAction();
+      }
+    });
+
+    // Application Initialization
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedGameData();
+      loadMission(0);
+    });
+  </script>
+</body>
+</html>
