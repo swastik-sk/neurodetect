@@ -14,6 +14,8 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import type { AnalysisRecord, PageView } from '../types';
+import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
+import { Interactive3DCard } from '../components/three/MotionPrimitives';
 
 interface DashboardPageProps {
   records: AnalysisRecord[];
@@ -223,6 +225,70 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="pt-4 mt-4 border-t border-[#F6F4EF] flex items-center justify-between text-[11px] text-[#858983]">
             <span>Theta / Alpha Ratio: <strong className="text-[#353A36]">1.17</strong></span>
             <span className="text-[#5D8277] font-['JetBrains_Mono',monospace]">Stable Baseline</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2.5 Interactive 3D Cortical Surveillance */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <Interactive3DCard
+          className="lg:col-span-5 p-5"
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2DDD5',
+          }}
+        >
+          <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-[#F6F4EF]">
+            <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#789483]">
+              3D Spatial Cortical Monitor
+            </span>
+            <span className="text-[9px] font-['JetBrains_Mono',monospace] text-[#5D8277] bg-[#E3EBE4] px-2 py-0.5 border border-[#D1DCD3]">
+              10-20 Live Map
+            </span>
+          </div>
+          <BrainVisualization3D variant="dashboard" activeRegion="all" height={240} />
+        </Interactive3DCard>
+
+        <div
+          className="lg:col-span-7 p-6 flex flex-col justify-between"
+          style={{
+            backgroundColor: '#FAF9F6',
+            border: '1px solid #E2DDD5',
+          }}
+        >
+          <div>
+            <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#789483] block mb-1">
+              Cortical Topology &amp; Recent Activity
+            </span>
+            <h3
+              className="text-2xl font-normal mb-2"
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#353A36' }}
+            >
+              Active Screening Telemetry
+            </h3>
+            <p className="text-xs text-[#6F7570] leading-relaxed">
+              Showing {records.length} recorded sessions across frontal, central, parietal, and occipital 10-20 derivations. Select any recent session below to inspect its full spectral dossier.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-3 mt-4">
+            <div className="p-3 bg-[#FFFFFF] border border-[#E2DDD5]">
+              <span className="text-[9px] font-['JetBrains_Mono',monospace] uppercase text-[#858983] block">Class A</span>
+              <span className="text-lg font-medium text-[#5D8277]">
+                {records.filter((r) => r.result === 'Model Class A').length}
+              </span>
+            </div>
+            <div className="p-3 bg-[#FFFFFF] border border-[#E2DDD5]">
+              <span className="text-[9px] font-['JetBrains_Mono',monospace] uppercase text-[#858983] block">Class B</span>
+              <span className="text-lg font-medium text-[#8C4E48]">
+                {records.filter((r) => r.result === 'Model Class B').length}
+              </span>
+            </div>
+            <div className="p-3 bg-[#FFFFFF] border border-[#E2DDD5]">
+              <span className="text-[9px] font-['JetBrains_Mono',monospace] uppercase text-[#858983] block">Review</span>
+              <span className="text-lg font-medium text-[#8A6A2E]">
+                {records.filter((r) => r.result === 'Requires Review').length}
+              </span>
+            </div>
           </div>
         </div>
       </div>

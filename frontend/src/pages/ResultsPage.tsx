@@ -9,6 +9,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import type { AnalysisResultDetails, PageView } from '../types';
+import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
 
 interface ResultsPageProps {
   result: AnalysisResultDetails;
@@ -170,14 +171,25 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
             </p>
           </div>
 
-          {/* Model Confidence Metric */}
-          <div
-            className="p-5 flex flex-col justify-between shrink-0 lg:w-64"
-            style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E2DDD5',
-            }}
-          >
+          {/* Model Confidence Metric + 3D Cortical Activity */}
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-64">
+            <div
+              className="p-4 bg-[#FFFFFF] border border-[#E2DDD5]"
+            >
+              <BrainVisualization3D
+                variant="results"
+                activeRegion={isClassB ? 'parietal' : 'all'}
+                isElevatedSlowing={isClassB}
+                height={150}
+              />
+            </div>
+            <div
+              className="p-5 flex flex-col justify-between"
+              style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2DDD5',
+              }}
+            >
             <div>
               <span className="text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-[0.16em] text-[#858983] block mb-1">
                 Ensemble Confidence
@@ -204,6 +216,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
                 }}
               />
             </div>
+          </div>
           </div>
         </div>
       </div>

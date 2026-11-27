@@ -7,6 +7,7 @@ import {
   Activity,
 } from 'lucide-react';
 import type { PageView } from '../types';
+import { SectionBackground3D } from '../components/three/SectionBackground3D';
 
 interface PatientsPageProps {
   onNavigatePage: (page: PageView) => void;
@@ -94,15 +95,16 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150 text-left">
-      {/* Editorial Header */}
+      {/* Editorial Header with Subtle 3D Depth */}
       <div
-        className="p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6"
+        className="relative overflow-hidden p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6"
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid #E2DDD5',
           boxShadow: '0 1px 3px rgba(53, 58, 54, 0.03)',
         }}
       >
+        <SectionBackground3D accent="sage" density="low" />
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#789483]">

@@ -11,6 +11,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { WaveformChart } from '../components/WaveformChart';
+import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
 import { EEG_CHANNELS, getFullEEGDataset } from '../data/sampleData';
 import type { PageView } from '../types';
 
@@ -119,15 +120,17 @@ export const SignalVisualizationPage: React.FC<SignalVisualizationPageProps> = (
         </div>
       </div>
 
-      {/* 2. Interactive Waveform Viewer */}
-      {!showMultiChannelStack ? (
-        <WaveformChart
-          channels={channelsData}
-          selectedChannelName={selectedChannel}
-          onSelectChannel={setSelectedChannel}
-          isClassB={selectedCohort === 'decline'}
-        />
-      ) : (
+      {/* 2. Interactive Waveform Viewer + Synced 3D Spatial Lead Map */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-9">
+          {!showMultiChannelStack ? (
+            <WaveformChart
+              channels={channelsData}
+              selectedChannelName={selectedChannel}
+              onSelectChannel={setSelectedChannel}
+              isClassB={selectedCohort === 'decline'}
+            />
+          ) : (
         /* Multi-Channel Stacked View (8-Channel 10-20 Array) */
         <div
           style={{
@@ -193,6 +196,35 @@ export const SignalVisualizationPage: React.FC<SignalVisualizationPageProps> = (
           </div>
         </div>
       )}
+        </div>
+
+        {/* Synced 3D Spatial Lead Map (3 cols) */}
+        <div
+          className="xl:col-span-3 p-4"
+          style={{
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2DDD5',
+          }}
+        >
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#F6F4EF]">
+            <span className="text-[9px] uppercase tracking-[0.18em] font-['JetBrains_Mono',monospace] text-[#789483]">
+              Spatial Lead Focus
+            </span>
+            <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#5D8277] font-semibold">
+              {selectedChannel}
+            </span>
+          </div>
+          <BrainVisualization3D
+            variant="waveforms"
+            activeRegion={selectedChannel}
+            isElevatedSlowing={selectedCohort === 'decline'}
+            height={250}
+          />
+          <p className="text-[11px] text-[#858983] mt-2 leading-relaxed">
+            Active derivation <strong className="text-[#353A36]">{selectedChannel}</strong> highlighted on the 10-20 cortical surface.
+          </p>
+        </div>
+      </div>
 
       {/* 3. Electrophysiological Calibration Specifications */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

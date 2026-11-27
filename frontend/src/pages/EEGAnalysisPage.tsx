@@ -11,6 +11,8 @@ import {
 import type { AnalysisResultDetails, PageView } from '../types';
 import { SAMPLE_RESULT_CLASS_A, SAMPLE_RESULT_CLASS_B } from '../data/sampleData';
 import { apiPredict, apiHealth, type PredictionInput } from '../api/client';
+import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
+import { NeuralLoadingAnimation } from '../components/three/MotionPrimitives';
 
 interface EEGAnalysisPageProps {
   onAnalysisComplete: (result: AnalysisResultDetails) => void;
@@ -584,8 +586,28 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
             className="text-lg font-normal tracking-[-0.01em]"
             style={{ fontFamily: "'Cormorant Garamond', serif", color: '#353A36' }}
           >
-            5-Stage Signal Conditioning & Machine Learning Lifecycle
+            5-Stage Signal Conditioning &amp; Machine Learning Lifecycle
           </h3>
+        </div>
+
+        <div className="mb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div className="lg:col-span-4 border border-[#E2DDD5] bg-[#FAF9F6] p-3">
+            <BrainVisualization3D
+              variant="analysis"
+              activeRegion={isProcessing ? 'frontal' : 'all'}
+              isProcessing={isProcessing}
+              height={170}
+            />
+          </div>
+          <div className="lg:col-span-8 space-y-2">
+            {isProcessing ? (
+              <NeuralLoadingAnimation label="Executing Signal Conditioning & Random Forest Inference..." />
+            ) : (
+              <p className="text-xs text-[#6F7570] leading-relaxed">
+                3D cortical model synchronizes with active pipeline stages—highlighting frontal, central, parietal, and occipital 10-20 derivations during conditioning and feature extraction.
+              </p>
+            )}
+          </div>
         </div>
 
         {processingError && (

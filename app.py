@@ -1787,7 +1787,12 @@ def render_signal_waves_page():
         )
         fig.update_xaxes(gridcolor="#ECE7DF")
         fig.update_yaxes(gridcolor="#ECE7DF")
-        st.plotly_chart(fig, use_container_width=True)
+        w_col, s_col = st.columns([2.2, 1])
+        with w_col:
+            st.plotly_chart(fig, use_container_width=True)
+        with s_col:
+            st.markdown("#### 3D Spatial Lead Focus")
+            render_3d_brain_neuron_animation(height=320)
     else:
         from plotly.subplots import make_subplots
         fig = make_subplots(rows=len(montage_channels), cols=1, shared_xaxes=True, vertical_spacing=0.02, subplot_titles=montage_channels)
@@ -1872,7 +1877,8 @@ def render_results_page():
         st.plotly_chart(fig_bp, use_container_width=True)
 
     with col_r2:
-        st.markdown("#### Biomarker Snapshot")
+        st.markdown("#### 3D Cortical Activity & Biomarker Snapshot")
+        render_3d_brain_neuron_animation(height=210)
         feat_items = [{"Biomarker": k, "Value": v} for k, v in res["features"].items()]
         st.dataframe(pd.DataFrame(feat_items), use_container_width=True, hide_index=True)
 
@@ -2360,20 +2366,19 @@ def render_landing_page(config: ProjectConfig):
             <div style="padding: 1.5rem 0.5rem;">
                 <div class="section-tag" style="margin-bottom: 1rem;">
                     <span style="width: 20px; height: 1px; background-color: #768A79; display: inline-block;"></span>
-                    <span>RESEARCH PROTOTYPE — v2.1</span>
+                    <span>NEUROTECHNOLOGY &amp; ELECTROPHYSIOLOGY</span>
                 </div>
-                <h1 style="font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 3.6rem; line-height: 1.06; color: #172321; margin: 0 0 1.25rem 0;">
-                    Reading the<br>language<br>
-                    <span style="color: #527C78; font-style: italic;">of the brain.</span>
+                <h1 style="font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 3.4rem; line-height: 1.06; color: #353A36; margin: 0 0 1.25rem 0;">
+                    Understand the Signals.<br>
+                    <span style="color: #5D8277; font-style: italic;">Discover the Patterns.</span>
                 </h1>
-                <div style="width: 48px; height: 1px; background-color: #C0BAB0; margin-bottom: 1.25rem;"></div>
-                <p style="font-family: 'Inter', sans-serif; font-size: 0.94rem; line-height: 1.75; color: #5A7470; max-width: 440px; margin-bottom: 1.5rem;">
-                    An exploration of EEG signal processing, computational neuroscience,
-                    and machine learning in Alzheimer's disease research. Designed for
-                    clinicians and researchers who need clarity, not noise.
+                <div style="width: 48px; height: 1px; background-color: #D9D4CB; margin-bottom: 1.25rem;"></div>
+                <p style="font-family: 'Inter', sans-serif; font-size: 0.94rem; line-height: 1.75; color: #6F7570; max-width: 440px; margin-bottom: 1.5rem;">
+                    NeuroDetect transforms EEG signals into meaningful insights through intelligent
+                    signal analysis, interactive visualization, and advanced neurological data processing.
                 </p>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: #B0A898; letter-spacing: 0.15em;">
-                    EEG SIGNAL PROCESSING · ALZHEIMER'S SCREENING RESEARCH
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: #858983; letter-spacing: 0.15em;">
+                    1,550 CORTICAL NODES · GROUPKFOLD VALIDATED · 10-20 MONTAGE
                 </div>
             </div>
             """,
@@ -2381,11 +2386,8 @@ def render_landing_page(config: ProjectConfig):
         )
         cta1, cta2, _ = st.columns([1.3, 1.1, 1.2])
         with cta1:
-            if st.button("Explore the Platform →", use_container_width=True):
-                if st.session_state.get("auth_user"):
-                    st.session_state.nav_page = "Dashboard"
-                else:
-                    st.session_state.nav_page = "Sign In"
+            if st.button("Explore Platform →", use_container_width=True):
+                st.session_state.nav_page = "Dashboard"
                 st.rerun()
         with cta2:
             if st.button("Sign In / Register", type="secondary", use_container_width=True):

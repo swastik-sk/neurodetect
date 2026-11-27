@@ -7,6 +7,7 @@ import {
   Save,
 } from 'lucide-react';
 import { apiHealth } from '../api/client';
+import { SectionBackground3D } from '../components/three/SectionBackground3D';
 
 export const SettingsPage: React.FC = () => {
   const [apiUrl, setApiUrl] = useState('http://localhost:8000/api/v1');
@@ -34,15 +35,16 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto animate-in fade-in duration-150 text-left">
-      {/* Editorial Header */}
+      {/* Editorial Header with Subtle 3D Depth */}
       <div
-        className="p-6 lg:p-8"
+        className="relative overflow-hidden p-6 lg:p-8"
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid #E2DDD5',
           boxShadow: '0 1px 3px rgba(53, 58, 54, 0.03)',
         }}
       >
+        <SectionBackground3D accent="amber" density="low" />
         <div className="flex items-center gap-2 mb-2">
           <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#789483]">
             § 06 / Platform Configuration

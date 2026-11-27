@@ -12,6 +12,7 @@ import { HistoryPage } from './pages/HistoryPage';
 import { PatientsPage } from './pages/PatientsPage';
 import { AboutPage } from './pages/AboutPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { PageTransition, NeuralPortalTransition } from './components/three/MotionPrimitives';
 import type {
   AnalysisRecord,
   AnalysisResultDetails,
@@ -31,6 +32,7 @@ function AppShell() {
   // Page routing
   const [currentPage, setCurrentPage] = useState<PageView>('landing');
   const [showAuth, setShowAuth] = useState(false);
+  const [isPortalActive, setIsPortalActive] = useState(false);
 
   // Analysis state
   const [records, setRecords] = useState<AnalysisRecord[]>(INITIAL_RECORDS);
@@ -44,12 +46,13 @@ function AppShell() {
 
   // ── Auth handlers ───────────────────────────────────────────────────────────
 
-  const handleGetStarted = () => {
-    if (isAuthenticated) {
-      setCurrentPage('dashboard');
-    } else {
-      setShowAuth(true);
-    }
+  const handleExplorePlatform = (targetPage: PageView = 'dashboard') => {
+    setIsPortalActive(true);
+    setTimeout(() => {
+      setCurrentPage(targetPage);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      setTimeout(() => setIsPortalActive(false), 320);
+    }, 260);
   };
 
   const handleAuthSuccess = () => {
@@ -119,11 +122,22 @@ function AppShell() {
 
   if (currentPage === 'landing') {
     return (
-      <LandingPage
-        onGetStarted={handleGetStarted}
-        onNavigatePage={(p: PageView) => setCurrentPage(p)}
-        onSignIn={() => setShowAuth(true)}
-      />
+      <>
+        <LandingPage
+          onExplorePlatform={handleExplorePlatform}
+          onSignIn={() => setShowAuth(true)}
+          isAuthenticated={isAuthenticated}
+        />
+        <NeuralPortalTransition active={isPortalActive} />
+        {showAuth && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#353A36]/40 backdrop-blur-xs p-4">
+            <AuthPage
+              onCancel={() => setShowAuth(false)}
+              onSuccess={handleAuthSuccess}
+            />
+          </div>
+        )}
+      </>
     );
   }
 
@@ -155,7 +169,8 @@ function AppShell() {
         />
 
         <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
-          {currentPage === 'dashboard' && (
+          <PageTransition routeKey={currentPage}>
+            {currentPage === 'dashboard' && (
             <DashboardPage
               records={records}
               onNavigatePage={(p) => setCurrentPage(p)}
@@ -209,8 +224,10 @@ function AppShell() {
             <AboutPage onNavigatePage={(p) => setCurrentPage(p)} />
           )}
 
-          {currentPage === 'settings' && <SettingsPage />}
+            {currentPage === 'settings' && <SettingsPage />}
+          </PageTransition>
         </main>
+        <NeuralPortalTransition active={isPortalActive} />
       </div>
 
       {/* Authentication Modal */}
