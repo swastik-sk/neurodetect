@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { Search, Bell, Calendar, ChevronDown, CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import { Search, Bell, Calendar, ChevronDown, CheckCircle2, AlertCircle, Info, Menu } from 'lucide-react';
 import type { User } from '../api/client';
 
 interface NavbarProps {
   pageTitle: string;
   onSearch?: (query: string) => void;
   user?: User | null;
+  onToggleMobileMenu?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user }) => {
+export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onToggleMobileMenu }) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [searchValue, setSearchValue] = useState('');
 
@@ -45,30 +46,40 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user }) => 
 
   return (
     <header
-      className="h-16 px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 select-none"
+      className="h-14 sm:h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 select-none"
       style={{
         backgroundColor: '#FAF9F6',
         borderBottom: '1px solid #E2DDD5',
         color: '#353A36',
       }}
     >
-      {/* Page Title & Breadcrumb */}
-      <div className="flex items-center gap-3">
+      {/* Mobile Hamburger & Page Title & Breadcrumb */}
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {onToggleMobileMenu && (
+          <button
+            onClick={onToggleMobileMenu}
+            className="md:hidden p-1.5 -ml-1 text-[#353A36] hover:bg-[#E3EBE4] transition-colors rounded-[2px] cursor-pointer"
+            title="Open navigation menu"
+            aria-label="Toggle navigation drawer"
+          >
+            <Menu className="w-5 h-5 text-[#353A36]" />
+          </button>
+        )}
         <span
-          className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace]"
+          className="hidden xs:inline-block text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace]"
           style={{ color: '#789483' }}
         >
           PLATFORM
         </span>
-        <span style={{ width: '16px', height: '1px', backgroundColor: '#D9D4CB', display: 'inline-block' }} />
+        <span className="hidden xs:inline-block" style={{ width: '12px', height: '1px', backgroundColor: '#D9D4CB' }} />
         <h1
-          className="text-lg font-normal tracking-[-0.01em]"
+          className="text-base sm:text-lg font-normal tracking-[-0.01em] truncate"
           style={{ fontFamily: "'Cormorant Garamond', serif", color: '#353A36' }}
         >
           {pageTitle}
         </h1>
         <span
-          className="hidden sm:inline-block px-2 py-0.5 text-[8px] font-['JetBrains_Mono',monospace] uppercase tracking-wider"
+          className="hidden sm:inline-block px-2 py-0.5 text-[8px] font-['JetBrains_Mono',monospace] uppercase tracking-wider shrink-0"
           style={{
             border: '1px solid #D1DCD3',
             color: '#5D8277',
@@ -80,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user }) => 
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-2 sm:gap-3.5">
         {/* Search Bar */}
         <div className="relative hidden md:block w-56">
           <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2" style={{ color: '#858983' }} />
@@ -119,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user }) => 
 
         {/* Live Python Inference Engine Status Pill */}
         <div
-          className="flex items-center gap-1.5 px-2.5 py-1 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider"
+          className="flex items-center gap-1.5 px-2 py-1 text-[8px] sm:text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider shrink-0"
           style={{
             backgroundColor: '#E3EBE4',
             border: '1px solid #D1DCD3',
@@ -130,14 +141,15 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user }) => 
             className="w-1.5 h-1.5 rounded-full animate-pulse"
             style={{ backgroundColor: '#5D8277' }}
           />
-          <span>API 8000 LIVE</span>
+          <span className="hidden xs:inline">API 8000</span>
+          <span>LIVE</span>
         </div>
 
         {/* Notifications Dropdown */}
         <div className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 transition-colors relative cursor-pointer"
+            className="p-1.5 sm:p-2 transition-colors relative cursor-pointer"
             style={{
               border: '1px solid #E2DDD5',
               backgroundColor: showNotifications ? '#E3EBE4' : '#FFFFFF',
@@ -147,14 +159,14 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user }) => 
           >
             <Bell className="w-3.5 h-3.5" />
             <span
-              className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+              className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full"
               style={{ backgroundColor: '#DDA6A0' }}
             />
           </button>
 
           {showNotifications && (
             <div
-              className="absolute right-0 mt-2 w-80 shadow-md py-2 z-50 animate-in fade-in duration-100"
+              className="absolute right-0 mt-2 w-72 sm:w-80 shadow-md py-2 z-50 animate-in fade-in duration-100"
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1px solid #E2DDD5',

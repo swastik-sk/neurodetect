@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, ArrowDown, Activity, Brain, Layers, FileText, History, BarChart3 } from 'lucide-react';
+import { ArrowRight, ArrowDown, Activity, Brain, Layers, FileText, History, BarChart3, Menu, X } from 'lucide-react';
 import { NeuroLogo } from '../components/NeuroLogo';
 import { NeuralNetwork3D } from '../components/three/NeuralNetwork3D';
 import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
@@ -71,6 +71,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isEntering, setIsEntering] = useState(false);
   const [activePipelineIdx, setActivePipelineIdx] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -121,7 +122,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           borderBottom: '1px solid #E2DDD5',
         }}
       >
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="cursor-pointer hover:opacity-85 transition-opacity"
@@ -144,36 +145,103 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {!isAuthenticated && onSignIn && (
               <button onClick={onSignIn} className="nd-btn-outline hidden sm:inline-flex">
                 Sign In
               </button>
             )}
-            <button onClick={() => triggerExplore('dashboard')} className="nd-btn-primary">
-              <span>Explore Platform</span>
+            <button onClick={() => triggerExplore('dashboard')} className="nd-btn-primary text-xs sm:text-[13px] px-3 sm:px-4 py-2">
+              <span className="hidden xs:inline">Explore Platform</span>
+              <span className="xs:hidden">Explore</span>
               <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-1.5 text-[#353A36] hover:bg-[#E3EBE4] transition-colors rounded-[2px] cursor-pointer"
+              aria-label="Toggle mobile menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
+
+        {/* Mobile Navigation Dropdown */}
+        {mobileMenuOpen && (
+          <div
+            className="md:hidden border-b border-[#E2DDD5] px-5 py-4 space-y-3 bg-[#FAF9F6] animate-in slide-in-from-top-2 duration-150"
+          >
+            <div className="flex flex-col space-y-2.5 text-xs font-medium" style={{ color: '#6F7570' }}>
+              <button
+                onClick={() => {
+                  scrollToSection('about');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left py-1 hover:text-[#353A36] transition-colors cursor-pointer"
+              >
+                About
+              </button>
+              <button
+                onClick={() => {
+                  scrollToSection('technology');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left py-1 hover:text-[#353A36] transition-colors cursor-pointer"
+              >
+                Technology
+              </button>
+              <button
+                onClick={() => {
+                  scrollToSection('features');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left py-1 hover:text-[#353A36] transition-colors cursor-pointer"
+              >
+                Features
+              </button>
+              <button
+                onClick={() => {
+                  scrollToSection('research');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left py-1 hover:text-[#353A36] transition-colors cursor-pointer"
+              >
+                Research
+              </button>
+            </div>
+            {!isAuthenticated && onSignIn && (
+              <div className="pt-2 border-t border-[#E2DDD5] flex gap-2">
+                <button
+                  onClick={() => {
+                    onSignIn();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="nd-btn-outline w-full justify-center py-2 text-xs"
+                >
+                  Sign In to Station
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </header>
 
       {/* 2. Full-Screen Cinematic 3D Hero Section */}
       <section className="relative min-h-[calc(100vh-4rem)] flex items-center border-b border-[#E2DDD5]">
-        <div className="max-w-7xl mx-auto w-full px-6 lg:px-10 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Editorial Copy */}
-          <div className="lg:col-span-5 space-y-6 z-10">
-            <div className="inline-flex items-center gap-2.5 font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#789483]">
-              <span className="w-5 h-[1px] bg-[#789483]" />
+          <div className="lg:col-span-5 space-y-4 sm:space-y-6 z-10">
+            <div className="inline-flex items-center gap-2 font-['JetBrains_Mono',monospace] text-[9px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[#789483]">
+              <span className="w-4 sm:w-5 h-[1px] bg-[#789483]" />
               <span>Neurotechnology &amp; Electrophysiology</span>
             </div>
 
             <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.015em]"
+              className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.015em]"
               style={{
                 fontFamily: "'Cormorant Garamond', serif",
                 color: '#353A36',
-                lineHeight: 1.06,
+                lineHeight: 1.08,
               }}
             >
               Understand the Signals.{' '}
@@ -182,17 +250,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </span>
             </h1>
 
-            <div className="w-12 h-[1px] bg-[#D9D4CB]" />
+            <div className="w-10 sm:w-12 h-[1px] bg-[#D9D4CB]" />
 
-            <p className="text-sm sm:text-[15px] leading-relaxed text-[#6F7570] max-w-md">
+            <p className="text-xs sm:text-sm md:text-[15px] leading-relaxed text-[#6F7570] max-w-md">
               NeuroDetect transforms EEG signals into meaningful insights through intelligent
               signal analysis, interactive visualization, and advanced neurological data processing.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
               <button
                 onClick={() => triggerExplore('dashboard')}
-                className="px-6 py-3 text-xs font-medium tracking-wide flex items-center gap-2.5 transition-all cursor-pointer"
+                className="px-5 sm:px-6 py-2.5 sm:py-3 text-xs font-medium tracking-wide flex items-center gap-2.5 transition-all cursor-pointer"
                 style={{
                   backgroundColor: '#5D8277',
                   color: '#FFFFFF',
@@ -208,7 +276,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <button
                 onClick={() => scrollToSection('technology')}
-                className="px-5 py-3 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-[0.12em] flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-4 sm:px-5 py-2.5 sm:py-3 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-[0.12em] flex items-center gap-2 transition-colors cursor-pointer"
                 style={{
                   backgroundColor: '#FFFFFF',
                   color: '#353A36',
@@ -221,7 +289,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-6 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-[0.14em] text-[#858983]">
+            <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-6 text-[9px] sm:text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-[0.14em] text-[#858983]">
               <span>1,550 Cortical Nodes</span>
               <span>·</span>
               <span>GroupKFold Validated</span>
@@ -231,13 +299,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Right Central 3D Cortical Connectome */}
-          <div className="lg:col-span-7 relative h-[420px] sm:h-[520px] lg:h-[600px]">
+          <div className="lg:col-span-7 relative h-[320px] sm:h-[460px] lg:h-[600px]">
             <div
               className="absolute inset-0 rounded-[2px] overflow-hidden"
               style={{
                 background: 'radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F6F4EF 72%)',
                 border: '1px solid #E2DDD5',
                 boxShadow: '0 8px 30px rgba(53, 58, 54, 0.04)',
+                touchAction: 'none',
               }}
             >
               <NeuralNetwork3D
@@ -264,14 +333,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* 3. Technology Section */}
-      <section id="technology" className="py-20 lg:py-24 border-b border-[#E2DDD5]" style={{ backgroundColor: '#FAF9F6' }}>
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="max-w-2xl mb-12">
-            <div className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#789483] mb-2">
+      <section id="technology" className="py-12 sm:py-20 lg:py-24 border-b border-[#E2DDD5]" style={{ backgroundColor: '#FAF9F6' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="max-w-2xl mb-8 sm:mb-12">
+            <div className="font-['JetBrains_Mono',monospace] text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-[#789483] mb-1.5 sm:mb-2">
               § 01 — Technology Architecture
             </div>
             <h2
-              className="text-3xl sm:text-4xl font-normal tracking-[-0.01em]"
+              className="text-2xl sm:text-3xl lg:text-4xl font-normal tracking-[-0.01em]"
               style={{ fontFamily: "'Cormorant Garamond', serif", color: '#353A36' }}
             >
               How EEG Signals Move Through the NeuroDetect Pipeline
@@ -352,15 +421,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* 4. Features Section */}
-      <section id="features" className="py-20 lg:py-24 border-b border-[#E2DDD5]">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 space-y-12">
+      <section id="features" className="py-12 sm:py-20 lg:py-24 border-b border-[#E2DDD5]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8 sm:space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#789483] mb-2">
+              <div className="font-['JetBrains_Mono',monospace] text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-[#789483] mb-1.5 sm:mb-2">
                 § 02 — Platform Capabilities
               </div>
               <h2
-                className="text-3xl sm:text-4xl font-normal tracking-[-0.01em]"
+                className="text-2xl sm:text-3xl lg:text-4xl font-normal tracking-[-0.01em]"
                 style={{ fontFamily: "'Cormorant Garamond', serif", color: '#353A36' }}
               >
                 Built for Clinical Clarity &amp; Reproducible Research

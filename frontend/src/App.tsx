@@ -33,6 +33,7 @@ function AppShell() {
   const [currentPage, setCurrentPage] = useState<PageView>('landing');
   const [showAuth, setShowAuth] = useState(false);
   const [isPortalActive, setIsPortalActive] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Analysis state
   const [records, setRecords] = useState<AnalysisRecord[]>(INITIAL_RECORDS);
@@ -155,10 +156,13 @@ function AppShell() {
         currentPage={currentPage}
         onNavigate={(page) => {
           setCurrentPage(page);
+          setMobileMenuOpen(false);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onLogout={handleLogout}
         user={user}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
       {/* Main Content Area */}
@@ -166,9 +170,10 @@ function AppShell() {
         <Navbar
           pageTitle={pageTitles[currentPage] || 'Workstation'}
           user={user}
+          onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
         />
 
-        <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 overflow-y-auto">
           <PageTransition routeKey={currentPage}>
             {currentPage === 'dashboard' && (
             <DashboardPage

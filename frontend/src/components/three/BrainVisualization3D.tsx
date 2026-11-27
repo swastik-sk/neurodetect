@@ -53,6 +53,7 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
 
     renderer.setSize(width, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
     const group = new THREE.Group();

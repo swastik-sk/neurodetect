@@ -71,6 +71,7 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
+    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
     // 2. Volumetric-style Botanical Lighting
