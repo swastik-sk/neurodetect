@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Upload,
   FileText,
@@ -17,6 +17,7 @@ import { NeuralLoadingAnimation } from '../components/three/MotionPrimitives';
 interface EEGAnalysisPageProps {
   onAnalysisComplete: (result: AnalysisResultDetails) => void;
   onNavigatePage: (page: PageView) => void;
+  initialSubject?: { subjectId: string; age: number; gender: string } | null;
 }
 
 type StageStatus = 'pending' | 'in_progress' | 'completed' | 'error';
@@ -28,9 +29,13 @@ interface ProcessingStage {
   status: StageStatus;
 }
 
+const SUPPORTED_EXTENSIONS = ['.edf', '.bdf', '.cnt', '.fif', '.csv', '.set'];
+const MAX_FILE_SIZE_MB = 250;
+
 export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
   onAnalysisComplete,
   onNavigatePage,
+  initialSubject,
 }) => {
   const [selectedFile, setSelectedFile] = useState<{
     name: string;
@@ -51,6 +56,15 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
   const [duration, setDuration] = useState<string>('10 min');
   const [samplingRate, setSamplingRate] = useState<number>(256);
 
+  // Sync initial subject if passed from cohort registry
+  useEffect(() => {
+    if (initialSubject) {
+      setSubjectId(initialSubject.subjectId);
+      setAge(initialSubject.age);
+      setGender(initialSubject.gender);
+    }
+  }, [initialSubject]);
+
   // Additional OASIS features for backend inference
   const [mmse, setMmse] = useState<number>(28);
   const [educ, setEduc] = useState<number>(16);
@@ -62,6 +76,35 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
   // Simulation / Processing State
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [processingError, setProcessingError] = useState<string | null>(null);
+
+  const validateAndSetFile = (file: File): boolean => {
+    const name = file.name;
+    const dotIdx = name.lastIndexOf('.');
+    const ext = dotIdx !== -1 ? name.substring(dotIdx).toLowerCase() : '';
+
+    if (!SUPPORTED_EXTENSIONS.includes(ext)) {
+      setProcessingError(
+        `Unsupported file format '${ext || 'unknown'}'. Please upload an authorized electrophysiology recording (${SUPPORTED_EXTENSIONS.join(', ')}).`
+      );
+      return false;
+    }
+
+    const sizeMb = file.size / (1024 * 1024);
+    if (sizeMb > MAX_FILE_SIZE_MB) {
+      setProcessingError(
+        `File size (${sizeMb.toFixed(1)} MB) exceeds maximum allowed research ingestion limit (${MAX_FILE_SIZE_MB} MB).`
+      );
+      return false;
+    }
+
+    setProcessingError(null);
+    setSelectedFile({
+      name: file.name,
+      size: `${sizeMb.toFixed(1)} MB`,
+      format: ext === '.edf' ? 'EDF+ (16-ch)' : `${ext.toUpperCase().replace('.', '')} Recording`,
+    });
+    return true;
+  };
 
   const [stages, setStages] = useState<ProcessingStage[]>([
     {
@@ -195,7 +238,11 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
           throw new Error(error);
         }
 
-        const isDemented = apiRes?.predicted_label === 'Demented';
+        const isDemented =
+          apiRes?.predicted_class_index === 1 ||
+          Boolean(apiRes?.predicted_label?.toLowerCase().includes('decline')) ||
+          Boolean(apiRes?.predicted_label?.toLowerCase().includes('impairment')) ||
+          Boolean(apiRes?.predicted_label?.toLowerCase().includes('demented'));
         const baseResult = isDemented ? SAMPLE_RESULT_CLASS_B : SAMPLE_RESULT_CLASS_A;
 
         const prob = apiRes?.probabilities
@@ -336,11 +383,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
               setIsDragging(false);
               const file = e.dataTransfer.files[0];
               if (file) {
-                setSelectedFile({
-                  name: file.name,
-                  size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-                  format: file.name.endsWith('.edf') ? 'EDF+' : 'Binary Signal',
-                });
+                validateAndSetFile(file);
               }
             }}
             className="p-8 text-center transition-all cursor-pointer"
@@ -351,15 +394,11 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
             onClick={() => {
               const input = document.createElement('input');
               input.type = 'file';
-              input.accept = '.edf,.bdf,.cnt';
+              input.accept = '.edf,.bdf,.cnt,.fif,.csv,.set';
               input.onchange = (e: any) => {
                 const file = e.target.files[0];
                 if (file) {
-                  setSelectedFile({
-                    name: file.name,
-                    size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-                    format: file.name.endsWith('.edf') ? 'EDF+' : 'Binary Signal',
-                  });
+                  validateAndSetFile(file);
                 }
               };
               input.click();

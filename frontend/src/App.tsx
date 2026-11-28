@@ -40,6 +40,11 @@ function AppShell() {
   // Analysis state
   const [records, setRecords] = useState<AnalysisRecord[]>(INITIAL_RECORDS);
   const [currentResult, setCurrentResult] = useState<AnalysisResultDetails>(SAMPLE_RESULT_CLASS_A);
+  const [selectedSubjectForAnalysis, setSelectedSubjectForAnalysis] = useState<{
+    subjectId: string;
+    age: number;
+    gender: string;
+  } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -106,7 +111,8 @@ function AppShell() {
   };
 
   const handleSelectSubject = (subjectId: string, age: number, gender: string) => {
-    showToast(`Selected ${subjectId} (${age}y, ${gender}) for analysis.`);
+    setSelectedSubjectForAnalysis({ subjectId, age, gender });
+    showToast(`Loaded ${subjectId} (${age}y, ${gender}) into analysis station.`);
   };
 
   // ── Route mapping ───────────────────────────────────────────────────────────
@@ -194,6 +200,7 @@ function AppShell() {
             <EEGAnalysisPage
               onAnalysisComplete={handleAnalysisComplete}
               onNavigatePage={(p) => setCurrentPage(p)}
+              initialSubject={selectedSubjectForAnalysis}
             />
           )}
 
