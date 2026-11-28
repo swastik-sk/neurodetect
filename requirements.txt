@@ -1,19 +1,25 @@
-# NeuroDetect AI — Streamlit Cloud compatible dependencies
-# Python 3.11 / 3.12 tested on Streamlit Community Cloud
+# NeuroDetect Production Dependencies
+# Compatible with Python 3.10 / 3.11 / 3.12 (e.g. Render, Railway, Fly, AWS, GCP)
 
-pandas>=2.2.0
+# Core API & ASGI Web Service
+starlette>=0.37.0
+uvicorn[standard]>=0.29.0
+python-dotenv>=1.0.0
+
+# Scientific & Machine Learning Inference Pipeline
 numpy>=1.26.0
+pandas>=2.0.0
 scikit-learn>=1.4.0
-streamlit>=1.35.0
-plotly>=5.20.0
-matplotlib>=3.8.0
 joblib>=1.3.0
 pyyaml>=6.0.1
 
-# FastAPI backend (not used by Cloud app — no effect)
-fastapi>=0.110.0
-uvicorn>=0.29.0
+# Network & HTTP Clients
+requests>=2.31.0
 
-# Optional testing (not used at runtime)
-pytest>=8.0.0
-httpx>=0.27.0
+# Optional PostgreSQL driver (if DATABASE_URL is provided in production)
+psycopg2-binary>=2.9.9
+
+# Interactive exploratory tools (optional for standalone Streamlit apps)
+streamlit>=1.35.0
+plotly>=5.20.0
+matplotlib>=3.8.0

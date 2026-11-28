@@ -8,12 +8,14 @@
  * - Comprehensive Administrator Dashboard API
  */
 
+export const DEFAULT_PRODUCTION_API_URL = "https://neurodetect-api.onrender.com";
+
 /**
  * Resolves the active backend API base URL using priority order:
  * 1. User manual override stored in localStorage ('nd_backend_url')
  * 2. Vite environment variable (import.meta.env.VITE_API_BASE_URL)
  * 3. Localhost and private network auto-detection (port 8000)
- * 4. Fallback: empty string (prompts user to configure endpoint on deployed static host)
+ * 4. Deployed production default (https://neurodetect-api.onrender.com)
  */
 export function getApiBaseUrl(): string {
   // 1. Explicit user override in localStorage
@@ -47,8 +49,8 @@ export function getApiBaseUrl(): string {
     }
   }
 
-  // 4. Deployed static host (e.g. GitHub Pages) with no custom URL set yet
-  return "";
+  // 4. Deployed static host default (Render production backend)
+  return DEFAULT_PRODUCTION_API_URL;
 }
 
 export function setCustomBackendUrl(url: string): void {

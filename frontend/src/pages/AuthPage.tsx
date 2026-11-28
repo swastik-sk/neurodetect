@@ -409,7 +409,18 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                   }}
                   className="text-[#5D8277] hover:underline cursor-pointer"
                 >
-                  Set Local (localhost:8000)
+                  Localhost:8000
+                </button>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEndpointInput('https://neurodetect-api.onrender.com');
+                    testEndpointUrl('https://neurodetect-api.onrender.com');
+                  }}
+                  className="text-[#5D8277] hover:underline cursor-pointer"
+                >
+                  Render Cloud
                 </button>
                 <span>·</span>
                 <button

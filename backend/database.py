@@ -16,7 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-DB_PATH = Path(__file__).resolve().parent.parent / "neurodetect_auth.db"
+_default_db = Path(__file__).resolve().parent.parent / "neurodetect_auth.db"
+DB_PATH = Path(os.environ.get("DATABASE_PATH", str(_default_db)))
 
 # Support DATABASE_URL for Postgres in production
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
