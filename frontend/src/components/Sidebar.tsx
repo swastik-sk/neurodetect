@@ -9,6 +9,7 @@ import {
   Settings,
   LogOut,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import type { PageView } from '../types';
 import { NeuroLogo } from './NeuroLogo';
@@ -38,6 +39,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'results' as PageView, label: 'Latest Results', icon: FileText },
     { id: 'patients' as PageView, label: 'Cohort Registry', icon: Users },
     { id: 'history' as PageView, label: 'Record Archive', icon: History },
+    ...(user?.role === 'admin'
+      ? [{ id: 'admin' as PageView, label: 'User Governance', icon: ShieldCheck, badge: 'Admin' }]
+      : []),
     { id: 'about' as PageView, label: 'Method & Ethics', icon: FileText },
     { id: 'settings' as PageView, label: 'Parameters', icon: Settings },
   ];
@@ -167,7 +171,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               border: '1px solid #E2DDD5',
             }}
           >
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              onClick={() => handleItemClick('profile')}
+              className="flex items-center gap-2.5 min-w-0 cursor-pointer hover:opacity-80 transition-opacity"
+              title="View Investigator Profile"
+            >
               <div
                 className="w-7 h-7 flex items-center justify-center text-[11px] font-semibold font-['JetBrains_Mono',monospace] shrink-0"
                 style={{
@@ -189,7 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className="text-[10px] font-['JetBrains_Mono',monospace] truncate"
                   style={{ color: '#858983' }}
                 >
-                  {user?.email ?? 'Clinical Research'}
+                  {user?.user_id ? `${user.user_id} · Profile` : 'Clinical Research'}
                 </p>
               </div>
             </div>

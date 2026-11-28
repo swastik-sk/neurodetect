@@ -7,7 +7,9 @@ export type PageView =
   | 'history'
   | 'patients'
   | 'about'
-  | 'settings';
+  | 'settings'
+  | 'admin'
+  | 'profile';
 
 export type AnalysisStatus = 'Completed' | 'Processing' | 'Failed';
 

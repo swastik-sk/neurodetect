@@ -1,5 +1,5 @@
 /**
- * Global auth context — provides user state and auth actions to the whole app.
+ * Global auth context — provides real user state, token validation, and auth actions.
  */
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import {
@@ -11,14 +11,20 @@ import {
   getCachedUser,
   getToken,
   type User,
+  type RegisterPayload,
 } from '../api/client';
 
 interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<{ error: string | null }>;
-  register: (email: string, name: string, password: string) => Promise<{ error: string | null }>;
+  login: (email: string, password: string) => Promise<{ user: User | null; message?: string; error: string | null }>;
+  register: (payload: RegisterPayload) => Promise<{
+    user: User | null;
+    message?: string;
+    email_delivery?: { sent: boolean; status: string; recipient: string };
+    error: string | null;
+  }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -37,29 +43,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
         return;
       }
-      const me = await apiGetMe();
-      if (me) {
-        setUser(me);
-      } else {
-        // Token expired or invalid — clear it
-        clearToken();
-        setUser(null);
+      try {
+        const me = await apiGetMe();
+        if (me) {
+          setUser(me);
+        } else {
+          clearToken();
+          setUser(null);
+        }
+      } catch {
+        // Keep cached user if network is momentarily slow
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
     validate();
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const { user: u, error } = await apiLogin(email, password);
-    if (u) setUser(u);
-    return { error };
+    const res = await apiLogin(email, password);
+    if (res.user) setUser(res.user);
+    return res;
   }, []);
 
-  const register = useCallback(async (email: string, name: string, password: string) => {
-    const { user: u, error } = await apiRegister(email, name, password);
-    if (u) setUser(u);
-    return { error };
+  const register = useCallback(async (payload: RegisterPayload) => {
+    const res = await apiRegister(payload);
+    if (res.user) setUser(res.user);
+    return res;
   }, []);
 
   const logout = useCallback(async () => {
@@ -91,6 +101,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within <AuthProvider>');
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
   return ctx;
 }

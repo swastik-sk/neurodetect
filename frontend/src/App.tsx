@@ -12,6 +12,8 @@ import { HistoryPage } from './pages/HistoryPage';
 import { PatientsPage } from './pages/PatientsPage';
 import { AboutPage } from './pages/AboutPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { PageTransition, NeuralPortalTransition } from './components/three/MotionPrimitives';
 import type {
   AnalysisRecord,
@@ -119,6 +121,8 @@ function AppShell() {
     patients: 'Research Cohort Registry',
     about: 'Scientific Foundations & Ethical Safeguards',
     settings: 'Signal Filtering & Engine Parameters',
+    admin: 'Institutional Access Governance & Audit Console',
+    profile: 'Investigator Profile & Credentials',
   };
 
   if (currentPage === 'landing') {
@@ -230,6 +234,18 @@ function AppShell() {
           )}
 
             {currentPage === 'settings' && <SettingsPage />}
+
+            {currentPage === 'admin' && (
+              user?.role === 'admin' ? (
+                <AdminDashboardPage />
+              ) : (
+                <div className="p-8 text-center text-xs text-[#8C4E48] bg-[#FDF3F2] border border-[#DDA6A0]">
+                  Access Denied: Institutional administrator privileges required.
+                </div>
+              )
+            )}
+
+            {currentPage === 'profile' && <ProfilePage />}
           </PageTransition>
         </main>
         <NeuralPortalTransition active={isPortalActive} />

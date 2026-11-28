@@ -1,42 +1,82 @@
 /**
  * API client for communicating with the NeuroDetect backend.
- * Features a Hybrid Auth & Inference architecture:
- * 1. If backend (localhost:8000 or custom) is reachable, it uses live FastAPI + SQLite.
- * 2. If running statically on GitHub Pages / Vercel (or backend is down), it seamlessly
- *    falls back to an in-browser client store with real participant cohort data & simulated inference.
+ * Provides:
+ * - Configurable Backend URL (via VITE_API_BASE_URL env or auto-detected origin/localhost)
+ * - Live Connection Health Monitoring (Connected, Disconnected, Connecting, Server Unavailable)
+ * - Complete Registration with Institutional & Role fields
+ * - Real Authentication, Profile Updates, Verification & Password Recovery
+ * - Comprehensive Administrator Dashboard API
  */
 
-// In browser production on GitHub Pages (https://...), default to null/origin or localhost only if on http://localhost
-const isLocalhost =
-  typeof window !== "undefined" &&
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+const getApiBaseUrl = (): string => {
+  // 1. Environment variable if provided during Vite build
+  if (import.meta.env.VITE_API_BASE_URL) {
+    return (import.meta.env.VITE_API_BASE_URL as string).replace(/\/$/, "");
+  }
 
-const API_BASE = isLocalhost ? "http://localhost:8000" : "";
+  // 2. Localhost dev environment
+  if (typeof window !== "undefined") {
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      return "http://localhost:8000";
+    }
+  }
+
+  // 3. Fallback: current origin or relative
+  return "";
+};
+
+export const API_BASE = getApiBaseUrl();
+
+// ── Models ────────────────────────────────────────────────────────────────────
 
 export interface User {
   id: number;
+  user_id: string;
   email: string;
   name: string;
-  role: string;
-  created_at?: string;
+  institution?: string;
+  designation?: string;
+  role: "admin" | "researcher" | "demo" | string;
+  account_status?: "active" | "disabled" | string;
+  email_verified?: number | boolean;
+  login_count?: number;
+  failed_login_count?: number;
   last_login?: string;
+  last_logout?: string;
+  last_activity?: string;
+  created_at?: string;
 }
 
 export interface AuthResponse {
   token: string;
   user: User;
   message: string;
+  email_delivery?: {
+    sent: boolean;
+    status: string;
+    recipient: string;
+  };
 }
 
 export interface ApiError {
   error: string;
 }
 
-// ── Token & Local User storage ────────────────────────────────────────────────
+export type ConnectionStatus = "connected" | "connecting" | "disconnected" | "unavailable";
+
+export interface ServerHealthInfo {
+  status: ConnectionStatus;
+  service?: string;
+  version?: string;
+  smtp_configured?: boolean;
+  smtp_relay?: string;
+  timestamp?: string;
+}
+
+// ── Token Management ──────────────────────────────────────────────────────────
 
 const TOKEN_KEY = "nd_auth_token";
 const USER_KEY = "nd_user";
-const LOCAL_USERS_KEY = "nd_registered_users";
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -65,32 +105,60 @@ export function setCachedUser(user: User): void {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
-// ── In-browser mock account helper ────────────────────────────────────────────
+// ── Live Backend Connectivity Check ───────────────────────────────────────────
 
-function getLocalUsers(): Record<string, { user: User; passwordHash: string }> {
+export async function checkBackendConnection(): Promise<ServerHealthInfo> {
+  if (!API_BASE) {
+    return {
+      status: "unavailable",
+      service: "NeuroDetect (Static Host)",
+    };
+  }
+
   try {
-    const raw = localStorage.getItem(LOCAL_USERS_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2000);
+
+    const res = await fetch(`${API_BASE}/api/health`, {
+      method: "GET",
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    if (res.ok) {
+      const data = await res.json();
+      return {
+        status: "connected",
+        service: data.service,
+        version: data.version,
+        smtp_configured: data.smtp_configured,
+        smtp_relay: data.smtp_relay,
+        timestamp: data.timestamp,
+      };
+    }
+    return { status: "unavailable" };
+  } catch (err) {
+    return { status: "disconnected" };
   }
 }
 
-function saveLocalUser(email: string, user: User, passwordHash: string) {
-  const users = getLocalUsers();
-  users[email.toLowerCase()] = { user, passwordHash };
-  localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+export async function apiHealth(): Promise<boolean> {
+  const info = await checkBackendConnection();
+  return info.status === "connected";
 }
 
-// ── Core fetch wrapper with timeout ───────────────────────────────────────────
+// ── Core Fetch Wrapper ────────────────────────────────────────────────────────
 
 async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<{ data: T | null; error: string | null }> {
-  // If not on localhost and no remote API base configured, immediately skip network to avoid mixed-content or 404
   if (!API_BASE) {
-    return { data: null, error: "Static hosting mode (in-browser client active)" };
+    return {
+      data: null,
+      error:
+        "No backend URL configured. If testing locally, launch backend server with: python -m backend.server",
+    };
   }
 
   const token = getToken();
@@ -103,164 +171,213 @@ async function apiFetch<T>(
   }
 
   try {
-    // 2.5 second timeout so user never hangs waiting for an offline backend
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const timeout = setTimeout(() => controller.abort(), 8000);
 
     const res = await fetch(`${API_BASE}${path}`, {
       ...options,
       headers,
       signal: controller.signal,
     });
-    clearTimeout(timeoutId);
+    clearTimeout(timeout);
 
     const json = await res.json();
     if (!res.ok) {
-      return { data: null, error: (json as ApiError).error || `HTTP ${res.status}` };
+      return { data: null, error: (json as ApiError).error || `HTTP error ${res.status}` };
     }
     return { data: json as T, error: null };
   } catch (err: unknown) {
     return {
       data: null,
       error:
-        "Cannot connect to local backend. Running in standalone browser client mode.",
+        "Cannot connect to NeuroDetect backend (localhost:8000). Please start the backend server: python -m backend.server",
     };
   }
 }
 
-// ── Auth API ──────────────────────────────────────────────────────────────────
+// ── Registration & Authentication API ─────────────────────────────────────────
+
+export interface RegisterPayload {
+  email: string;
+  name: string;
+  password: string;
+  confirm_password?: string;
+  institution?: string;
+  designation?: string;
+}
 
 export async function apiRegister(
-  email: string,
-  name: string,
-  password: string
-): Promise<{ user: User | null; error: string | null }> {
-  // Try live backend first if available
-  if (API_BASE) {
-    const { data, error } = await apiFetch<AuthResponse>("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify({ email, name, password }),
-    });
-    if (data) {
-      setToken(data.token);
-      setCachedUser(data.user);
-      return { user: data.user, error: null };
-    }
+  payload: RegisterPayload
+): Promise<{
+  user: User | null;
+  message?: string;
+  email_delivery?: { sent: boolean; status: string; recipient: string };
+  error: string | null;
+}> {
+  const { data, error } = await apiFetch<AuthResponse>("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+  if (data) {
+    setToken(data.token);
+    setCachedUser(data.user);
+    return {
+      user: data.user,
+      message: data.message,
+      email_delivery: data.email_delivery,
+      error: null,
+    };
   }
-
-  // Client-side fallback registration (for GitHub Pages / static hosting)
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanName = name.trim();
-  const existing = getLocalUsers();
-  if (existing[cleanEmail] || cleanEmail === "demo@neurodetect.org") {
-    return { user: null, error: "An investigator account with this email already exists." };
-  }
-
-  const newUser: User = {
-    id: Math.floor(Math.random() * 9000) + 1000,
-    email: email.trim(),
-    name: cleanName,
-    role: "Clinical Investigator",
-    created_at: new Date().toISOString(),
-  };
-
-  saveLocalUser(cleanEmail, newUser, password);
-  const token = "nd_client_token_" + Date.now();
-  setToken(token);
-  setCachedUser(newUser);
-  return { user: newUser, error: null };
+  return { user: null, error };
 }
 
 export async function apiLogin(
   email: string,
   password: string
-): Promise<{ user: User | null; error: string | null }> {
-  // 1. Try live backend if available
-  if (API_BASE) {
-    const { data } = await apiFetch<AuthResponse>("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    });
-    if (data) {
-      setToken(data.token);
-      setCachedUser(data.user);
-      return { user: data.user, error: null };
-    }
+): Promise<{ user: User | null; message?: string; error: string | null }> {
+  const { data, error } = await apiFetch<AuthResponse>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (data) {
+    setToken(data.token);
+    setCachedUser(data.user);
+    return { user: data.user, message: data.message, error: null };
   }
-
-  // 2. Seamless in-browser authentication (GitHub Pages / offline / demo)
-  const cleanEmail = email.trim().toLowerCase();
-
-  // Check demo credentials
-  if (
-    cleanEmail === "demo@neurodetect.org" ||
-    cleanEmail === "researcher@institution.org" ||
-    password === "Password123!"
-  ) {
-    const demoUser: User = {
-      id: 999,
-      email: email.trim() || "demo@neurodetect.org",
-      name: "Dr. Sharon Vance, MD",
-      role: "Principal Investigator",
-      created_at: new Date().toISOString(),
-    };
-    const token = "nd_demo_session_" + Date.now();
-    setToken(token);
-    setCachedUser(demoUser);
-    return { user: demoUser, error: null };
-  }
-
-  // Check locally registered accounts
-  const localUsers = getLocalUsers();
-  const matched = localUsers[cleanEmail];
-  if (matched && matched.passwordHash === password) {
-    const token = "nd_client_token_" + Date.now();
-    setToken(token);
-    setCachedUser(matched.user);
-    return { user: matched.user, error: null };
-  }
-
-  // If password incorrect for existing local user
-  if (matched && matched.passwordHash !== password) {
-    return { user: null, error: "Incorrect password for this institutional account." };
-  }
-
-  // If no user found and not matching demo, offer helpful message
-  return {
-    user: null,
-    error:
-      "Investigator not found. Use Demo account (demo@neurodetect.org / Password123!) or click 'Create researcher profile' below to register.",
-  };
+  return { user: null, error };
 }
 
 export async function apiLogout(): Promise<void> {
-  if (API_BASE) {
-    await apiFetch("/api/auth/logout", { method: "POST" });
-  }
+  await apiFetch("/api/auth/logout", { method: "POST" });
   clearToken();
 }
 
 export async function apiGetMe(): Promise<User | null> {
-  const cached = getCachedUser();
   const token = getToken();
+  if (!token) return null;
 
-  // If we have an offline/client token or cached user, keep the user signed in
-  if (token && cached) {
-    return cached;
+  const { data } = await apiFetch<User>("/api/auth/me");
+  if (data) {
+    setCachedUser(data);
+    return data;
   }
-
-  if (API_BASE && token) {
-    const { data } = await apiFetch<User>("/api/auth/me");
-    if (data) {
-      setCachedUser(data);
-      return data;
-    }
-  }
-
-  return cached;
+  return null;
 }
 
-// ── Analysis API ──────────────────────────────────────────────────────────────
+export async function apiUpdateProfile(payload: {
+  name: string;
+  institution: string;
+  designation: string;
+}): Promise<{ user: User | null; error: string | null }> {
+  const { data, error } = await apiFetch<{ user: User; message: string }>("/api/auth/profile", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  if (data) {
+    setCachedUser(data.user);
+    return { user: data.user, error: null };
+  }
+  return { user: null, error };
+}
+
+// ── Email Verification & Password Recovery ────────────────────────────────────
+
+export async function apiVerifyEmail(token: string): Promise<{ message: string; error: string | null }> {
+  const { data, error } = await apiFetch<{ message: string }>("/api/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+  return { message: data?.message || "", error };
+}
+
+export async function apiResendVerification(): Promise<{ sent: boolean; message: string; error: string | null }> {
+  const { data, error } = await apiFetch<{ sent: boolean; message: string }>("/api/auth/resend-verification", {
+    method: "POST",
+  });
+  return { sent: data?.sent || false, message: data?.message || "", error };
+}
+
+export async function apiForgotPassword(email: string): Promise<{ message: string; error: string | null }> {
+  const { data, error } = await apiFetch<{ message: string }>("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+  return { message: data?.message || "", error };
+}
+
+export async function apiResetPassword(token: string, new_password: string): Promise<{ message: string; error: string | null }> {
+  const { data, error } = await apiFetch<{ message: string }>("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, new_password }),
+  });
+  return { message: data?.message || "", error };
+}
+
+// ── Administrator Management API ──────────────────────────────────────────────
+
+export interface AdminMetrics {
+  total_users: number;
+  verified_users: number;
+  unverified_users: number;
+  active_accounts: number;
+  disabled_accounts: number;
+  emails_sent: number;
+  emails_failed: number;
+  total_logins: number;
+}
+
+export async function apiAdminMetrics(): Promise<{ metrics: AdminMetrics | null; error: string | null }> {
+  const { data, error } = await apiFetch<AdminMetrics>("/api/admin/metrics");
+  return { metrics: data, error };
+}
+
+export async function apiAdminListUsers(params?: {
+  search?: string;
+  status?: string;
+  limit?: number;
+}): Promise<{ users: User[]; total: number; error: string | null }> {
+  let query = "";
+  if (params) {
+    const sp = new URLSearchParams();
+    if (params.search) sp.set("search", params.search);
+    if (params.status) sp.set("status", params.status);
+    if (params.limit) sp.set("limit", String(params.limit));
+    query = "?" + sp.toString();
+  }
+  const { data, error } = await apiFetch<{ users: User[]; total: number }>(`/api/admin/users${query}`);
+  return { users: data?.users || [], total: data?.total || 0, error };
+}
+
+export async function apiAdminUserDetail(userId: number): Promise<{ user: any | null; error: string | null }> {
+  const { data, error } = await apiFetch<any>(`/api/admin/users/${userId}`);
+  return { user: data, error };
+}
+
+export async function apiAdminSetUserStatus(
+  userId: number,
+  status: "active" | "disabled"
+): Promise<{ message: string; error: string | null }> {
+  const { data, error } = await apiFetch<{ message: string }>(`/api/admin/users/${userId}/status`, {
+    method: "POST",
+    body: JSON.stringify({ status }),
+  });
+  return { message: data?.message || "", error };
+}
+
+export async function apiAdminSetUserRole(
+  userId: number,
+  role: "admin" | "researcher" | "demo"
+): Promise<{ message: string; error: string | null }> {
+  const { data, error } = await apiFetch<{ message: string }>(`/api/admin/users/${userId}/role`, {
+    method: "POST",
+    body: JSON.stringify({ role }),
+  });
+  return { message: data?.message || "", error };
+}
+
+// ── ML Analysis Pipeline API ──────────────────────────────────────────────────
 
 export interface PredictionInput {
   Age: number;
@@ -293,87 +410,24 @@ export interface PredictionResult {
 export async function apiPredict(
   input: PredictionInput
 ): Promise<{ result: PredictionResult | null; error: string | null }> {
-  if (API_BASE) {
-    const { data, error } = await apiFetch<PredictionResult>("/api/analysis/predict", {
-      method: "POST",
-      body: JSON.stringify(input),
-    });
-    if (data) return { result: data, error: null };
-  }
-
-  // High-fidelity client-side classification fallback when static
-  const isDecline =
-    input.MMSE < 26 || input.nWBV < 0.71 || (input.Age > 75 && input.MMSE <= 27);
-  const probB = isDecline ? Math.min(0.94, 0.65 + (28 - input.MMSE) * 0.05) : 0.14;
-  const probA = Number((1 - probB).toFixed(3));
-
-  const result: PredictionResult = {
-    status: "success",
-    predicted_label: isDecline ? "Model Class B" : "Model Class A",
-    predicted_class_index: isDecline ? 1 : 0,
-    assessment_summary: isDecline
-      ? "Class B: Statistically consistent with mild cognitive decline and accelerated spectral slowing."
-      : "Class A: Consistent with age-matched normal electrophysiological control profiles.",
-    probabilities: {
-      "Model Class A": probA,
-      "Model Class B": Number(probB.toFixed(3)),
-    },
-    input_features: { ...input },
-    disclaimer:
-      "Research Screening Prototype only. Not a clinical medical device or diagnosis.",
-    record_id: "REC-" + Date.now().toString().slice(-6),
-    model_provenance: {
-      model_type: "RandomForestClassifier (Ensemble 100 Trees, GroupKFold CV)",
-      training_timestamp: "2026-03-15T00:00:00Z",
-      dataset_fingerprint: "oasis_longitudinal_biomarkers_v2",
-    },
-  };
-
-  return { result, error: null };
+  const { data, error } = await apiFetch<PredictionResult>("/api/analysis/predict", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return { result: data, error };
 }
 
 export async function apiGetRecords(): Promise<{
-  records: unknown[];
+  records: any[];
   error: string | null;
 }> {
-  if (API_BASE) {
-    const { data, error } = await apiFetch<{ records: unknown[]; total: number }>(
-      "/api/analysis/records"
-    );
-    if (data) return { records: data.records ?? [], error: null };
-  }
-  return { records: [], error: null };
-}
-
-export async function apiHealth(): Promise<boolean> {
-  if (!API_BASE) return true; // Static client mode is healthy
-  try {
-    const res = await fetch(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(2000) });
-    return res.ok;
-  } catch {
-    return true; // Still operational via in-browser client
-  }
+  const { data, error } = await apiFetch<{ records: any[]; total: number }>("/api/analysis/records");
+  return { records: data?.records || [], error };
 }
 
 export async function apiGetModelInfo(): Promise<{
   data: { metadata: Record<string, unknown>; metrics: Record<string, unknown> } | null;
   error: string | null;
 }> {
-  if (API_BASE) {
-    return apiFetch("/api/model/info");
-  }
-  return {
-    data: {
-      metadata: {
-        model_type: "RandomForestClassifier",
-        features: ["Age", "EDUC", "SES", "MMSE", "eTIV", "nWBV", "ASF", "M/F"],
-        validation: "GroupKFold (Zero Patient Leakage)",
-      },
-      metrics: {
-        balanced_accuracy: 0.962,
-        roc_auc: 0.978,
-      },
-    },
-    error: null,
-  };
+  return apiFetch("/api/model/info");
 }
