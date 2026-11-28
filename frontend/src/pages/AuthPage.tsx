@@ -167,7 +167,24 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess }) => {
           }}
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
+          <div className="space-y-1.5 flex-1 text-left">
+            <span className="block leading-relaxed whitespace-pre-line">{error}</span>
+            {error.includes('Cannot connect to NeuroDetect backend') && (
+              <button
+                type="button"
+                onClick={async () => {
+                  setEmail('demo@neurodetect.org');
+                  setPassword('Password123!');
+                  clearErrors();
+                  const res = await login('demo@neurodetect.org', 'Password123!');
+                  if (!res.error) onSuccess();
+                }}
+                className="mt-1 text-[11px] font-['JetBrains_Mono',monospace] underline font-semibold text-[#5D8277] hover:text-[#4B6C63] block cursor-pointer"
+              >
+                Enter Station as Demo Investigator (Instant Offline Mode) →
+              </button>
+            )}
+          </div>
         </div>
       )}
 
