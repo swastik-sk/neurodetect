@@ -139,20 +139,35 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess }) => {
             <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#5D8277] font-semibold block">
               Pre-Configured Demo Account
             </span>
-            <span className="text-[11px] text-[#353A36]">demo@neurodetect.org</span>
+            <span className="text-[11px] text-[#353A36]">demo@neurodetect.org · Password123!</span>
           </div>
-          <button
-            type="button"
-            onClick={fillDemo}
-            className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer"
-            style={{
-              backgroundColor: '#5D8277',
-              color: '#FFFFFF',
-              border: 'none',
-            }}
-          >
-            Auto-Fill
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={fillDemo}
+              className="px-2 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer bg-white border border-[#D1DCD3] text-[#353A36] hover:bg-[#FAF9F6]"
+            >
+              Fill
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                fillDemo();
+                setIsLoading(true);
+                const res = await login('demo@neurodetect.org', 'Password123!');
+                setIsLoading(false);
+                if (!res.error) onSuccess();
+              }}
+              className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer"
+              style={{
+                backgroundColor: '#5D8277',
+                color: '#FFFFFF',
+                border: 'none',
+              }}
+            >
+              Sign In Now →
+            </button>
+          </div>
         </div>
       )}
 
