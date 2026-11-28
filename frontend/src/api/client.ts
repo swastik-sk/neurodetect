@@ -8,27 +8,39 @@
  * - Comprehensive Administrator Dashboard API
  */
 
-export const DEFAULT_PRODUCTION_API_URL = "https://neurodetect-api.onrender.com";
+export const DEFAULT_PRODUCTION_API_URL = "https://neurodetect-api-xcxc.onrender.com";
 
 /**
  * Resolves the active backend API base URL using priority order:
- * 1. User manual override stored in localStorage ('nd_backend_url')
+ * 1. User manual override stored in localStorage ('nd_backend_url') — ignored if insecure http:// on an https:// page
  * 2. Vite environment variable (import.meta.env.VITE_API_BASE_URL)
  * 3. Localhost and private network auto-detection (port 8000)
- * 4. Deployed production default (https://neurodetect-api.onrender.com)
+ * 4. Deployed production default (https://neurodetect-api-xcxc.onrender.com)
  */
 export function getApiBaseUrl(): string {
+  const isHttpsPage =
+    typeof window !== "undefined" && window.location.protocol === "https:";
+
   // 1. Explicit user override in localStorage
   if (typeof window !== "undefined") {
     const saved = localStorage.getItem("nd_backend_url");
     if (saved && saved.trim()) {
-      return saved.trim().replace(/\/$/, "");
+      const cleanSaved = saved.trim().replace(/\/$/, "");
+      if (isHttpsPage && cleanSaved.startsWith("http://")) {
+        // Clear stale HTTP override (e.g. http://localhost:8000) so HTTPS sites never hit Mixed Content
+        localStorage.removeItem("nd_backend_url");
+      } else {
+        return cleanSaved;
+      }
     }
   }
 
   // 2. Build-time / Dev-time environment variable
   if (import.meta.env.VITE_API_BASE_URL) {
-    return (import.meta.env.VITE_API_BASE_URL as string).replace(/\/$/, "");
+    const envUrl = (import.meta.env.VITE_API_BASE_URL as string).trim().replace(/\/$/, "");
+    if (!(isHttpsPage && envUrl.startsWith("http://"))) {
+      return envUrl;
+    }
   }
 
   // 3. Local development auto-detection (localhost, 127.0.0.1, 0.0.0.0, LAN IP, or dev mode)
@@ -180,7 +192,7 @@ export async function checkBackendConnection(): Promise<ServerHealthInfo> {
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3500);
+    const timeout = setTimeout(() => controller.abort(), 15000);
 
     const res = await fetch(`${base}/api/health`, {
       method: "GET",
@@ -250,7 +262,7 @@ async function apiFetch<T>(
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    const timeout = setTimeout(() => controller.abort(), 25000);
 
     const res = await fetch(`${base}${path}`, {
       ...options,

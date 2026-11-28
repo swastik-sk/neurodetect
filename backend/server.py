@@ -543,23 +543,41 @@ routes = [
     Route("/api/model/info", endpoint=get_model_info, methods=["GET"]),
 ]
 
+from urllib.parse import urlsplit
+
+PRODUCTION_ORIGINS = [
+    "https://swastik-sk.github.io",
+]
+_frontend_url = os.environ.get("FRONTEND_URL", "").strip()
+if _frontend_url:
+    _parsed = urlsplit(_frontend_url)
+    if _parsed.scheme and _parsed.netloc:
+        _origin = f"{_parsed.scheme}://{_parsed.netloc}"
+        if _origin not in PRODUCTION_ORIGINS:
+            PRODUCTION_ORIGINS.append(_origin)
+
+LOCAL_DEV_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+]
+
+_is_render_prod = bool(os.environ.get("RENDER"))
+_allow_dev_origins = (not _is_render_prod) or (
+    os.environ.get("CORS_ALLOW_DEV_ORIGINS", "").lower() in {"1", "true", "yes"}
+)
+ALLOWED_ORIGINS = PRODUCTION_ORIGINS + (LOCAL_DEV_ORIGINS if _allow_dev_origins else [])
+
 middleware = [
     Middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:8000",
-            "http://127.0.0.1:8000",
-            "https://swastik-sk.github.io",
-        ],
-        allow_origin_regex=r"https?://.*",
+        allow_origins=ALLOWED_ORIGINS,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-        expose_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization", "Accept"],
     )
 ]
 

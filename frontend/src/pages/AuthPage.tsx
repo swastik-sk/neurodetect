@@ -84,7 +84,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
 
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 4000);
+      const t = setTimeout(() => ctrl.abort(), 15000);
       const res = await fetch(`${clean}/api/health`, { signal: ctrl.signal });
       clearTimeout(t);
       if (res.ok) {
@@ -415,8 +415,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                 <button
                   type="button"
                   onClick={() => {
-                    setEndpointInput('https://neurodetect-api.onrender.com');
-                    testEndpointUrl('https://neurodetect-api.onrender.com');
+                    setEndpointInput('https://neurodetect-api-xcxc.onrender.com');
+                    testEndpointUrl('https://neurodetect-api-xcxc.onrender.com');
                   }}
                   className="text-[#5D8277] hover:underline cursor-pointer"
                 >
