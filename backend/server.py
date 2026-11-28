@@ -36,6 +36,17 @@ from typing import Optional
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
+# Load .env file if present (before any module reads env vars)
+try:
+    from dotenv import load_dotenv
+    _env_path = PROJECT_ROOT / ".env"
+    load_dotenv(dotenv_path=_env_path, override=False)
+    if _env_path.exists():
+        import logging as _log
+        _log.getLogger("neurodetect.server").info("Loaded .env from %s", _env_path)
+except ImportError:
+    pass  # python-dotenv not installed; env vars must be set externally
+
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
@@ -138,7 +149,7 @@ async def health(request: Request) -> JSONResponse:
         "version": "2.4.0",
         "database": "sqlite_wal_persistent",
         "smtp_configured": smtp_ok,
-        "smtp_relay": emailer.SMTP_HOST or "Unconfigured (Simulated delivery active)",
+        "smtp_relay": emailer._smtp_host() or "Unconfigured (Simulated delivery active)",
         "timestamp": db.now_utc_iso(),
     })
 

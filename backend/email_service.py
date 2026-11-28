@@ -17,26 +17,46 @@ from typing import Dict, Optional, Tuple
 
 logger = logging.getLogger("neurodetect.email")
 
-# ── Environment Configurations ───────────────────────────────────────────────
+# ── Environment Configurations (read dynamically so .env loads first) ────────
 
-SMTP_HOST = os.environ.get("SMTP_HOST", "")
-SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
-SMTP_USERNAME = os.environ.get("SMTP_USERNAME", "")
-SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
-SMTP_FROM_EMAIL = os.environ.get("SMTP_FROM_EMAIL", "notifications@neurodetect.org")
-SMTP_FROM_NAME = os.environ.get("SMTP_FROM_NAME", "NeuroDetect Clinical Consortium")
-SMTP_USE_TLS = os.environ.get("SMTP_USE_TLS", "true").lower() in ("true", "1", "yes")
+def _smtp_host() -> str:
+    return os.environ.get("SMTP_HOST", "")
 
-# Base website URL used in email buttons and links
-FRONTEND_URL = os.environ.get(
-    "FRONTEND_URL",
-    "https://swastik-sk.github.io/neurodetect",
-).rstrip("/")
+def _smtp_port() -> int:
+    return int(os.environ.get("SMTP_PORT", "587"))
+
+def _smtp_username() -> str:
+    return os.environ.get("SMTP_USERNAME", "")
+
+def _smtp_password() -> str:
+    return os.environ.get("SMTP_PASSWORD", "")
+
+def _smtp_from_email() -> str:
+    return os.environ.get("SMTP_FROM_EMAIL", "notifications@neurodetect.org")
+
+def _smtp_from_name() -> str:
+    return os.environ.get("SMTP_FROM_NAME", "NeuroDetect Clinical Consortium")
+
+def _smtp_use_tls() -> bool:
+    return os.environ.get("SMTP_USE_TLS", "true").lower() in ("true", "1", "yes")
+
+def _frontend_url() -> str:
+    return os.environ.get("FRONTEND_URL", "https://swastik-sk.github.io/neurodetect").rstrip("/")
+
+# Legacy module-level aliases (kept for any direct references)
+SMTP_HOST = ""
+SMTP_PORT = 587
+SMTP_USERNAME = ""
+SMTP_PASSWORD = ""
+SMTP_FROM_EMAIL = "notifications@neurodetect.org"
+SMTP_FROM_NAME = "NeuroDetect Clinical Consortium"
+SMTP_USE_TLS = True
+FRONTEND_URL = "https://swastik-sk.github.io/neurodetect"
 
 
 def is_smtp_configured() -> bool:
     """Return True if real SMTP credentials are present in the environment."""
-    return bool(SMTP_HOST and (SMTP_USERNAME or SMTP_PORT == 25))
+    return bool(_smtp_host() and (_smtp_username() or _smtp_port() == 25))
 
 
 # ── Core SMTP Dispatcher ──────────────────────────────────────────────────────
@@ -59,7 +79,7 @@ def send_email(
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
-    msg["From"] = email.utils.formataddr((SMTP_FROM_NAME, SMTP_FROM_EMAIL))
+    msg["From"] = email.utils.formataddr((_smtp_from_name(), _smtp_from_email()))
     msg["To"] = to_email
     msg["Date"] = email.utils.formatdate(localtime=True)
     msg["Message-ID"] = email.utils.make_msgid(domain="neurodetect.org")
@@ -70,25 +90,32 @@ def send_email(
     msg.attach(part_text)
     msg.attach(part_html)
 
+    host = _smtp_host()
+    port = _smtp_port()
+    username = _smtp_username()
+    password = _smtp_password()
+    use_tls = _smtp_use_tls()
+    from_email = _smtp_from_email()
+
     try:
-        if SMTP_PORT == 465:
+        if port == 465:
             # SSL
             context = ssl.create_default_context()
-            with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=12.0) as server:
-                if SMTP_USERNAME and SMTP_PASSWORD:
-                    server.login(SMTP_USERNAME, SMTP_PASSWORD)
-                server.sendmail(SMTP_FROM_EMAIL, [to_email], msg.as_string())
+            with smtplib.SMTP_SSL(host, port, context=context, timeout=12.0) as server:
+                if username and password:
+                    server.login(username, password)
+                server.sendmail(from_email, [to_email], msg.as_string())
         else:
             # TLS (Standard for Gmail port 587, SendGrid, etc.)
-            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=12.0) as server:
+            with smtplib.SMTP(host, port, timeout=12.0) as server:
                 server.ehlo()
-                if SMTP_USE_TLS:
+                if use_tls:
                     context = ssl.create_default_context()
                     server.starttls(context=context)
                     server.ehlo()
-                if SMTP_USERNAME and SMTP_PASSWORD:
-                    server.login(SMTP_USERNAME, SMTP_PASSWORD)
-                server.sendmail(SMTP_FROM_EMAIL, [to_email], msg.as_string())
+                if username and password:
+                    server.login(username, password)
+                server.sendmail(from_email, [to_email], msg.as_string())
 
         logger.info(f"Email successfully delivered to {to_email}: '{subject}'")
         return True, "Email dispatched successfully via institutional SMTP relay."
@@ -202,7 +229,7 @@ def _render_editorial_email(
                 <p style="margin: 0 0 4px 0; font-weight: 500; color: #353A36;">NeuroDetect AI Consortium</p>
                 <p style="margin: 0; font-size: 10px; color: #858983;">Electrophysiological Cognitive Assessment &amp; Longitudinal OASIS Research Protocol.</p>
                 <p style="margin: 6px 0 0 0; font-size: 10px; color: #858983;">
-                  Platform: <a href="{FRONTEND_URL}" target="_blank" style="color: #5D8277;">{FRONTEND_URL}</a>
+                  Platform: <a href="{_frontend_url()}" target="_blank" style="color: #5D8277;">{_frontend_url()}</a>
                 </p>
               </td>
             </tr>
@@ -234,8 +261,8 @@ def send_registration_confirmation_email(user: dict) -> Tuple[bool, str]:
 
     created_str = user.get("created_at", "Just now")
     verification_token = user.get("verification_token")
-    verify_url = f"{FRONTEND_URL}?verify={verification_token}" if verification_token else FRONTEND_URL
-    login_url = f"{FRONTEND_URL}?action=login"
+    verify_url = f"{_frontend_url()}?verify={verification_token}" if verification_token else _frontend_url()
+    login_url = f"{_frontend_url()}?action=login"
 
     details_box = f"""
     <div style="background-color: #FAF9F6; border: 1px solid #E2DDD5; border-radius: 2px; padding: 20px 22px; margin: 20px 0;">
@@ -312,7 +339,7 @@ NeuroDetect never sends passwords through email. All data is processed under ins
 def send_email_verification_link(user: dict, token: str) -> Tuple[bool, str]:
     """Sends verification link with secure expiring token."""
     subject = "Verify Your NeuroDetect Institutional Email"
-    verify_url = f"{FRONTEND_URL}?verify={token}"
+    verify_url = f"{_frontend_url()}?verify={token}"
 
     lead = (
         f"Hello {user.get('name')}, please verify your institutional email address ({user.get('email')}) "
@@ -356,7 +383,7 @@ This link is valid for 48 hours.
 def send_password_reset_email(user: dict, token: str) -> Tuple[bool, str]:
     """Sends password reset link with single-use expiring token."""
     subject = "NeuroDetect — Password Reset Authorization"
-    reset_url = f"{FRONTEND_URL}?reset={token}"
+    reset_url = f"{_frontend_url()}?reset={token}"
 
     lead = (
         f"A password reset request was initiated for institutional account {user.get('email')} "
@@ -418,7 +445,7 @@ def send_login_security_alert(user: dict, ip_address: str, user_agent: str) -> T
         lead_paragraph=lead,
         details_box_html=details_box,
         action_button_text="Review Account Activity",
-        action_button_url=f"{FRONTEND_URL}?view=history",
+        action_button_url=f"{_frontend_url()}?view=history",
         security_notice="If you did not sign in, change your password immediately and terminate active sessions.",
     )
 
@@ -429,6 +456,6 @@ IP Address: {ip_address}
 Device: {user_agent}
 Time: {email.utils.formatdate(localtime=True)}
 
-If this was not you, please access {FRONTEND_URL} and reset your password.
+If this was not you, please access {_frontend_url()} and reset your password.
 """
     return send_email(user["email"], subject, html, text)
