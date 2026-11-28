@@ -12,10 +12,21 @@ import {
   Server,
   Lock,
   User as UserIcon,
+  Settings,
+  Link2,
+  Terminal,
+  ExternalLink,
 } from 'lucide-react';
 import { NeuroLogo } from '../components/NeuroLogo';
 import { useAuth } from '../context/AuthContext';
-import { checkBackendConnection, type ConnectionStatus, type ServerHealthInfo } from '../api/client';
+import {
+  checkBackendConnection,
+  getApiBaseUrl,
+  setCustomBackendUrl,
+  clearCustomBackendUrl,
+  type ConnectionStatus,
+  type ServerHealthInfo,
+} from '../api/client';
 
 type AuthMode = 'login' | 'register' | 'forgot';
 
@@ -49,10 +60,71 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
     status: 'connecting',
   });
 
+  // Endpoint Config State
+  const [showEndpointConfig, setShowEndpointConfig] = useState(false);
+  const [endpointInput, setEndpointInput] = useState(getApiBaseUrl() || 'http://localhost:8000');
+  const [endpointTestMsg, setEndpointTestMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [isTestingEndpoint, setIsTestingEndpoint] = useState(false);
+
   const checkConnection = async () => {
     setBackendHealth({ status: 'connecting' });
     const health = await checkBackendConnection();
     setBackendHealth(health);
+  };
+
+  const testEndpointUrl = async (urlToTest: string) => {
+    setIsTestingEndpoint(true);
+    setEndpointTestMsg(null);
+    const clean = urlToTest.trim().replace(/\/$/, "");
+    if (!clean) {
+      setEndpointTestMsg({ ok: false, text: "Please enter a valid URL." });
+      setIsTestingEndpoint(false);
+      return;
+    }
+
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 4000);
+      const res = await fetch(`${clean}/api/health`, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (res.ok) {
+        const data = await res.json();
+        setEndpointTestMsg({
+          ok: true,
+          text: `Verified: ${data.service} (${data.version}) · Database: ${data.database} · SMTP: ${data.smtp_configured ? 'Active' : 'Offline'}`,
+        });
+      } else {
+        setEndpointTestMsg({ ok: false, text: `Server returned HTTP ${res.status}` });
+      }
+    } catch (e: any) {
+      if (typeof window !== "undefined" && window.location.protocol === "https:" && clean.startsWith("http:")) {
+        setEndpointTestMsg({
+          ok: false,
+          text: "Mixed Content: HTTPS sites cannot connect to unencrypted HTTP endpoints. Please use an HTTPS endpoint or test locally.",
+        });
+      } else {
+        setEndpointTestMsg({
+          ok: false,
+          text: `Connection failed at ${clean}. Ensure backend is running: python -m backend.server`,
+        });
+      }
+    } finally {
+      setIsTestingEndpoint(false);
+    }
+  };
+
+  const saveEndpoint = () => {
+    setCustomBackendUrl(endpointInput);
+    checkConnection();
+    setShowEndpointConfig(false);
+  };
+
+  const resetEndpoint = () => {
+    clearCustomBackendUrl();
+    const def = getApiBaseUrl() || 'http://localhost:8000';
+    setEndpointInput(def);
+    checkConnection();
+    setEndpointTestMsg(null);
   };
 
   useEffect(() => {
@@ -206,49 +278,179 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
           </span>
 
           {/* Actual Backend Connectivity Status Pill */}
-          <div
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider shrink-0 cursor-pointer"
-            onClick={checkConnection}
-            title="Click to re-verify connection to backend server"
-            style={{
-              backgroundColor:
-                backendHealth.status === 'connected'
-                  ? '#E3EBE4'
-                  : backendHealth.status === 'connecting'
-                  ? '#F6F4EF'
-                  : '#FDF3F2',
-              color:
-                backendHealth.status === 'connected'
-                  ? '#5D8277'
-                  : backendHealth.status === 'connecting'
-                  ? '#858983'
-                  : '#8C4E48',
-              border: `1px solid ${
-                backendHealth.status === 'connected'
-                  ? '#D1DCD3'
-                  : backendHealth.status === 'connecting'
-                  ? '#E2DDD5'
-                  : '#DDA6A0'
-              }`,
-            }}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                backendHealth.status === 'connected'
-                  ? 'bg-[#5D8277]'
-                  : backendHealth.status === 'connecting'
-                  ? 'bg-[#858983] animate-ping'
-                  : 'bg-[#8C4E48]'
-              }`}
-            />
-            <span>
-              {backendHealth.status === 'connected' && 'BACKEND: CONNECTED'}
-              {backendHealth.status === 'connecting' && 'CHECKING BACKEND...'}
-              {backendHealth.status === 'disconnected' && 'SERVER DISCONNECTED'}
-              {backendHealth.status === 'unavailable' && 'STATIC DEMO HOST'}
-            </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider shrink-0 cursor-pointer"
+              onClick={() => setShowEndpointConfig(!showEndpointConfig)}
+              title="Click to configure or re-verify backend endpoint"
+              style={{
+                backgroundColor:
+                  backendHealth.status === 'connected'
+                    ? '#E3EBE4'
+                    : backendHealth.status === 'connecting'
+                    ? '#F6F4EF'
+                    : '#FDF3F2',
+                color:
+                  backendHealth.status === 'connected'
+                    ? '#5D8277'
+                    : backendHealth.status === 'connecting'
+                    ? '#858983'
+                    : '#8C4E48',
+                border: `1px solid ${
+                  backendHealth.status === 'connected'
+                    ? '#D1DCD3'
+                    : backendHealth.status === 'connecting'
+                    ? '#E2DDD5'
+                    : '#DDA6A0'
+                }`,
+              }}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  backendHealth.status === 'connected'
+                    ? 'bg-[#5D8277]'
+                    : backendHealth.status === 'connecting'
+                    ? 'bg-[#858983] animate-ping'
+                    : 'bg-[#8C4E48]'
+                }`}
+              />
+              <span>
+                {backendHealth.status === 'connected' && 'BACKEND: CONNECTED'}
+                {backendHealth.status === 'connecting' && 'CHECKING BACKEND...'}
+                {backendHealth.status === 'disconnected' && 'SERVER DISCONNECTED (CONFIG)'}
+                {backendHealth.status === 'unavailable' && 'CONFIGURE BACKEND (STATIC HOST)'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowEndpointConfig(!showEndpointConfig)}
+              className="p-1 text-[#858983] hover:text-[#353A36] cursor-pointer"
+              title="Configure API Endpoint"
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
+
+        {/* Interactive Endpoint Configuration Drawer */}
+        {showEndpointConfig && (
+          <div
+            className="mb-4 p-3.5 text-xs space-y-2.5 animate-in fade-in duration-150"
+            style={{
+              backgroundColor: '#FAF9F6',
+              border: '1px solid #D1DCD3',
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#5D8277] font-semibold flex items-center gap-1.5">
+                <Link2 className="w-3.5 h-3.5" />
+                Backend API Endpoint Configuration
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowEndpointConfig(false)}
+                className="text-[10px] text-[#858983] hover:text-[#353A36] cursor-pointer"
+              >
+                Close ✕
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-['JetBrains_Mono',monospace] uppercase text-[#858983] mb-1">
+                API Base URL (Active: {getApiBaseUrl() || 'None'})
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={endpointInput}
+                  onChange={(e) => setEndpointInput(e.target.value)}
+                  placeholder="http://localhost:8000"
+                  className="flex-1 px-2.5 py-1 text-xs font-['JetBrains_Mono',monospace] bg-white border border-[#E2DDD5] text-[#353A36] outline-none focus:border-[#5D8277]"
+                />
+                <button
+                  type="button"
+                  onClick={() => testEndpointUrl(endpointInput)}
+                  disabled={isTestingEndpoint}
+                  className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#D1DCD3] text-[#5D8277] hover:bg-[#E3EBE4] cursor-pointer"
+                >
+                  {isTestingEndpoint ? 'Testing...' : 'Test'}
+                </button>
+                <button
+                  type="button"
+                  onClick={saveEndpoint}
+                  className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-[#5D8277] text-white hover:bg-[#4D6F65] cursor-pointer"
+                >
+                  Save & Connect
+                </button>
+              </div>
+            </div>
+
+            {endpointTestMsg && (
+              <div
+                className="p-2 text-[11px] font-['JetBrains_Mono',monospace]"
+                style={{
+                  backgroundColor: endpointTestMsg.ok ? '#E3EBE4' : '#FDF3F2',
+                  color: endpointTestMsg.ok ? '#476654' : '#8C4E48',
+                  border: `1px solid ${endpointTestMsg.ok ? '#D1DCD3' : '#DDA6A0'}`,
+                }}
+              >
+                {endpointTestMsg.text}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between text-[10px] text-[#858983] pt-1.5 border-t border-[#ECE7DF]">
+              <span>Run locally: <code className="text-[#353A36] font-['JetBrains_Mono',monospace]">python -m backend.server</code></span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEndpointInput('http://localhost:8000');
+                    testEndpointUrl('http://localhost:8000');
+                  }}
+                  className="text-[#5D8277] hover:underline cursor-pointer"
+                >
+                  Set Local (localhost:8000)
+                </button>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={resetEndpoint}
+                  className="text-[#858983] hover:underline cursor-pointer"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Informative notice banner if backend is unavailable or disconnected */}
+        {!showEndpointConfig && backendHealth.status !== 'connected' && backendHealth.status !== 'connecting' && (
+          <div
+            className="mb-4 p-2.5 text-xs flex items-center justify-between gap-2.5"
+            style={{
+              backgroundColor: backendHealth.status === 'unavailable' ? '#FAF9F6' : '#FDF3F2',
+              border: `1px solid ${backendHealth.status === 'unavailable' ? '#E2DDD5' : '#DDA6A0'}`,
+              color: backendHealth.status === 'unavailable' ? '#6F7570' : '#8C4E48',
+            }}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <Server className="w-3.5 h-3.5 shrink-0" />
+              <p className="text-[11px] truncate">
+                {backendHealth.status === 'unavailable'
+                  ? 'Static Host Mode — To register or sign in, connect your backend endpoint.'
+                  : 'Backend server not responding. Run: python -m backend.server'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowEndpointConfig(true)}
+              className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#D1DCD3] text-[#5D8277] hover:bg-[#E3EBE4] shrink-0 cursor-pointer"
+            >
+              Configure
+            </button>
+          </div>
+        )}
 
         <h2
           className="text-2xl font-normal tracking-[-0.01em]"

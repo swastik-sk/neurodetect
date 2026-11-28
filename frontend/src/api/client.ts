@@ -8,23 +8,70 @@
  * - Comprehensive Administrator Dashboard API
  */
 
-const getApiBaseUrl = (): string => {
-  // 1. Environment variable if provided during Vite build
+/**
+ * Resolves the active backend API base URL using priority order:
+ * 1. User manual override stored in localStorage ('nd_backend_url')
+ * 2. Vite environment variable (import.meta.env.VITE_API_BASE_URL)
+ * 3. Localhost and private network auto-detection (port 8000)
+ * 4. Fallback: empty string (prompts user to configure endpoint on deployed static host)
+ */
+export function getApiBaseUrl(): string {
+  // 1. Explicit user override in localStorage
+  if (typeof window !== "undefined") {
+    const saved = localStorage.getItem("nd_backend_url");
+    if (saved && saved.trim()) {
+      return saved.trim().replace(/\/$/, "");
+    }
+  }
+
+  // 2. Build-time / Dev-time environment variable
   if (import.meta.env.VITE_API_BASE_URL) {
     return (import.meta.env.VITE_API_BASE_URL as string).replace(/\/$/, "");
   }
 
-  // 2. Localhost dev environment
+  // 3. Local development auto-detection (localhost, 127.0.0.1, 0.0.0.0, LAN IP, or dev mode)
   if (typeof window !== "undefined") {
-    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
-      return "http://localhost:8000";
+    const host = window.location.hostname;
+    const isLocal =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "0.0.0.0" ||
+      host === "::1" ||
+      host.endsWith(".local") ||
+      /^192\.168\.\d+\.\d+$/.test(host) ||
+      /^10\.\d+\.\d+\.\d+$/.test(host) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(host);
+
+    if (isLocal) {
+      return `http://${host === "0.0.0.0" ? "localhost" : host}:8000`;
     }
   }
 
-  // 3. Fallback: current origin or relative
+  // 4. Deployed static host (e.g. GitHub Pages) with no custom URL set yet
   return "";
-};
+}
 
+export function setCustomBackendUrl(url: string): void {
+  if (typeof window === "undefined") return;
+  const clean = url.trim().replace(/\/$/, "");
+  if (!clean) {
+    localStorage.removeItem("nd_backend_url");
+  } else {
+    localStorage.setItem("nd_backend_url", clean);
+  }
+}
+
+export function getCustomBackendUrl(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("nd_backend_url");
+}
+
+export function clearCustomBackendUrl(): void {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem("nd_backend_url");
+}
+
+// Deprecated alias for backwards compatibility
 export const API_BASE = getApiBaseUrl();
 
 // ── Models ────────────────────────────────────────────────────────────────────
@@ -108,18 +155,32 @@ export function setCachedUser(user: User): void {
 // ── Live Backend Connectivity Check ───────────────────────────────────────────
 
 export async function checkBackendConnection(): Promise<ServerHealthInfo> {
-  if (!API_BASE) {
+  const base = getApiBaseUrl();
+
+  if (!base) {
     return {
       status: "unavailable",
-      service: "NeuroDetect (Static Host)",
+      service: "Static Host (No API endpoint configured)",
+    };
+  }
+
+  // Detect Mixed Content: HTTPS page attempting to access HTTP backend
+  if (
+    typeof window !== "undefined" &&
+    window.location.protocol === "https:" &&
+    base.startsWith("http://")
+  ) {
+    return {
+      status: "unavailable",
+      service: "Mixed Content: HTTPS page cannot call unencrypted HTTP backend",
     };
   }
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000);
+    const timeout = setTimeout(() => controller.abort(), 3500);
 
-    const res = await fetch(`${API_BASE}/api/health`, {
+    const res = await fetch(`${base}/api/health`, {
       method: "GET",
       signal: controller.signal,
     });
@@ -136,7 +197,7 @@ export async function checkBackendConnection(): Promise<ServerHealthInfo> {
         timestamp: data.timestamp,
       };
     }
-    return { status: "unavailable" };
+    return { status: "disconnected" };
   } catch (err) {
     return { status: "disconnected" };
   }
@@ -153,11 +214,26 @@ async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<{ data: T | null; error: string | null }> {
-  if (!API_BASE) {
+  const base = getApiBaseUrl();
+
+  if (!base) {
     return {
       data: null,
       error:
-        "No backend URL configured. If testing locally, launch backend server with: python -m backend.server",
+        "No backend URL configured. If testing locally, launch backend server with: python -m backend.server. If on GitHub Pages, click 'Configure Endpoint' above to set your backend URL.",
+    };
+  }
+
+  // Mixed Content check
+  if (
+    typeof window !== "undefined" &&
+    window.location.protocol === "https:" &&
+    base.startsWith("http://")
+  ) {
+    return {
+      data: null,
+      error:
+        "Browser Security Notice: Browsing over HTTPS (e.g. GitHub Pages) blocks calls to unencrypted HTTP local servers. To connect, use an HTTPS backend endpoint (or cloud tunnel), or run the frontend locally: npm run dev on http://localhost:3000.",
     };
   }
 
@@ -172,9 +248,9 @@ async function apiFetch<T>(
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    const timeout = setTimeout(() => controller.abort(), 12000);
 
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(`${base}${path}`, {
       ...options,
       headers,
       signal: controller.signal,
@@ -190,7 +266,7 @@ async function apiFetch<T>(
     return {
       data: null,
       error:
-        "Cannot connect to NeuroDetect backend (localhost:8000). Please start the backend server: python -m backend.server",
+        `Cannot connect to NeuroDetect backend (${base}). Please verify server is running: python -m backend.server`,
     };
   }
 }

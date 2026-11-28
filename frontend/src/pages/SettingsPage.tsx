@@ -6,11 +6,11 @@ import {
   CheckCircle2,
   Save,
 } from 'lucide-react';
-import { apiHealth } from '../api/client';
+import { apiHealth, getApiBaseUrl, setCustomBackendUrl } from '../api/client';
 import { SectionBackground3D } from '../components/three/SectionBackground3D';
 
 export const SettingsPage: React.FC = () => {
-  const [apiUrl, setApiUrl] = useState('http://localhost:8000/api/v1');
+  const [apiUrl, setApiUrl] = useState(getApiBaseUrl() || 'http://localhost:8000');
   const [apiStatus, setApiStatus] = useState<'untested' | 'testing' | 'connected' | 'offline'>('untested');
   const [notchFreq, setNotchFreq] = useState('50');
   const [bandpassLow, setBandpassLow] = useState('0.5');
@@ -21,15 +21,21 @@ export const SettingsPage: React.FC = () => {
   const testConnection = async () => {
     setApiStatus('testing');
     try {
-      const ok = await apiHealth();
-      setApiStatus(ok ? 'connected' : 'offline');
+      const clean = apiUrl.trim().replace(/\/$/, "");
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 4000);
+      const res = await fetch(`${clean}/api/health`, { signal: ctrl.signal });
+      clearTimeout(t);
+      setApiStatus(res.ok ? 'connected' : 'offline');
     } catch {
       setApiStatus('offline');
     }
   };
 
   const handleSave = () => {
+    setCustomBackendUrl(apiUrl);
     setSaveSuccess(true);
+    testConnection();
     setTimeout(() => setSaveSuccess(false), 2500);
   };
 

@@ -546,10 +546,20 @@ routes = [
 middleware = [
     Middleware(
         CORSMiddleware,
-        allow_origins=["*"],  # Production and local development friendly
+        allow_origins=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+            "https://swastik-sk.github.io",
+        ],
+        allow_origin_regex=r"https?://.*",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["*"],
     )
 ]
 
@@ -558,4 +568,5 @@ app = Starlette(routes=routes, middleware=middleware)
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
-    uvicorn.run("backend.server:app", host="0.0.0.0", port=port, reload=True)
+    # reload_dirs limits file watching to backend directory so server starts instantly
+    uvicorn.run("backend.server:app", host="0.0.0.0", port=port, reload=True, reload_dirs=["backend"])
