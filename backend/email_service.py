@@ -54,12 +54,94 @@ SMTP_USE_TLS = True
 FRONTEND_URL = "https://swastik-sk.github.io/neurodetect"
 
 
+def _brevo_api_key() -> str:
+    return os.environ.get("BREVO_API_KEY", "").strip()
+
+def _resend_api_key() -> str:
+    return os.environ.get("RESEND_API_KEY", "").strip()
+
 def is_smtp_configured() -> bool:
-    """Return True if real SMTP credentials are present in the environment."""
+    """Return True if an HTTPS email provider (Brevo/Resend) or real SMTP credentials are configured."""
+    if _brevo_api_key() or _resend_api_key():
+        return True
     return bool(_smtp_host() and (_smtp_username() or _smtp_port() == 25))
 
 
-# ── Core SMTP Dispatcher ──────────────────────────────────────────────────────
+def _send_via_brevo(
+    to_email: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+) -> Tuple[bool, str]:
+    import requests
+
+    try:
+        res = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "api-key": _brevo_api_key(),
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json={
+                "sender": {"name": _smtp_from_name(), "email": _smtp_from_email()},
+                "to": [{"email": to_email}],
+                "subject": subject,
+                "htmlContent": html_body,
+                "textContent": text_body,
+            },
+            timeout=12.0,
+        )
+        if 200 <= res.status_code < 300:
+            logger.info(f"Email delivered via Brevo HTTPS API to {to_email}: '{subject}'")
+            return True, "Email dispatched successfully via Brevo HTTPS relay."
+        err_msg = f"Brevo API error ({res.status_code}): {res.text[:240]}"
+        logger.error(err_msg)
+        return False, err_msg
+    except Exception as exc:
+        err_msg = f"Brevo HTTPS transmission failed: {str(exc)}"
+        logger.error(err_msg)
+        return False, err_msg
+
+
+def _send_via_resend(
+    to_email: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+) -> Tuple[bool, str]:
+    import requests
+
+    try:
+        from_header = f"{_smtp_from_name()} <{_smtp_from_email()}>"
+        res = requests.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {_resend_api_key()}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "from": from_header,
+                "to": [to_email],
+                "subject": subject,
+                "html": html_body,
+                "text": text_body,
+            },
+            timeout=12.0,
+        )
+        if 200 <= res.status_code < 300:
+            logger.info(f"Email delivered via Resend HTTPS API to {to_email}: '{subject}'")
+            return True, "Email dispatched successfully via Resend HTTPS relay."
+        err_msg = f"Resend API error ({res.status_code}): {res.text[:240]}"
+        logger.error(err_msg)
+        return False, err_msg
+    except Exception as exc:
+        err_msg = f"Resend HTTPS transmission failed: {str(exc)}"
+        logger.error(err_msg)
+        return False, err_msg
+
+
+# ── Core Email Dispatcher ─────────────────────────────────────────────────────
 
 def send_email(
     to_email: str,
@@ -68,9 +150,14 @@ def send_email(
     text_body: str,
 ) -> Tuple[bool, str]:
     """
-    Sends an email via real SMTP.
+    Sends an email via HTTPS API (Brevo/Resend, required on Render free tier) or SMTP.
     Returns: (success: bool, status_message: str)
     """
+    if _brevo_api_key():
+        return _send_via_brevo(to_email, subject, html_body, text_body)
+    if _resend_api_key():
+        return _send_via_resend(to_email, subject, html_body, text_body)
+
     if not is_smtp_configured():
         logger.warning(
             f"SMTP not configured (SMTP_HOST empty). Email to {to_email} with subject '{subject}' was not dispatched."

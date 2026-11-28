@@ -31,5 +31,9 @@ services:
         sync: false
       - key: SMTP_FROM_NAME
         value: "NeuroDetect Clinical Consortium"
+      - key: BREVO_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
       - key: SECRET_KEY
         generateValue: true
