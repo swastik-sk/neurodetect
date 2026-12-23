@@ -515,9 +515,68 @@ export async function apiGetRecords(): Promise<{
   return { records: data?.records || [], error };
 }
 
+export async function apiDeleteRecord(
+  recordId: string
+): Promise<{ deleted: boolean; error: string | null }> {
+  const { data, error } = await apiFetch<{ deleted: boolean }>(
+    `/api/analysis/records/${encodeURIComponent(recordId)}`,
+    { method: "DELETE" }
+  );
+  return { deleted: Boolean(data?.deleted), error };
+}
+
 export async function apiGetModelInfo(): Promise<{
   data: { metadata: Record<string, unknown>; metrics: Record<string, unknown> } | null;
   error: string | null;
 }> {
   return apiFetch("/api/model/info");
+}
+
+export interface SignalPsdResult {
+  channels: string[];
+  channel_count: number;
+  sampling_rate_hz: number;
+  sample_count: number;
+  features: {
+    thetaBetaRatio: number;
+    spectralEntropy: number;
+    peakAlphaFrequency: number;
+    relativeAlphaPower: number;
+    meanAmplitude: number;
+  };
+  bandPowers: Array<{
+    band: "Delta (0.5-4Hz)" | "Theta (4-8Hz)" | "Alpha (8-13Hz)" | "Beta (13-30Hz)" | "Gamma (30-45Hz)";
+    patientPower: number;
+    cohortMedian: number;
+    unit: string;
+  }>;
+  previewWaveforms: Record<string, number[]>;
+}
+
+export async function apiExtractSignalPsd(
+  file: File,
+  samplingRate: number = 256
+): Promise<{ data: SignalPsdResult | null; error: string | null }> {
+  const base = getApiBaseUrl();
+  if (!base) return { data: null, error: "Backend URL not configured." };
+  const form = new FormData();
+  form.append("file", file);
+  form.append("sampling_rate", String(samplingRate));
+
+  const headers: Record<string, string> = {};
+  const token = getToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  try {
+    const res = await fetch(`${base}/api/analysis/signal-psd`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+    const json = await res.json();
+    if (!res.ok) return { data: null, error: json.error || `HTTP ${res.status}` };
+    return { data: json as SignalPsdResult, error: null };
+  } catch (err: any) {
+    return { data: null, error: err?.message || "Failed to upload signal file." };
+  }
 }

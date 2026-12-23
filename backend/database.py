@@ -12,19 +12,73 @@ import os
 import secrets
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+try:
+    import psycopg2
+    import psycopg2.extras
+    _INTEGRITY_ERRORS: Tuple[type, ...] = (sqlite3.IntegrityError, psycopg2.IntegrityError)
+except ImportError:
+    psycopg2 = None  # type: ignore[assignment]
+    _INTEGRITY_ERRORS = (sqlite3.IntegrityError,)
 
 _default_db = Path(__file__).resolve().parent.parent / "neurodetect_auth.db"
 DB_PATH = Path(os.environ.get("DATABASE_PATH", str(_default_db)))
 
 # Support DATABASE_URL for Postgres in production
-DATABASE_URL = os.environ.get("DATABASE_URL", "")
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+USE_POSTGRES = DATABASE_URL.startswith(("postgres://", "postgresql://"))
+
+
+def _utc_str(hours_offset: float = 0) -> str:
+    return (datetime.now(timezone.utc) + timedelta(hours=hours_offset)).strftime("%Y-%m-%d %H:%M:%S")
+
+
+class _PgCompatConn:
+    """Thin wrapper over psycopg2 connection supporting sqlite3-style ? placeholders & executescript."""
+
+    def __init__(self, raw_conn: Any) -> None:
+        self._conn = raw_conn
+
+    def execute(self, sql: str, params: Tuple[Any, ...] = ()) -> Any:
+        pg_sql = sql.replace("?", "%s").replace("datetime('now')", "CURRENT_TIMESTAMP")
+        cur = self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        cur.execute(pg_sql, params)
+        return cur
+
+    def executescript(self, script: str) -> None:
+        cur = self._conn.cursor()
+        for stmt in script.split(";"):
+            cleaned = stmt.strip()
+            if cleaned:
+                cur.execute(cleaned)
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
 
 
 @contextmanager
 def _get_conn():
+    if USE_POSTGRES:
+        if psycopg2 is None:
+            raise RuntimeError("DATABASE_URL is set to PostgreSQL, but psycopg2-binary is not installed.")
+        raw = psycopg2.connect(DATABASE_URL)
+        conn = _PgCompatConn(raw)
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            raw.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
     conn = sqlite3.connect(str(DB_PATH), check_same_thread=False, timeout=20.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
@@ -43,6 +97,93 @@ def now_utc_iso() -> str:
 def init_db() -> None:
     """Create all relational tables and indexes if they do not exist."""
     with _get_conn() as conn:
+        if USE_POSTGRES:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id                  SERIAL PRIMARY KEY,
+                    user_id             TEXT UNIQUE,
+                    email               TEXT NOT NULL UNIQUE,
+                    name                TEXT NOT NULL,
+                    institution         TEXT NOT NULL DEFAULT 'Independent Medical Institute',
+                    designation         TEXT DEFAULT 'Clinical Researcher',
+                    role                TEXT NOT NULL DEFAULT 'researcher',
+                    password_hash       TEXT NOT NULL,
+                    salt                TEXT NOT NULL,
+                    account_status      TEXT NOT NULL DEFAULT 'active',
+                    email_verified      INTEGER NOT NULL DEFAULT 0,
+                    verification_token  TEXT,
+                    verification_expires TEXT,
+                    reset_token         TEXT,
+                    reset_expires       TEXT,
+                    login_count         INTEGER NOT NULL DEFAULT 0,
+                    failed_login_count  INTEGER NOT NULL DEFAULT 0,
+                    last_login          TEXT,
+                    last_logout         TEXT,
+                    last_activity       TEXT,
+                    created_at          TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE IF NOT EXISTS sessions (
+                    id                  SERIAL PRIMARY KEY,
+                    user_id             INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    token               TEXT NOT NULL UNIQUE,
+                    ip_address          TEXT,
+                    user_agent          TEXT,
+                    is_active           INTEGER NOT NULL DEFAULT 1,
+                    created_at          TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    expires_at          TEXT NOT NULL,
+                    logout_at           TEXT
+                );
+                CREATE TABLE IF NOT EXISTS login_history (
+                    id                  SERIAL PRIMARY KEY,
+                    user_id             INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    attempted_email     TEXT NOT NULL,
+                    outcome             TEXT NOT NULL,
+                    ip_address          TEXT,
+                    user_agent          TEXT,
+                    timestamp           TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE IF NOT EXISTS email_activity (
+                    id                  SERIAL PRIMARY KEY,
+                    user_id             INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    recipient_email     TEXT NOT NULL,
+                    email_type          TEXT NOT NULL,
+                    subject             TEXT NOT NULL,
+                    delivery_status     TEXT NOT NULL,
+                    failure_reason      TEXT,
+                    sent_at             TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE IF NOT EXISTS audit_logs (
+                    id                  SERIAL PRIMARY KEY,
+                    user_id             INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    action              TEXT NOT NULL,
+                    details             TEXT,
+                    ip_address          TEXT,
+                    timestamp           TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE TABLE IF NOT EXISTS analysis_records (
+                    id                  SERIAL PRIMARY KEY,
+                    user_id             INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    record_id           TEXT NOT NULL UNIQUE,
+                    subject_id          TEXT NOT NULL,
+                    age                 INTEGER,
+                    gender              TEXT,
+                    predicted_label     TEXT,
+                    confidence          REAL,
+                    probabilities       TEXT,
+                    features            TEXT,
+                    interpretation      TEXT,
+                    created_at          TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
+                CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+                CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);
+                CREATE INDEX IF NOT EXISTS idx_login_history_user ON login_history(user_id);
+                CREATE INDEX IF NOT EXISTS idx_email_activity_user ON email_activity(user_id);
+                CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp);
+            """)
+            conn.execute("UPDATE users SET user_id = 'ND-' || (100000 + id) WHERE user_id IS NULL OR user_id = ''")
+            _seed_initial_accounts(conn)
+            return
+
         # First ensure older users table has required columns before creating indexes on them
         cols_query = conn.execute("PRAGMA table_info(users)").fetchall()
         existing_cols = {col["name"] for col in cols_query}
@@ -279,12 +420,12 @@ def create_user(
 
     with _get_conn() as conn:
         try:
-            cur = conn.execute(
+            conn.execute(
                 """INSERT INTO users (
                     user_id, email, name, institution, designation, role,
                     password_hash, salt, account_status, email_verified,
                     verification_token, verification_expires
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+48 hours'))""",
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     user_id_code,
                     clean_email,
@@ -297,15 +438,19 @@ def create_user(
                     "active",
                     0,
                     verify_token,
+                    _utc_str(48),
                 ),
             )
-            raw_id = cur.lastrowid
+            raw_id = conn.execute(
+                "SELECT id FROM users WHERE LOWER(email) = LOWER(?)",
+                (clean_email,),
+            ).fetchone()["id"]
             # Log audit within the same active transaction
             conn.execute(
                 "INSERT INTO audit_logs (user_id, action, details, ip_address) VALUES (?, ?, ?, ?)",
                 (raw_id, "USER_REGISTER", f"Registered account {user_id_code} for {clean_email} ({clean_inst})", ""),
             )
-        except sqlite3.IntegrityError:
+        except _INTEGRITY_ERRORS:
             raise ValueError(f"An institutional account with the email '{email}' already exists.")
 
     return get_user_by_id(raw_id)
@@ -421,9 +566,9 @@ def create_verification_token(user_id: int) -> str:
         conn.execute(
             """UPDATE users SET
                 verification_token = ?,
-                verification_expires = datetime('now', '+48 hours')
+                verification_expires = ?
                WHERE id = ?""",
-            (token, user_id),
+            (token, _utc_str(48), user_id),
         )
     return token
 
@@ -432,12 +577,13 @@ def verify_email_token(token: str) -> Tuple[bool, str]:
     if not token or len(token) < 10:
         return False, "Invalid verification token format."
 
+    now_s = _utc_str(0)
     with _get_conn() as conn:
         row = conn.execute(
             """SELECT * FROM users 
                WHERE verification_token = ?
-                 AND verification_expires > datetime('now')""",
-            (token,),
+                 AND verification_expires > ?""",
+            (token, now_s),
         ).fetchone()
 
     if not row:
@@ -471,9 +617,9 @@ def create_password_reset_token(email: str) -> Optional[Tuple[dict, str]]:
         conn.execute(
             """UPDATE users SET
                 reset_token = ?,
-                reset_expires = datetime('now', '+2 hours')
+                reset_expires = ?
                WHERE id = ?""",
-            (token, user["id"]),
+            (token, _utc_str(2), user["id"]),
         )
         conn.execute(
             "INSERT INTO audit_logs (user_id, action, details, ip_address) VALUES (?, ?, ?, ?)",
@@ -487,12 +633,13 @@ def complete_password_reset(token: str, new_password: str) -> Tuple[bool, str]:
     if len(new_password) < 8:
         return False, "New password must be at least 8 characters."
 
+    now_s = _utc_str(0)
     with _get_conn() as conn:
         row = conn.execute(
             """SELECT * FROM users 
                WHERE reset_token = ?
-                 AND reset_expires > datetime('now')""",
-            (token,),
+                 AND reset_expires > ?""",
+            (token, now_s),
         ).fetchone()
 
         if not row:
@@ -531,21 +678,22 @@ def create_session(user_id: int, ip_address: str = "", user_agent: str = "") -> 
     with _get_conn() as conn:
         conn.execute(
             """INSERT INTO sessions (user_id, token, ip_address, user_agent, expires_at)
-               VALUES (?, ?, ?, ?, datetime('now', '+{} hours'))""".format(SESSION_TTL_HOURS),
-            (user_id, token, ip_address, user_agent),
+               VALUES (?, ?, ?, ?, ?)""",
+            (user_id, token, ip_address, user_agent, _utc_str(SESSION_TTL_HOURS)),
         )
     return token
 
 
 def get_session_user(token: str) -> Optional[dict]:
+    now_s = _utc_str(0)
     with _get_conn() as conn:
         row = conn.execute(
             """SELECT u.* FROM sessions s
                JOIN users u ON u.id = s.user_id
                WHERE s.token = ?
                  AND s.is_active = 1
-                 AND s.expires_at > datetime('now')""",
-            (token,),
+                 AND s.expires_at > ?""",
+            (token, now_s),
         ).fetchone()
     if not row:
         return None
@@ -556,14 +704,15 @@ def get_session_user(token: str) -> Optional[dict]:
 
 
 def delete_session(token: str) -> None:
+    now_s = _utc_str(0)
     with _get_conn() as conn:
         conn.execute(
-            """UPDATE sessions SET is_active = 0, logout_at = datetime('now')
+            """UPDATE sessions SET is_active = 0, logout_at = ?
                WHERE token = ?""",
-            (token,),
+            (now_s, token),
         )
         # Also clean up expired records
-        conn.execute("DELETE FROM sessions WHERE expires_at <= datetime('now')")
+        conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now_s,))
 
 
 # ── Logging: Login History, Email Activity, Audit ──────────────────────────────
@@ -709,10 +858,19 @@ def admin_update_user_role(admin_user_id: int, target_user_id: int, new_role: st
 def save_analysis_record(user_id: int, record: dict) -> None:
     with _get_conn() as conn:
         conn.execute(
-            """INSERT OR REPLACE INTO analysis_records
+            """INSERT INTO analysis_records
                (user_id, record_id, subject_id, age, gender,
                 predicted_label, confidence, probabilities, features, interpretation)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT (record_id) DO UPDATE SET
+                   subject_id = excluded.subject_id,
+                   age = excluded.age,
+                   gender = excluded.gender,
+                   predicted_label = excluded.predicted_label,
+                   confidence = excluded.confidence,
+                   probabilities = excluded.probabilities,
+                   features = excluded.features,
+                   interpretation = excluded.interpretation""",
             (
                 user_id,
                 record.get("record_id"),
@@ -726,6 +884,15 @@ def save_analysis_record(user_id: int, record: dict) -> None:
                 record.get("interpretation"),
             ),
         )
+
+
+def delete_analysis_record(user_id: int, record_id: str) -> bool:
+    with _get_conn() as conn:
+        cur = conn.execute(
+            "DELETE FROM analysis_records WHERE user_id = ? AND record_id = ?",
+            (user_id, record_id),
+        )
+        return cur.rowcount > 0
 
 
 def get_user_analysis_records(user_id: int) -> list:

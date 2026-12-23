@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { AnalysisResultDetails, PageView } from '../types';
 import { SAMPLE_RESULT_CLASS_A, SAMPLE_RESULT_CLASS_B } from '../data/sampleData';
-import { apiPredict, apiHealth, type PredictionInput } from '../api/client';
+import { apiPredict, apiHealth, apiExtractSignalPsd, type PredictionInput } from '../api/client';
 import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
 import { NeuralLoadingAnimation } from '../components/three/MotionPrimitives';
 
@@ -46,6 +46,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
     size: '14.2 MB',
     format: 'EDF+ (16-ch)',
   });
+  const [rawFileObj, setRawFileObj] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number>(100);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
@@ -98,6 +99,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
     }
 
     setProcessingError(null);
+    setRawFileObj(file);
     setSelectedFile({
       name: file.name,
       size: `${sizeMb.toFixed(1)} MB`,
@@ -238,6 +240,19 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
           throw new Error(error);
         }
 
+        // If a .csv/.txt/.edf EEG file was uploaded, extract real Welch PSD spectral biomarkers
+        let extractedPsd = null;
+        if (
+          rawFileObj &&
+          /\.(csv|txt|edf)$/i.test(rawFileObj.name) &&
+          rawFileObj.size <= 25 * 1024 * 1024
+        ) {
+          const psdResp = await apiExtractSignalPsd(rawFileObj, samplingRate);
+          if (psdResp.data) {
+            extractedPsd = psdResp.data;
+          }
+        }
+
         const isDemented =
           apiRes?.predicted_class_index === 1 ||
           Boolean(apiRes?.predicted_label?.toLowerCase().includes('decline')) ||
@@ -259,6 +274,8 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
             : 'Candidate electrophysiological profile consistent with normal posterior dominant alpha oscillation and preserved beta activity.',
           confidenceScore: prob,
           modelUsed: apiRes?.model_provenance?.model_type || 'RandomForestClassifier v2.1',
+          features: extractedPsd ? extractedPsd.features : baseResult.features,
+          bandPowers: extractedPsd ? extractedPsd.bandPowers : baseResult.bandPowers,
         };
       } else {
         // Fallback to sample based on subject ID or MMSE score

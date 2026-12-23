@@ -1,21 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { apiGetRecords } from './api/client';
+import { apiGetRecords, apiDeleteRecord } from './api/client';
 import { Sidebar } from './components/Sidebar';
 import { Navbar } from './components/Navbar';
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { EEGAnalysisPage } from './pages/EEGAnalysisPage';
-import { SignalVisualizationPage } from './pages/SignalVisualizationPage';
-import { ResultsPage } from './pages/ResultsPage';
-import { HistoryPage } from './pages/HistoryPage';
-import { PatientsPage } from './pages/PatientsPage';
-import { AboutPage } from './pages/AboutPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { ProfilePage } from './pages/ProfilePage';
 import { PageTransition, NeuralPortalTransition } from './components/three/MotionPrimitives';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const EEGAnalysisPage = lazy(() => import('./pages/EEGAnalysisPage').then((m) => ({ default: m.EEGAnalysisPage })));
+const SignalVisualizationPage = lazy(() => import('./pages/SignalVisualizationPage').then((m) => ({ default: m.SignalVisualizationPage })));
+const ResultsPage = lazy(() => import('./pages/ResultsPage').then((m) => ({ default: m.ResultsPage })));
+const HistoryPage = lazy(() => import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage })));
+const PatientsPage = lazy(() => import('./pages/PatientsPage').then((m) => ({ default: m.PatientsPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 import type {
   AnalysisRecord,
   AnalysisResultDetails,
@@ -175,8 +176,11 @@ function AppShell() {
     setCurrentResult({ ...base, recordId: record.id, subjectId: record.subjectId });
   };
 
-  const handleDeleteRecord = (id: string) => {
+  const handleDeleteRecord = async (id: string) => {
     setRecords((prev) => prev.filter((r) => r.id !== id));
+    if (isAuthenticated && dbRecordMeta[id]) {
+      await apiDeleteRecord(id);
+    }
     showToast(`Record ${id} deleted.`);
   };
 
@@ -255,6 +259,13 @@ function AppShell() {
 
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 overflow-y-auto">
           <PageTransition routeKey={currentPage}>
+            <Suspense
+              fallback={
+                <div className="p-10 text-center text-xs font-['JetBrains_Mono',monospace] text-[#858983]">
+                  Loading workstation module...
+                </div>
+              }
+            >
             {currentPage === 'dashboard' && (
             <DashboardPage
               records={records}
@@ -323,6 +334,7 @@ function AppShell() {
             )}
 
             {currentPage === 'profile' && <ProfilePage />}
+            </Suspense>
           </PageTransition>
         </main>
         <NeuralPortalTransition active={isPortalActive} />

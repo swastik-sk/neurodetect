@@ -508,6 +508,48 @@ async def get_records(request: Request) -> JSONResponse:
     return _json({"records": records, "total": len(records)})
 
 
+async def delete_record(request: Request) -> JSONResponse:
+    """DELETE /api/analysis/records/{record_id}"""
+    user, err = _require_auth(request)
+    if err:
+        return err
+    record_id = request.path_params["record_id"]
+    deleted = db.delete_analysis_record(user["id"], record_id)
+    if not deleted:
+        return _err(f"Record '{record_id}' not found.", 404)
+    return _json({"deleted": True, "record_id": record_id})
+
+
+async def analyze_signal_psd(request: Request) -> JSONResponse:
+    """POST /api/analysis/signal-psd — parses uploaded .csv/.txt/.edf EEG file and extracts Welch PSD features."""
+    user, err = _require_auth(request)
+    if err:
+        return err
+
+    try:
+        form = await request.form()
+        upload = form.get("file")
+        if upload is None or not hasattr(upload, "read"):
+            return _err("An EEG recording file (.csv, .txt, or .edf) is required.")
+        raw_bytes = await upload.read()
+        if len(raw_bytes) > 25 * 1024 * 1024:
+            return _err("Uploaded signal exceeds 25 MB direct PSD limit.")
+        fs_raw = form.get("sampling_rate", "256")
+        try:
+            default_fs = float(fs_raw)
+        except (TypeError, ValueError):
+            default_fs = 256.0
+
+        from neurodetect.eeg_signal import parse_and_extract_psd
+        psd_result = parse_and_extract_psd(upload.filename or "signal.csv", raw_bytes, default_fs=default_fs)
+        return _json(psd_result)
+    except ValueError as exc:
+        return _err(str(exc), 400)
+    except Exception as exc:
+        logger.error(f"Signal PSD extraction failure: {exc}")
+        return _err(f"Signal PSD extraction failed: {exc}", 500)
+
+
 async def get_model_info(request: Request) -> JSONResponse:
     """GET /api/model/info"""
     try:
@@ -539,7 +581,9 @@ routes = [
     Route("/api/admin/users/{id:int}/status", endpoint=admin_set_status, methods=["POST"]),
     Route("/api/admin/users/{id:int}/role", endpoint=admin_set_role, methods=["POST"]),
     Route("/api/analysis/predict", endpoint=predict, methods=["POST"]),
+    Route("/api/analysis/signal-psd", endpoint=analyze_signal_psd, methods=["POST"]),
     Route("/api/analysis/records", endpoint=get_records, methods=["GET"]),
+    Route("/api/analysis/records/{record_id:str}", endpoint=delete_record, methods=["DELETE"]),
     Route("/api/model/info", endpoint=get_model_info, methods=["GET"]),
 ]
 
@@ -576,7 +620,7 @@ middleware = [
         CORSMiddleware,
         allow_origins=ALLOWED_ORIGINS,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization", "Accept"],
     )
 ]
