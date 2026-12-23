@@ -200,15 +200,16 @@ def parse_and_extract_psd(
             all_psds.append(np.mean(epochs, axis=0))
 
     mean_psd = np.mean(all_psds, axis=0)
+    _trapz = getattr(np, "trapezoid", None) or np.trapz
     total_mask = (freqs >= 0.5) & (freqs <= 45.0)
-    total_power = float(np.trapezoid(mean_psd[total_mask], freqs[total_mask])) if np.any(total_mask) else 1.0
+    total_power = float(_trapz(mean_psd[total_mask], freqs[total_mask])) if np.any(total_mask) else 1.0
     total_power = max(total_power, 1e-9)
 
     band_powers = []
     band_rel: Dict[str, float] = {}
     for band_label, f_lo, f_hi, median_pct in BAND_DEFINITIONS:
         mask = (freqs >= f_lo) & (freqs <= f_hi)
-        bp = float(np.trapezoid(mean_psd[mask], freqs[mask])) if np.any(mask) else 0.0
+        bp = float(_trapz(mean_psd[mask], freqs[mask])) if np.any(mask) else 0.0
         rel_pct = round((bp / total_power) * 100.0, 2)
         band_rel[band_label] = rel_pct
         band_powers.append({

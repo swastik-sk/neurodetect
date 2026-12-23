@@ -350,6 +350,20 @@ def send_registration_confirmation_email(user: dict) -> Tuple[bool, str]:
     verification_token = user.get("verification_token")
     verify_url = f"{_frontend_url()}?verify={verification_token}" if verification_token else _frontend_url()
     login_url = f"{_frontend_url()}?action=login"
+    verify_banner_html = (
+        '<div style="margin: 16px 0; padding: 14px 16px; background-color: #E3EBE4; '
+        'border: 1px solid #D1DCD3; font-size: 12px; color: #353A36;">'
+        '<strong>Email Verification Required:</strong> Please '
+        f'<a href="{verify_url}" target="_blank" style="color: #5D8277; font-weight: 600;">'
+        'verify your institutional email address</a> (link expires in 48 hours).</div>'
+        if verification_token
+        else ""
+    )
+    verify_text_block = (
+        f"\nVerify your institutional email address (expires in 48 hours):\n{verify_url}\n"
+        if verification_token
+        else ""
+    )
 
     details_box = f"""
     <div style="background-color: #FAF9F6; border: 1px solid #E2DDD5; border-radius: 2px; padding: 20px 22px; margin: 20px 0;">
@@ -383,7 +397,7 @@ def send_registration_confirmation_email(user: dict) -> Tuple[bool, str]:
         </tr>
       </table>
     </div>
-    {f'<div style="margin: 16px 0; padding: 14px 16px; background-color: #E3EBE4; border: 1px solid #D1DCD3; font-size: 12px; color: #353A36;"><strong>Email Verification Required:</strong> Please <a href="{verify_url}" target="_blank" style="color: #5D8277; font-weight: 600;">verify your institutional email address</a> (link expires in 48 hours).</div>' if verification_token else ''}
+    {verify_banner_html}
     """
 
     html = _render_editorial_email(
@@ -416,7 +430,7 @@ ACCOUNT DETAILS:
 
 You may access the platform and login to the clinical workstation here:
 {login_url}
-{f"\nVerify your institutional email address (expires in 48 hours):\n{verify_url}\n" if verification_token else ""}
+{verify_text_block}
 Security Notice:
 NeuroDetect never sends passwords through email. All data is processed under institutional privacy guidelines.
 """
