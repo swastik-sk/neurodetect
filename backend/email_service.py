@@ -383,6 +383,7 @@ def send_registration_confirmation_email(user: dict) -> Tuple[bool, str]:
         </tr>
       </table>
     </div>
+    {f'<div style="margin: 16px 0; padding: 14px 16px; background-color: #E3EBE4; border: 1px solid #D1DCD3; font-size: 12px; color: #353A36;"><strong>Email Verification Required:</strong> Please <a href="{verify_url}" target="_blank" style="color: #5D8277; font-weight: 600;">verify your institutional email address</a> (link expires in 48 hours).</div>' if verification_token else ''}
     """
 
     html = _render_editorial_email(
@@ -415,7 +416,7 @@ ACCOUNT DETAILS:
 
 You may access the platform and login to the clinical workstation here:
 {login_url}
-
+{f"\nVerify your institutional email address (expires in 48 hours):\n{verify_url}\n" if verification_token else ""}
 Security Notice:
 NeuroDetect never sends passwords through email. All data is processed under institutional privacy guidelines.
 """

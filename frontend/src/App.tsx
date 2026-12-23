@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { apiGetRecords, apiDeleteRecord } from './api/client';
+import { apiGetRecords, apiDeleteRecord, apiVerifyEmail } from './api/client';
 import { Sidebar } from './components/Sidebar';
 import { Navbar } from './components/Navbar';
 import { LandingPage } from './pages/LandingPage';
@@ -31,7 +31,7 @@ import {
 // ── App shell wired with auth ─────────────────────────────────────────────────
 
 function AppShell() {
-  const { user, isLoading, isAuthenticated, logout } = useAuth();
+  const { user, isLoading, isAuthenticated, logout, refreshUser } = useAuth();
 
   // Page routing
   const [currentPage, setCurrentPage] = useState<PageView>('landing');
@@ -50,6 +50,39 @@ function AppShell() {
     gender: string;
   } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [verificationBanner, setVerificationBanner] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+
+  // Handle ?verify=<token> and ?action=login links from emails
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const verifyToken = params.get('verify');
+    const action = params.get('action');
+
+    if (verifyToken) {
+      window.history.replaceState({}, '', window.location.pathname);
+      (async () => {
+        const res = await apiVerifyEmail(verifyToken);
+        if (res.error) {
+          setVerificationBanner({ ok: false, message: res.error });
+          showToast(res.error);
+        } else {
+          await refreshUser();
+          setVerificationBanner({
+            ok: true,
+            message: res.message || 'Email verified successfully.',
+          });
+          showToast(res.message || 'Email verified successfully.');
+        }
+      })();
+    } else if (action === 'login') {
+      window.history.replaceState({}, '', window.location.pathname);
+      setShowAuth(true);
+    }
+  }, [refreshUser]);
 
   useEffect(() => {
     let cancelled = false;
@@ -227,6 +260,32 @@ function AppShell() {
               onCancel={() => setShowAuth(false)}
               onSuccess={handleAuthSuccess}
             />
+          </div>
+        )}
+        {verificationBanner && (
+          <div className="fixed top-20 right-6 z-50 max-w-md animate-in slide-in-from-top duration-200">
+            <div
+              className="p-4 shadow-md text-xs font-['Inter',sans-serif] flex items-start justify-between gap-3"
+              style={{
+                backgroundColor: verificationBanner.ok ? '#E3EBE4' : '#FDF3F2',
+                border: `1px solid ${verificationBanner.ok ? '#789483' : '#DDA6A0'}`,
+                color: verificationBanner.ok ? '#353A36' : '#8C4E48',
+              }}
+            >
+              <div>
+                <div className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider font-semibold mb-1">
+                  {verificationBanner.ok ? 'Email Verified' : 'Verification Failed'}
+                </div>
+                <p>{verificationBanner.message}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVerificationBanner(null)}
+                className="text-xs opacity-70 hover:opacity-100 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
           </div>
         )}
       </>
