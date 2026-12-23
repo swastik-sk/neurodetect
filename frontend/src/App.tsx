@@ -43,6 +43,7 @@ function AppShell() {
   const [records, setRecords] = useState<AnalysisRecord[]>(INITIAL_RECORDS);
   const [dbRecordMeta, setDbRecordMeta] = useState<Record<string, any>>({});
   const [currentResult, setCurrentResult] = useState<AnalysisResultDetails>(SAMPLE_RESULT_CLASS_A);
+  const [uploadedWaveforms, setUploadedWaveforms] = useState<Record<string, number[]> | null>(null);
   const [selectedSubjectForAnalysis, setSelectedSubjectForAnalysis] = useState<{
     subjectId: string;
     age: number;
@@ -128,8 +129,14 @@ function AppShell() {
 
   // ── Analysis handlers ───────────────────────────────────────────────────────
 
-  const handleAnalysisComplete = (result: AnalysisResultDetails) => {
+  const handleAnalysisComplete = (
+    result: AnalysisResultDetails,
+    waveforms?: Record<string, number[]> | null
+  ) => {
     setCurrentResult(result);
+    if (waveforms && Object.keys(waveforms).length > 0) {
+      setUploadedWaveforms(waveforms);
+    }
     const newRecord: AnalysisRecord = {
       id: result.recordId,
       subjectId: result.subjectId,
@@ -288,6 +295,7 @@ function AppShell() {
           {currentPage === 'visualization' && (
             <SignalVisualizationPage
               onNavigatePage={(p) => setCurrentPage(p)}
+              uploadedWaveforms={uploadedWaveforms}
             />
           )}
 

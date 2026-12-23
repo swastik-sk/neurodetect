@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   Layers,
@@ -13,10 +13,11 @@ import {
 import { WaveformChart } from '../components/WaveformChart';
 import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
 import { EEG_CHANNELS, getFullEEGDataset } from '../data/sampleData';
-import type { PageView } from '../types';
+import type { EEGChannelData, PageView } from '../types';
 
 interface SignalVisualizationPageProps {
   onNavigatePage: (page: PageView) => void;
+  uploadedWaveforms?: Record<string, number[]> | null;
 }
 
 // Natural muted channel accent mapping
@@ -33,15 +34,41 @@ const CHANNEL_ACCENTS: Record<string, string> = {
 
 export const SignalVisualizationPage: React.FC<SignalVisualizationPageProps> = ({
   onNavigatePage,
+  uploadedWaveforms,
 }) => {
-  const [selectedCohort, setSelectedCohort] = useState<'control' | 'decline'>('control');
-  const [selectedChannel, setSelectedChannel] = useState<string>('Fp1');
+  const hasUploaded = Boolean(uploadedWaveforms && Object.keys(uploadedWaveforms).length > 0);
+  const [selectedCohort, setSelectedCohort] = useState<'control' | 'decline' | 'uploaded'>(
+    hasUploaded ? 'uploaded' : 'control'
+  );
+  const [selectedChannel, setSelectedChannel] = useState<string>(
+    hasUploaded ? Object.keys(uploadedWaveforms!)[0] : 'Fp1'
+  );
   const [showMultiChannelStack, setShowMultiChannelStack] = useState<boolean>(false);
 
-  const channelsData = getFullEEGDataset(selectedCohort === 'decline');
+  useEffect(() => {
+    if (uploadedWaveforms && Object.keys(uploadedWaveforms).length > 0) {
+      setSelectedCohort('uploaded');
+      setSelectedChannel(Object.keys(uploadedWaveforms)[0]);
+    }
+  }, [uploadedWaveforms]);
 
-  // Key montage channels for stacked view (10-20 system)
-  const montageChannels = ['Fp1', 'Fp2', 'C3', 'C4', 'P3', 'P4', 'O1', 'O2'];
+  const channelsData: EEGChannelData[] =
+    selectedCohort === 'uploaded' && uploadedWaveforms
+      ? Object.entries(uploadedWaveforms).map(([name, signal]) => ({
+          name,
+          label: `${name} (Uploaded)`,
+          location: 'Uploaded Recording',
+          rawSignal: signal,
+          filteredSignal: signal,
+          impedance: 4.2,
+        }))
+      : getFullEEGDataset(selectedCohort === 'decline');
+
+  // Key montage channels for stacked view (10-20 system or uploaded channels)
+  const montageChannels =
+    selectedCohort === 'uploaded' && uploadedWaveforms
+      ? Object.keys(uploadedWaveforms).slice(0, 8)
+      : ['Fp1', 'Fp2', 'C3', 'C4', 'P3', 'P4', 'O1', 'O2'];
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto animate-in fade-in duration-150 text-left">
@@ -103,6 +130,23 @@ export const SignalVisualizationPage: React.FC<SignalVisualizationPageProps> = (
             >
               Impairment Trace
             </button>
+            {hasUploaded && (
+              <button
+                onClick={() => {
+                  setSelectedCohort('uploaded');
+                  setSelectedChannel(Object.keys(uploadedWaveforms!)[0]);
+                }}
+                className="px-3 py-1.5 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer"
+                style={{
+                  backgroundColor: selectedCohort === 'uploaded' ? '#E3EBE4' : '#FAF9F6',
+                  color: selectedCohort === 'uploaded' ? '#5D8277' : '#858983',
+                  fontWeight: selectedCohort === 'uploaded' ? 600 : 400,
+                  borderLeft: '1px solid #E2DDD5',
+                }}
+              >
+                Uploaded File
+              </button>
+            )}
           </div>
 
           <button

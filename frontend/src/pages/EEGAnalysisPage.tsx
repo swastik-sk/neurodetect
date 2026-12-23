@@ -15,7 +15,10 @@ import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
 import { NeuralLoadingAnimation } from '../components/three/MotionPrimitives';
 
 interface EEGAnalysisPageProps {
-  onAnalysisComplete: (result: AnalysisResultDetails) => void;
+  onAnalysisComplete: (
+    result: AnalysisResultDetails,
+    uploadedWaveforms?: Record<string, number[]> | null
+  ) => void;
   onNavigatePage: (page: PageView) => void;
   initialSubject?: { subjectId: string; age: number; gender: string } | null;
 }
@@ -219,6 +222,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
       updateStage(5, 'in_progress');
 
       let finalResult: AnalysisResultDetails;
+      let extractedWaveforms: Record<string, number[]> | null = null;
 
       const isBackendAlive = await apiHealth();
       if (isBackendAlive) {
@@ -250,6 +254,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
           const psdResp = await apiExtractSignalPsd(rawFileObj, samplingRate);
           if (psdResp.data) {
             extractedPsd = psdResp.data;
+            extractedWaveforms = psdResp.data.previewWaveforms || null;
           }
         }
 
@@ -291,7 +296,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
       updateStage(5, 'completed');
       await new Promise((r) => setTimeout(r, 300));
       setIsProcessing(false);
-      onAnalysisComplete(finalResult);
+      onAnalysisComplete(finalResult, extractedWaveforms);
     } catch (err: any) {
       setIsProcessing(false);
       setProcessingError(err.message || 'Signal processing pipeline error occurred.');
