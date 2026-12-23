@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { apiGetRecords } from './api/client';
 import { Sidebar } from './components/Sidebar';
 import { Navbar } from './components/Navbar';
 import { LandingPage } from './pages/LandingPage';
@@ -39,6 +40,7 @@ function AppShell() {
 
   // Analysis state
   const [records, setRecords] = useState<AnalysisRecord[]>(INITIAL_RECORDS);
+  const [dbRecordMeta, setDbRecordMeta] = useState<Record<string, any>>({});
   const [currentResult, setCurrentResult] = useState<AnalysisResultDetails>(SAMPLE_RESULT_CLASS_A);
   const [selectedSubjectForAnalysis, setSelectedSubjectForAnalysis] = useState<{
     subjectId: string;
@@ -46,6 +48,54 @@ function AppShell() {
     gender: string;
   } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!isAuthenticated) {
+      setRecords(INITIAL_RECORDS);
+      setDbRecordMeta({});
+      return;
+    }
+
+    (async () => {
+      const { records: dbRows, error } = await apiGetRecords();
+      if (cancelled || error || !dbRows.length) return;
+
+      const metaMap: Record<string, any> = {};
+      const mapped: AnalysisRecord[] = dbRows.map((row: any) => {
+        const id = String(row.record_id || `REC-${row.id}`);
+        metaMap[id] = row;
+        const label = String(row.predicted_label || '');
+        const isDecline =
+          label === 'Cognitive Decline' || label === 'Demented' || label === 'Converted';
+        const isNormal = label === 'Nondemented';
+        return {
+          id,
+          subjectId: String(row.subject_id || 'SUB-ANON'),
+          date: String(row.created_at || '').slice(0, 16),
+          duration: '10 min',
+          samplingRate: 256,
+          channelsCount: 16,
+          status: 'Completed',
+          result: isDecline ? 'Model Class B' : isNormal ? 'Model Class A' : 'Requires Review',
+          confidence: typeof row.confidence === 'number' ? row.confidence : 0.9,
+          modelName: 'Random Forest (OASIS-2)',
+          notes: row.interpretation || undefined,
+        };
+      });
+
+      setDbRecordMeta(metaMap);
+      setRecords((prev) => {
+        const seen = new Set(mapped.map((m) => m.id));
+        const remaining = prev.filter((p) => !seen.has(p.id));
+        return [...mapped, ...remaining];
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, user?.id]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -98,11 +148,31 @@ function AppShell() {
   };
 
   const handleSelectRecord = (record: AnalysisRecord) => {
-    if (record.result === 'Model Class B') {
-      setCurrentResult({ ...SAMPLE_RESULT_CLASS_B, recordId: record.id, subjectId: record.subjectId });
-    } else {
-      setCurrentResult({ ...SAMPLE_RESULT_CLASS_A, recordId: record.id, subjectId: record.subjectId });
+    const dbMeta = dbRecordMeta[record.id];
+    const base = record.result === 'Model Class B' ? SAMPLE_RESULT_CLASS_B : SAMPLE_RESULT_CLASS_A;
+    if (dbMeta) {
+      const probs = dbMeta.probabilities || {};
+      const classA = typeof probs.Nondemented === 'number' ? probs.Nondemented : base.classProbabilities.classA;
+      const classB =
+        typeof probs['Cognitive Decline'] === 'number'
+          ? probs['Cognitive Decline']
+          : 1 - classA;
+      setCurrentResult({
+        ...base,
+        recordId: record.id,
+        subjectId: record.subjectId,
+        age: typeof dbMeta.age === 'number' ? dbMeta.age : base.age,
+        gender: dbMeta.gender || base.gender,
+        date: record.date || base.date,
+        modelUsed: record.modelName || base.modelUsed,
+        predictedClass: record.result,
+        confidenceScore: record.confidence,
+        classProbabilities: { classA, classB },
+        interpretation: dbMeta.interpretation || base.interpretation,
+      });
+      return;
     }
+    setCurrentResult({ ...base, recordId: record.id, subjectId: record.subjectId });
   };
 
   const handleDeleteRecord = (id: string) => {
