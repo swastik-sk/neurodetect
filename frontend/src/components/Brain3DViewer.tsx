@@ -36,10 +36,10 @@ export const Brain3DViewer: React.FC = () => {
     const colors = new Float32Array(particleCount * 3);
     const nodes: THREE.Vector3[] = [];
 
-    const tealColor = new THREE.Color('#E83E91');
-    const cyanColor = new THREE.Color('#56C6D8');
-    const blueColor = new THREE.Color('#C084FC');
-    const deepBlueColor = new THREE.Color('#64748B');
+    const tealColor = new THREE.Color('#FF168B');
+    const cyanColor = new THREE.Color('#00D9F5');
+    const blueColor = new THREE.Color('#269BFF');
+    const deepBlueColor = new THREE.Color('#40566F');
 
     let pIdx = 0;
     for (let i = 0; i < particleCount; i++) {
@@ -278,15 +278,15 @@ export const Brain3DViewer: React.FC = () => {
       {/* Floating Integrated HUD Panels around 3D Brain */}
       
       {/* HUD 1: Top-Right Signal Monitor Card */}
-      <div className="absolute top-6 right-2 sm:right-6 z-20 bg-[#FFFFFF]/90 backdrop-blur-md border border-[#DCE7F3] rounded-xl p-3 shadow-2xl text-left max-w-[190px] animate-in fade-in duration-300">
-        <div className="flex items-center justify-between text-[10px] text-[#E83E91] font-bold uppercase tracking-wider mb-1">
+      <div className="absolute top-6 right-2 sm:right-6 z-20 bg-[#FFFFFF]/90 backdrop-blur-md border border-[#C9E7FF] rounded-xl p-3 shadow-2xl text-left max-w-[190px] animate-in fade-in duration-300">
+        <div className="flex items-center justify-between text-[10px] text-[#FF168B] font-bold uppercase tracking-wider mb-1">
           <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E83E91] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF168B] animate-pulse" />
             Lead Fp1-Cz
           </span>
-          <span className="font-mono text-[#64748B]">10.2 Hz</span>
+          <span className="font-mono text-[#40566F]">10.2 Hz</span>
         </div>
-        <div className="text-xs font-extrabold text-[#102638] font-['Plus_Jakarta_Sans']">
+        <div className="text-xs font-extrabold text-[#0B2038] font-['Plus_Jakarta_Sans']">
           Alpha Spindle Active
         </div>
         {/* Animated mini-waveform SVG */}
@@ -294,40 +294,40 @@ export const Brain3DViewer: React.FC = () => {
           <svg className="w-full h-full" viewBox="0 0 100 24" fill="none">
             <path
               d="M0 12 Q 10 2, 20 12 T 40 12 T 60 4 T 80 20 T 100 12"
-              stroke="#E83E91"
+              stroke="#FF168B"
               strokeWidth="1.8"
             />
           </svg>
         </div>
-        <div className="text-[10px] text-[#64748B] mt-1 flex justify-between font-mono">
+        <div className="text-[10px] text-[#40566F] mt-1 flex justify-between font-mono">
           <span>Amp: ±34µV</span>
           <span>SNR: 24dB</span>
         </div>
       </div>
 
       {/* HUD 2: Bottom-Left Cortical Synchronization Card */}
-      <div className="absolute bottom-8 left-2 sm:left-4 z-20 bg-[#FFFFFF]/90 backdrop-blur-md border border-[#DCE7F3] rounded-xl p-3 shadow-2xl text-left max-w-[200px]">
+      <div className="absolute bottom-8 left-2 sm:left-4 z-20 bg-[#FFFFFF]/90 backdrop-blur-md border border-[#C9E7FF] rounded-xl p-3 shadow-2xl text-left max-w-[200px]">
         <div className="flex items-center gap-2 mb-1">
-          <Cpu className="w-3.5 h-3.5 text-[#56C6D8]" />
-          <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
+          <Cpu className="w-3.5 h-3.5 text-[#00D9F5]" />
+          <span className="text-[10px] font-bold text-[#40566F] uppercase tracking-wider">
             Neural Sync Index
           </span>
         </div>
-        <div className="text-xl font-extrabold text-[#102638] font-['Plus_Jakarta_Sans'] flex items-baseline gap-1.5">
+        <div className="text-xl font-extrabold text-[#0B2038] font-['Plus_Jakarta_Sans'] flex items-baseline gap-1.5">
           <span>94.8%</span>
-          <span className="text-[10px] text-[#E83E91] font-semibold">Normative</span>
+          <span className="text-[10px] text-[#FF168B] font-semibold">Normative</span>
         </div>
-        <div className="w-full bg-[#E5F0FF] h-1.5 rounded-full mt-1.5 overflow-hidden">
-          <div className="bg-gradient-to-r from-[#E83E91] to-[#C084FC] h-full w-[94.8%] rounded-full" />
+        <div className="w-full bg-[#C9E7FF] h-1.5 rounded-full mt-1.5 overflow-hidden">
+          <div className="bg-gradient-to-r from-[#FF168B] to-[#269BFF] h-full w-[94.8%] rounded-full" />
         </div>
-        <div className="text-[10px] text-[#64748B] mt-1 font-mono">
+        <div className="text-[10px] text-[#40566F] mt-1 font-mono">
           Montage: 10-20 Standard
         </div>
       </div>
 
       {/* HUD 3: Top-Left Minimal Frequency Chip */}
-      <div className="absolute top-12 left-4 z-20 hidden sm:flex items-center gap-2 bg-[#FFFFFF]/90 backdrop-blur-md border border-[#DCE7F3] rounded-full px-3 py-1 shadow-lg text-[11px] font-semibold text-[#102638]">
-        <Activity className="w-3.5 h-3.5 text-[#E83E91] animate-pulse" />
+      <div className="absolute top-12 left-4 z-20 hidden sm:flex items-center gap-2 bg-[#FFFFFF]/90 backdrop-blur-md border border-[#C9E7FF] rounded-full px-3 py-1 shadow-lg text-[11px] font-semibold text-[#0B2038]">
+        <Activity className="w-3.5 h-3.5 text-[#FF168B] animate-pulse" />
         <span>Rhythm: 0.5–45 Hz Notch 50Hz</span>
       </div>
     </div>

@@ -311,27 +311,27 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
         className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #DCE7F3',
-          boxShadow: '0 1px 3px rgba(16, 38, 56, 0.03)',
+          border: '1px solid #C9E7FF',
+          boxShadow: '0 1px 3px rgba(11, 32, 56, 0.03)',
         }}
       >
         <div className="space-y-2">
           <div
             className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace]"
-            style={{ color: '#E83E91' }}
+            style={{ color: '#FF168B' }}
           >
-            <span style={{ width: '16px', height: '1px', backgroundColor: '#E83E91', display: 'inline-block' }} />
+            <span style={{ width: '16px', height: '1px', backgroundColor: '#FF168B', display: 'inline-block' }} />
             <span>§ 02 — INGESTION & PIPELINE CONDITIONING</span>
           </div>
           <h2
             className="text-2xl md:text-3xl font-normal tracking-[-0.01em]"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638', lineHeight: 1.15 }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038', lineHeight: 1.15 }}
           >
             EEG Signal Conditioning & ML Pipeline
           </h2>
           <p
             className="text-xs md:text-sm leading-relaxed max-w-2xl font-['Inter',sans-serif]"
-            style={{ color: '#64748B' }}
+            style={{ color: '#40566F' }}
           >
             Upload European Data Format (.edf) files or select research presets to condition multi-channel microvolt signals,
             extract spectral band features, and execute cross-validated Alzheimer’s risk stratification.
@@ -340,16 +340,16 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
 
         {/* Research Preset Selector */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[10px] font-['JetBrains_Mono',monospace] uppercase text-[#64748B]">
+          <span className="text-[10px] font-['JetBrains_Mono',monospace] uppercase text-[#40566F]">
             Sample Presets:
           </span>
           <button
             onClick={() => loadPreset('healthy')}
             className="px-2.5 py-1.5 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer"
             style={{
-              backgroundColor: '#FDF2F8',
-              border: '1px solid #FBCFE8',
-              color: '#102638',
+              backgroundColor: '#F8E6F7',
+              border: '1px solid #F5A6D6',
+              color: '#0B2038',
             }}
           >
             Control (SUB-401)
@@ -358,9 +358,9 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
             onClick={() => loadPreset('decline')}
             className="px-2.5 py-1.5 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer"
             style={{
-              backgroundColor: '#FFF1F6',
-              border: '1px solid #FBCFE8',
-              color: '#C21872',
+              backgroundColor: '#FDE7F3',
+              border: '1px solid #F5A6D6',
+              color: '#D50078',
             }}
           >
             Slowing (SUB-389)
@@ -375,20 +375,20 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
           className="lg:col-span-7 p-6 space-y-6"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #DCE7F3',
+            border: '1px solid #C9E7FF',
           }}
         >
           <div>
-            <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#E83E91] block mb-1">
+            <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#FF168B] block mb-1">
               File Ingestion
             </span>
             <h3
               className="text-lg font-normal tracking-[-0.01em]"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
             >
               Electrophysiological Record (.EDF / .BDF)
             </h3>
-            <p className="text-xs text-[#64748B] mt-1">
+            <p className="text-xs text-[#40566F] mt-1">
               Supports standard 16-channel, 32-channel, and 64-channel 10-20 international montage recordings.
             </p>
           </div>
@@ -410,8 +410,8 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
             }}
             className="p-8 text-center transition-all cursor-pointer"
             style={{
-              backgroundColor: isDragging ? '#FDF2F8' : '#E5F0FF',
-              border: '1.5px dashed #E83E91',
+              backgroundColor: isDragging ? '#F8E6F7' : '#C9E7FF',
+              border: '1.5px dashed #FF168B',
             }}
             onClick={() => {
               const input = document.createElement('input');
@@ -426,11 +426,11 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
               input.click();
             }}
           >
-            <Upload className="w-6 h-6 mx-auto mb-3" style={{ color: '#E83E91' }} />
-            <p className="text-xs font-medium text-[#102638]">
+            <Upload className="w-6 h-6 mx-auto mb-3" style={{ color: '#FF168B' }} />
+            <p className="text-xs font-medium text-[#0B2038]">
               Select or drop biological EDF signal recording
             </p>
-            <p className="text-[11px] text-[#64748B] mt-1 font-['Inter',sans-serif]">
+            <p className="text-[11px] text-[#40566F] mt-1 font-['Inter',sans-serif]">
               European Data Format (.edf) · 10-20 Lead layout validated
             </p>
           </div>
@@ -440,24 +440,24 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
             <div
               className="p-3.5 flex items-center justify-between text-xs"
               style={{
-                backgroundColor: '#E5F0FF',
-                border: '1px solid #DCE7F3',
+                backgroundColor: '#C9E7FF',
+                border: '1px solid #C9E7FF',
               }}
             >
               <div className="flex items-center gap-3">
-                <FileText className="w-4 h-4 text-[#E83E91]" />
+                <FileText className="w-4 h-4 text-[#FF168B]" />
                 <div>
-                  <p className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#102638]">
+                  <p className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#0B2038]">
                     {selectedFile.name}
                   </p>
-                  <p className="text-[10px] font-['JetBrains_Mono',monospace] text-[#64748B] mt-0.5">
+                  <p className="text-[10px] font-['JetBrains_Mono',monospace] text-[#40566F] mt-0.5">
                     {selectedFile.size} · {selectedFile.format} · Verified Header
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedFile(null)}
-                className="text-[#64748B] hover:text-[#56C6D8] transition-colors p-1"
+                className="text-[#40566F] hover:text-[#00D9F5] transition-colors p-1"
                 title="Remove recording"
               >
                 <X className="w-3.5 h-3.5" />
@@ -467,35 +467,35 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
 
           {/* Signal Specifications Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-2">
-            <div className="p-2.5 bg-[#E5F0FF] border border-[#DCE7F3]">
-              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#64748B] block">
+            <div className="p-2.5 bg-[#C9E7FF] border border-[#C9E7FF]">
+              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#40566F] block">
                 Sampling Rate
               </span>
-              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#102638]">
+              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#0B2038]">
                 {samplingRate} Hz
               </span>
             </div>
-            <div className="p-2.5 bg-[#E5F0FF] border border-[#DCE7F3]">
-              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#64748B] block">
+            <div className="p-2.5 bg-[#C9E7FF] border border-[#C9E7FF]">
+              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#40566F] block">
                 Recording Length
               </span>
-              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#102638]">
+              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#0B2038]">
                 {duration}
               </span>
             </div>
-            <div className="p-2.5 bg-[#E5F0FF] border border-[#DCE7F3]">
-              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#64748B] block">
+            <div className="p-2.5 bg-[#C9E7FF] border border-[#C9E7FF]">
+              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#40566F] block">
                 Electrode Count
               </span>
-              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#102638]">
+              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#0B2038]">
                 16 Channels
               </span>
             </div>
-            <div className="p-2.5 bg-[#E5F0FF] border border-[#DCE7F3]">
-              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#64748B] block">
+            <div className="p-2.5 bg-[#C9E7FF] border border-[#C9E7FF]">
+              <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#40566F] block">
                 Bandpass Bounds
               </span>
-              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#102638]">
+              <span className="font-['JetBrains_Mono',monospace] font-semibold text-xs text-[#0B2038]">
                 0.5 – 45.0 Hz
               </span>
             </div>
@@ -507,59 +507,59 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
           className="lg:col-span-5 p-6 flex flex-col justify-between"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #DCE7F3',
+            border: '1px solid #C9E7FF',
           }}
         >
           <div>
-            <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#E83E91] block mb-1">
+            <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#FF168B] block mb-1">
               Cohort Attributes
             </span>
             <h3
               className="text-lg font-normal tracking-[-0.01em]"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
             >
               Participant Clinical Parameters
             </h3>
-            <p className="text-xs text-[#64748B] mt-1 mb-5">
+            <p className="text-xs text-[#40566F] mt-1 mb-5">
               Demographic covariates used by the Python machine-learning inference engine.
             </p>
 
             <div className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#40566F] mb-1">
                   Subject Identifier
                 </label>
                 <input
                   type="text"
                   value={subjectId}
                   onChange={(e) => setSubjectId(e.target.value)}
-                  className="w-full text-xs text-[#102638] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
-                  style={{ backgroundColor: '#E5F0FF', border: '1px solid #DCE7F3' }}
+                  className="w-full text-xs text-[#0B2038] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
+                  style={{ backgroundColor: '#C9E7FF', border: '1px solid #C9E7FF' }}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#40566F] mb-1">
                     Age (Years)
                   </label>
                   <input
                     type="number"
                     value={age}
                     onChange={(e) => setAge(Number(e.target.value))}
-                    className="w-full text-xs text-[#102638] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
-                    style={{ backgroundColor: '#E5F0FF', border: '1px solid #DCE7F3' }}
+                    className="w-full text-xs text-[#0B2038] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
+                    style={{ backgroundColor: '#C9E7FF', border: '1px solid #C9E7FF' }}
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#40566F] mb-1">
                     Biological Sex
                   </label>
                   <select
                     value={gender}
                     onChange={(e) => setGender(e.target.value)}
-                    className="w-full text-xs text-[#102638] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
-                    style={{ backgroundColor: '#E5F0FF', border: '1px solid #DCE7F3' }}
+                    className="w-full text-xs text-[#0B2038] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
+                    style={{ backgroundColor: '#C9E7FF', border: '1px solid #C9E7FF' }}
                   >
                     <option value="F">Female (F)</option>
                     <option value="M">Male (M)</option>
@@ -569,7 +569,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#40566F] mb-1">
                     Baseline MMSE Score
                   </label>
                   <input
@@ -578,46 +578,46 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
                     min={0}
                     max={30}
                     onChange={(e) => setMmse(Number(e.target.value))}
-                    className="w-full text-xs text-[#102638] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
-                    style={{ backgroundColor: '#E5F0FF', border: '1px solid #DCE7F3' }}
+                    className="w-full text-xs text-[#0B2038] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
+                    style={{ backgroundColor: '#C9E7FF', border: '1px solid #C9E7FF' }}
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
+                  <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#40566F] mb-1">
                     Education (Years)
                   </label>
                   <input
                     type="number"
                     value={educ}
                     onChange={(e) => setEduc(Number(e.target.value))}
-                    className="w-full text-xs text-[#102638] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
-                    style={{ backgroundColor: '#E5F0FF', border: '1px solid #DCE7F3' }}
+                    className="w-full text-xs text-[#0B2038] px-3 py-1.5 font-['JetBrains_Mono',monospace] outline-none"
+                    style={{ backgroundColor: '#C9E7FF', border: '1px solid #C9E7FF' }}
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-[#F1F5F9]">
+          <div className="pt-6 mt-6 border-t border-[#EAF1FA]">
             <button
               onClick={runAnalysis}
               disabled={isProcessing}
               className="w-full py-3 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
               style={{
-                backgroundColor: isProcessing ? '#FDF2F8' : '#E83E91',
-                color: isProcessing ? '#E83E91' : '#FFFFFF',
+                backgroundColor: isProcessing ? '#F8E6F7' : '#FF168B',
+                color: isProcessing ? '#FF168B' : '#FFFFFF',
                 border: 'none',
               }}
               onMouseEnter={(e) => {
-                if (!isProcessing) e.currentTarget.style.backgroundColor = '#C21872';
+                if (!isProcessing) e.currentTarget.style.backgroundColor = '#D50078';
               }}
               onMouseLeave={(e) => {
-                if (!isProcessing) e.currentTarget.style.backgroundColor = '#E83E91';
+                if (!isProcessing) e.currentTarget.style.backgroundColor = '#FF168B';
               }}
             >
               {isProcessing ? (
                 <>
-                  <RotateCw className="w-4 h-4 animate-spin text-[#E83E91]" />
+                  <RotateCw className="w-4 h-4 animate-spin text-[#FF168B]" />
                   <span>Conditioning & Evaluating Signals...</span>
                 </>
               ) : (
@@ -636,23 +636,23 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
         className="p-6"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #DCE7F3',
+          border: '1px solid #C9E7FF',
         }}
       >
         <div className="mb-4">
-          <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#E83E91] block mb-1">
+          <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#FF168B] block mb-1">
             Pipeline Architecture
           </span>
           <h3
             className="text-lg font-normal tracking-[-0.01em]"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
           >
             5-Stage Signal Conditioning &amp; Machine Learning Lifecycle
           </h3>
         </div>
 
         <div className="mb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          <div className="lg:col-span-4 border border-[#DCE7F3] bg-[#E5F0FF] p-3">
+          <div className="lg:col-span-4 border border-[#C9E7FF] bg-[#C9E7FF] p-3">
             <BrainVisualization3D
               variant="analysis"
               activeRegion={isProcessing ? 'frontal' : 'all'}
@@ -664,7 +664,7 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
             {isProcessing ? (
               <NeuralLoadingAnimation label="Executing Signal Conditioning & Random Forest Inference..." />
             ) : (
-              <p className="text-xs text-[#64748B] leading-relaxed">
+              <p className="text-xs text-[#40566F] leading-relaxed">
                 3D cortical model synchronizes with active pipeline stages—highlighting frontal, central, parietal, and occipital 10-20 derivations during conditioning and feature extraction.
               </p>
             )}
@@ -675,9 +675,9 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
           <div
             className="mb-4 p-3 flex items-center gap-2 text-xs"
             style={{
-              backgroundColor: '#FFF1F6',
-              border: '1px solid #56C6D8',
-              color: '#C21872',
+              backgroundColor: '#FDE7F3',
+              border: '1px solid #00D9F5',
+              color: '#D50078',
             }}
           >
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -697,47 +697,47 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
                 className="p-3.5 flex flex-col justify-between transition-all"
                 style={{
                   backgroundColor: isActive
-                    ? '#FDF2F8'
+                    ? '#F8E6F7'
                     : isDone
                     ? '#FFFFFF'
-                    : '#E5F0FF',
+                    : '#C9E7FF',
                   border: isActive
-                    ? '1.5px solid #E83E91'
+                    ? '1.5px solid #FF168B'
                     : isDone
-                    ? '1px solid #E83E91'
+                    ? '1px solid #FF168B'
                     : isErr
-                    ? '1px solid #56C6D8'
-                    : '1px solid #DCE7F3',
+                    ? '1px solid #00D9F5'
+                    : '1px solid #C9E7FF',
                 }}
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[9px] font-['JetBrains_Mono',monospace] text-[#64748B]">
+                    <span className="text-[9px] font-['JetBrains_Mono',monospace] text-[#40566F]">
                       STAGE 0{stage.id}
                     </span>
-                    {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#E83E91]" />}
-                    {isActive && <RotateCw className="w-3.5 h-3.5 animate-spin text-[#E83E91]" />}
-                    {isErr && <AlertCircle className="w-3.5 h-3.5 text-[#C21872]" />}
+                    {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#FF168B]" />}
+                    {isActive && <RotateCw className="w-3.5 h-3.5 animate-spin text-[#FF168B]" />}
+                    {isErr && <AlertCircle className="w-3.5 h-3.5 text-[#D50078]" />}
                   </div>
-                  <h4 className="text-xs font-semibold text-[#102638] leading-snug">
+                  <h4 className="text-xs font-semibold text-[#0B2038] leading-snug">
                     {stage.name}
                   </h4>
-                  <p className="text-[10px] text-[#64748B] mt-1 leading-relaxed">
+                  <p className="text-[10px] text-[#40566F] mt-1 leading-relaxed">
                     {stage.desc}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-[#F1F5F9]">
+                <div className="mt-3 pt-2 border-t border-[#EAF1FA]">
                   <span
                     className="text-[8px] font-['JetBrains_Mono',monospace] uppercase tracking-wider"
                     style={{
                       color: isDone
-                        ? '#E83E91'
+                        ? '#FF168B'
                         : isActive
-                        ? '#102638'
+                        ? '#0B2038'
                         : isErr
-                        ? '#C21872'
-                        : '#64748B',
+                        ? '#D50078'
+                        : '#40566F',
                       fontWeight: isActive || isDone ? 600 : 400,
                     }}
                   >

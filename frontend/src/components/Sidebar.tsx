@@ -58,7 +58,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile Backdrop Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#102638]/40 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-40 bg-[#0B2038]/40 backdrop-blur-xs md:hidden"
           onClick={onCloseMobile}
         />
       )}
@@ -69,16 +69,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
         style={{
-          backgroundColor: '#E5F0FF',
-          borderRight: '1px solid #DCE7F3',
-          color: '#102638',
+          backgroundColor: '#C9E7FF',
+          borderRight: '1px solid #C9E7FF',
+          color: '#0B2038',
           fontFamily: "'Inter', sans-serif",
         }}
       >
         {/* Brand Header */}
         <div
           className="px-5 py-4 flex items-center justify-between"
-          style={{ borderBottom: '1px solid #DCE7F3' }}
+          style={{ borderBottom: '1px solid #C9E7FF' }}
         >
           <button
             onClick={() => handleItemClick('landing')}
@@ -90,7 +90,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Close button for mobile drawer */}
           <button
             onClick={onCloseMobile}
-            className="md:hidden p-1 text-[#64748B] hover:text-[#102638] cursor-pointer"
+            className="md:hidden p-1 text-[#40566F] hover:text-[#0B2038] cursor-pointer"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -101,7 +101,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           <div
             className="text-[9px] uppercase tracking-[0.2em] px-3 mb-2.5 font-['JetBrains_Mono',monospace]"
-            style={{ color: '#E83E91' }}
+            style={{ color: '#FF168B' }}
           >
             Clinical Platform
           </div>
@@ -115,21 +115,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className="w-full flex items-center justify-between px-3 py-2 text-xs transition-colors cursor-pointer text-left"
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  color: isActive ? '#102638' : '#64748B',
-                  backgroundColor: isActive ? '#FDF2F8' : 'transparent',
-                  borderLeft: isActive ? '3px solid #E83E91' : '3px solid transparent',
+                  color: isActive ? '#0B2038' : '#40566F',
+                  backgroundColor: isActive ? '#F8E6F7' : 'transparent',
+                  borderLeft: isActive ? '3px solid #FF168B' : '3px solid transparent',
                   fontWeight: isActive ? 500 : 400,
                 }}
                 onMouseEnter={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.backgroundColor = '#E5F0FF';
-                    e.currentTarget.style.color = '#102638';
+                    e.currentTarget.style.backgroundColor = '#C9E7FF';
+                    e.currentTarget.style.color = '#0B2038';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
                     e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.color = '#64748B';
+                    e.currentTarget.style.color = '#40566F';
                   }
                 }}
               >
@@ -137,7 +137,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <Icon
                     className="w-4 h-4"
                     style={{
-                      color: isActive ? '#E83E91' : '#64748B',
+                      color: isActive ? '#FF168B' : '#40566F',
                     }}
                   />
                   <span className="tracking-[-0.01em]">{item.label}</span>
@@ -146,9 +146,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span
                     className="text-[8px] font-['JetBrains_Mono',monospace] uppercase tracking-wider px-1.5 py-0.5 rounded-[1px]"
                     style={{
-                      backgroundColor: isActive ? '#E83E91' : '#FDF2F8',
-                      color: isActive ? '#FFFFFF' : '#E83E91',
-                      border: '1px solid rgba(232, 62, 145, 0.3)',
+                      backgroundColor: isActive ? '#FF168B' : '#F8E6F7',
+                      color: isActive ? '#FFFFFF' : '#FF168B',
+                      border: '1px solid rgba(255, 22, 139, 0.3)',
                     }}
                   >
                     {item.badge}
@@ -162,13 +162,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* User Session Footer */}
         <div
           className="p-3"
-          style={{ borderTop: '1px solid #DCE7F3' }}
+          style={{ borderTop: '1px solid #C9E7FF' }}
         >
           <div
             className="p-3 flex items-center justify-between"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1px solid #DCE7F3',
+              border: '1px solid #C9E7FF',
             }}
           >
             <div
@@ -179,9 +179,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div
                 className="w-7 h-7 flex items-center justify-center text-[11px] font-semibold font-['JetBrains_Mono',monospace] shrink-0"
                 style={{
-                  backgroundColor: '#FDF2F8',
-                  color: '#E83E91',
-                  border: '1px solid #FBCFE8',
+                  backgroundColor: '#F8E6F7',
+                  color: '#FF168B',
+                  border: '1px solid #F5A6D6',
                 }}
               >
                 {user?.name ? user.name[0].toUpperCase() : 'R'}
@@ -189,13 +189,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="min-w-0">
                 <p
                   className="text-xs font-medium truncate"
-                  style={{ color: '#102638' }}
+                  style={{ color: '#0B2038' }}
                 >
                   {user?.name ?? 'Dr. S. Vance'}
                 </p>
                 <p
                   className="text-[10px] font-['JetBrains_Mono',monospace] truncate"
-                  style={{ color: '#64748B' }}
+                  style={{ color: '#40566F' }}
                 >
                   {user?.user_id ? `${user.user_id} · Profile` : 'Clinical Research'}
                 </p>
@@ -208,13 +208,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               title="Sign out of station"
               className="p-1.5 transition-colors cursor-pointer shrink-0"
-              style={{ color: '#64748B' }}
+              style={{ color: '#40566F' }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = '#56C6D8';
-                e.currentTarget.style.backgroundColor = '#FFF1F6';
+                e.currentTarget.style.color = '#00D9F5';
+                e.currentTarget.style.backgroundColor = '#FDE7F3';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = '#64748B';
+                e.currentTarget.style.color = '#40566F';
                 e.currentTarget.style.backgroundColor = 'transparent';
               }}
             >

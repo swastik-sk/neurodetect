@@ -20,16 +20,16 @@ interface WaveformChartProps {
 
 // Natural muted channel accent mapping
 const CHANNEL_ACCENTS: Record<string, string> = {
-  Fp1: '#E83E91', // Vibrant Pink
-  Fp2: '#E83E91',
-  F3: '#C21872',  // Deep Magenta
-  F4: '#C21872',
-  C3: '#56C6D8',  // Electric Cyan
-  C4: '#56C6D8',
-  P3: '#C084FC',  // Soft Lavender
-  P4: '#C084FC',
-  O1: '#102638',  // Deep Navy
-  O2: '#102638',
+  Fp1: '#FF168B', // Electric Pink
+  Fp2: '#FF168B',
+  F3: '#D50078',  // Vibrant Magenta
+  F4: '#D50078',
+  C3: '#00D9F5',  // Electric Cyan
+  C4: '#00D9F5',
+  P3: '#269BFF',  // Vibrant Sky Blue
+  P4: '#269BFF',
+  O1: '#A90065',  // Deep Magenta
+  O2: '#A90065',
 };
 
 export const WaveformChart: React.FC<WaveformChartProps> = ({
@@ -78,11 +78,11 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
     const height = canvas.height;
 
     // Clear background to scientific warm paper
-    ctx.fillStyle = '#E5F0FF';
+    ctx.fillStyle = '#C9E7FF';
     ctx.fillRect(0, 0, width, height);
 
     // Subtle paper grid lines
-    ctx.strokeStyle = '#E5F0FF';
+    ctx.strokeStyle = '#C9E7FF';
     ctx.lineWidth = 1;
 
     // Horizontal grid lines (every 25px)
@@ -103,7 +103,7 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
 
     // Zero-axis centerline
     const centerY = height / 2;
-    ctx.strokeStyle = '#DCE7F3';
+    ctx.strokeStyle = '#C9E7FF';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(0, centerY);
@@ -117,11 +117,11 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
     const scaleFactor = (height / 2.5) / amplitudeScale;
 
     // Determine channel accent color
-    const channelColor = CHANNEL_ACCENTS[currentCh.name] || '#E83E91';
+    const channelColor = CHANNEL_ACCENTS[currentCh.name] || '#FF168B';
 
     // 1. Draw Raw Trace if enabled (Muted gray)
     if (viewMode === 'both' || viewMode === 'raw') {
-      ctx.strokeStyle = '#64748B';
+      ctx.strokeStyle = '#40566F';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       for (let i = 0; i < pts; i++) {
@@ -151,7 +151,7 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
 
     // 3. Time Sweep Cursor (Subtle Sage line)
     const sweepX = (cursorOffset / 100) * width;
-    ctx.strokeStyle = '#E83E91';
+    ctx.strokeStyle = '#FF168B';
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -161,7 +161,7 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
     ctx.setLineDash([]);
 
     // 4. Inset Caliper Overlay: Scale annotation
-    ctx.fillStyle = '#102638';
+    ctx.fillStyle = '#0B2038';
     ctx.font = "9px 'JetBrains Mono', monospace";
     ctx.fillText(`±${amplitudeScale} µV`, 10, 16);
     ctx.fillText('0.5s / div', width - 75, 16);
@@ -176,33 +176,33 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
     <div
       style={{
         backgroundColor: '#FFFFFF',
-        border: '1px solid #DCE7F3',
+        border: '1px solid #C9E7FF',
       }}
     >
       {/* Waveform Controls Header */}
       <div
         className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs"
-        style={{ borderBottom: '1px solid #DCE7F3' }}
+        style={{ borderBottom: '1px solid #C9E7FF' }}
       >
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span
               className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: CHANNEL_ACCENTS[activeChannel] || '#E83E91' }}
+              style={{ backgroundColor: CHANNEL_ACCENTS[activeChannel] || '#FF168B' }}
             />
-            <span className="font-['JetBrains_Mono',monospace] font-bold text-sm text-[#102638]">
+            <span className="font-['JetBrains_Mono',monospace] font-bold text-sm text-[#0B2038]">
               {activeChannel}
             </span>
           </div>
-          <span className="text-[#64748B] text-[11px] font-['JetBrains_Mono',monospace]">
+          <span className="text-[#40566F] text-[11px] font-['JetBrains_Mono',monospace]">
             {currentCh?.location || 'Cortical derivation'}
           </span>
           <span
             className="text-[10px] font-['JetBrains_Mono',monospace] uppercase px-2 py-0.5"
             style={{
-              backgroundColor: '#FDF2F8',
-              border: '1px solid #FBCFE8',
-              color: '#E83E91',
+              backgroundColor: '#F8E6F7',
+              border: '1px solid #F5A6D6',
+              color: '#FF168B',
             }}
           >
             Impedance: {currentCh?.impedance || 4.2} kΩ
@@ -211,18 +211,18 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
 
         {/* View Mode Switcher */}
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-['JetBrains_Mono',monospace] uppercase text-[#64748B]">
+          <span className="text-[10px] font-['JetBrains_Mono',monospace] uppercase text-[#40566F]">
             Trace:
           </span>
-          <div className="flex" style={{ border: '1px solid #DCE7F3' }}>
+          <div className="flex" style={{ border: '1px solid #C9E7FF' }}>
             {(['both', 'filtered', 'raw'] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer"
                 style={{
-                  backgroundColor: viewMode === mode ? '#FDF2F8' : 'transparent',
-                  color: viewMode === mode ? '#102638' : '#64748B',
+                  backgroundColor: viewMode === mode ? '#F8E6F7' : 'transparent',
+                  color: viewMode === mode ? '#0B2038' : '#40566F',
                   fontWeight: viewMode === mode ? 600 : 400,
                 }}
               >
@@ -238,9 +238,9 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
             onClick={() => setIsPlaying(!isPlaying)}
             className="p-1.5 transition-colors cursor-pointer"
             style={{
-              border: '1px solid #DCE7F3',
+              border: '1px solid #C9E7FF',
               backgroundColor: '#FFFFFF',
-              color: '#102638',
+              color: '#0B2038',
             }}
             title={isPlaying ? 'Pause Sweep' : 'Resume Sweep'}
           >
@@ -251,9 +251,9 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
             onClick={() => setZoomLevel((z) => Math.min(z + 0.25, 2.5))}
             className="p-1.5 transition-colors cursor-pointer"
             style={{
-              border: '1px solid #DCE7F3',
+              border: '1px solid #C9E7FF',
               backgroundColor: '#FFFFFF',
-              color: '#102638',
+              color: '#0B2038',
             }}
             title="Zoom In"
           >
@@ -263,9 +263,9 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
             onClick={() => setZoomLevel((z) => Math.max(z - 0.25, 0.75))}
             className="p-1.5 transition-colors cursor-pointer"
             style={{
-              border: '1px solid #DCE7F3',
+              border: '1px solid #C9E7FF',
               backgroundColor: '#FFFFFF',
-              color: '#102638',
+              color: '#0B2038',
             }}
             title="Zoom Out"
           >
@@ -275,10 +275,10 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
           <select
             value={amplitudeScale}
             onChange={(e) => setAmplitudeScale(Number(e.target.value))}
-            className="px-2 py-1 text-[10px] font-['JetBrains_Mono',monospace] text-[#102638] outline-none cursor-pointer"
+            className="px-2 py-1 text-[10px] font-['JetBrains_Mono',monospace] text-[#0B2038] outline-none cursor-pointer"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1px solid #DCE7F3',
+              border: '1px solid #C9E7FF',
             }}
             title="Amplitude Scale Range"
           >
@@ -290,15 +290,15 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
       </div>
 
       {/* Main Signal Display Canvas */}
-      <div className="p-4 bg-[#E5F0FF]">
+      <div className="p-4 bg-[#C9E7FF]">
         <canvas
           ref={canvasRef}
           width={800}
           height={240}
           className="w-full h-60 block cursor-crosshair"
           style={{
-            border: '1px solid #DCE7F3',
-            backgroundColor: '#E5F0FF',
+            border: '1px solid #C9E7FF',
+            backgroundColor: '#C9E7FF',
           }}
         />
       </div>
@@ -306,14 +306,14 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
       {/* Channel Selector Bar */}
       <div
         className="p-3 flex items-center gap-1.5 overflow-x-auto text-xs"
-        style={{ borderTop: '1px solid #DCE7F3', backgroundColor: '#E5F0FF' }}
+        style={{ borderTop: '1px solid #C9E7FF', backgroundColor: '#C9E7FF' }}
       >
-        <span className="text-[10px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#64748B] shrink-0 mr-2">
+        <span className="text-[10px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#40566F] shrink-0 mr-2">
           Leads:
         </span>
         {channels.map((ch) => {
           const isActive = ch.name === activeChannel;
-          const accentColor = CHANNEL_ACCENTS[ch.name] || '#E83E91';
+          const accentColor = CHANNEL_ACCENTS[ch.name] || '#FF168B';
           return (
             <button
               key={ch.name}
@@ -321,8 +321,8 @@ export const WaveformChart: React.FC<WaveformChartProps> = ({
               className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
               style={{
                 backgroundColor: isActive ? '#FFFFFF' : 'transparent',
-                border: isActive ? `1px solid ${accentColor}` : '1px solid #DCE7F3',
-                color: isActive ? '#102638' : '#64748B',
+                border: isActive ? `1px solid ${accentColor}` : '1px solid #C9E7FF',
+                color: isActive ? '#0B2038' : '#40566F',
                 fontWeight: isActive ? 600 : 400,
               }}
             >

@@ -37,7 +37,7 @@ export const ArtisticBrainVisual: React.FC = () => {
     scene.add(keyLight);
 
     // Soft dusty-rose bounce light from the opposite lower angle
-    const bounceLight = new THREE.DirectionalLight(0xd9a69a, 0.7);
+    const bounceLight = new THREE.DirectionalLight(0x00d9f5, 0.95);
     bounceLight.position.set(-100, -80, -60);
     scene.add(bounceLight);
 
@@ -46,10 +46,10 @@ export const ArtisticBrainVisual: React.FC = () => {
     const brainSculptureGroup = new THREE.Group();
     scene.add(brainSculptureGroup);
 
-    // Color palette: Light warm grey, dusty rose, muted terracotta
-    const stoneColor = new THREE.Color('#DCE7F3');
-    const sageColor = new THREE.Color('#56C6D8');
-    const deepSageColor = new THREE.Color('#E83E91');
+    // Color palette: Icy Blue, Electric Cyan, Electric Pink
+    const stoneColor = new THREE.Color('#C9E7FF');
+    const sageColor = new THREE.Color('#00D9F5');
+    const deepSageColor = new THREE.Color('#FF168B');
 
     // Create anatomical node lattice
     const particleCount = 1800;
@@ -287,13 +287,13 @@ export const ArtisticBrainVisual: React.FC = () => {
   return (
     <div className="relative w-full aspect-square max-w-[580px] flex items-center justify-center select-none">
       {/* Soft Ambient Shadow at Base */}
-      <div className="absolute bottom-6 w-3/4 h-16 bg-[#DCE7F3]/60 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute bottom-6 w-3/4 h-16 bg-[#C9E7FF]/60 rounded-full blur-2xl pointer-events-none" />
 
       {/* 3D WebGL Canvas */}
       <div ref={mountRef} className="w-full h-full relative z-10 cursor-grab active:cursor-grabbing" />
 
       {/* Understated Editorial Caption Tag */}
-      <div className="absolute bottom-2 right-4 z-20 text-[10px] font-mono tracking-widest text-[#E83E91] uppercase opacity-75">
+      <div className="absolute bottom-2 right-4 z-20 text-[10px] font-mono tracking-widest text-[#FF168B] uppercase opacity-75">
         Fig. 01 — Bilateral Cortical Lattice
       </div>
     </div>

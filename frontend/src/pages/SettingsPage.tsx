@@ -46,27 +46,27 @@ export const SettingsPage: React.FC = () => {
         className="relative overflow-hidden p-6 lg:p-8"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #DCE7F3',
-          boxShadow: '0 1px 3px rgba(16, 38, 56, 0.03)',
+          border: '1px solid #C9E7FF',
+          boxShadow: '0 1px 3px rgba(11, 32, 56, 0.03)',
         }}
       >
         <SectionBackground3D accent="amber" density="low" />
         <div className="flex items-center gap-2 mb-2">
-          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#E83E91]">
+          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#FF168B]">
             § 06 / Platform Configuration
           </span>
-          <span className="text-[#DCE7F3]">·</span>
-          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#64748B]">
+          <span className="text-[#C9E7FF]">·</span>
+          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#40566F]">
             System Parameters
           </span>
         </div>
         <h2
           className="text-3xl lg:text-4xl font-normal tracking-[-0.01em]"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
+          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
         >
           Platform Parameters & Conditioning Config
         </h2>
-        <p className="font-['Inter',sans-serif] text-xs text-[#64748B] mt-2 max-w-2xl leading-relaxed">
+        <p className="font-['Inter',sans-serif] text-xs text-[#40566F] mt-2 max-w-2xl leading-relaxed">
           Configure computational signal filtering, local Python backend endpoints (FastAPI/Flask), electrode impedance bounds, and on-premises research data privacy.
         </p>
       </div>
@@ -76,30 +76,30 @@ export const SettingsPage: React.FC = () => {
         className="p-6 space-y-4"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #DCE7F3',
+          border: '1px solid #C9E7FF',
         }}
       >
-        <div className="flex items-start justify-between pb-3 border-b border-[#F1F5F9]">
+        <div className="flex items-start justify-between pb-3 border-b border-[#EAF1FA]">
           <div>
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#E83E91] block mb-1">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#FF168B] block mb-1">
               Endpoint Architecture
             </span>
             <h3
               className="text-2xl font-normal"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
             >
               Python Inference Engine API (FastAPI / Starlette)
             </h3>
-            <p className="font-['Inter',sans-serif] text-xs text-[#64748B] mt-1">
+            <p className="font-['Inter',sans-serif] text-xs text-[#40566F] mt-1">
               Active link to the backend pipeline executing MNE-Python, SciPy digital filtering, and Scikit-learn inference.
             </p>
           </div>
-          <Server className="w-5 h-5 text-[#E83E91] shrink-0 mt-1" />
+          <Server className="w-5 h-5 text-[#FF168B] shrink-0 mt-1" />
         </div>
 
         <div className="pt-2 space-y-3">
           <div>
-            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#64748B] mb-1.5">
+            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#40566F] mb-1.5">
               Backend REST API Endpoint URL
             </label>
             <div className="flex gap-3">
@@ -108,29 +108,29 @@ export const SettingsPage: React.FC = () => {
                 value={apiUrl}
                 onChange={(e) => setApiUrl(e.target.value)}
                 placeholder="http://localhost:8000/api/v1"
-                className="flex-1 px-3.5 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#102638] outline-none"
+                className="flex-1 px-3.5 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#0B2038] outline-none"
                 style={{
-                  backgroundColor: '#E5F0FF',
-                  border: '1px solid #DCE7F3',
+                  backgroundColor: '#C9E7FF',
+                  border: '1px solid #C9E7FF',
                 }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
-                onBlur={(e) => (e.currentTarget.style.borderColor = '#DCE7F3')}
+                onFocus={(e) => (e.currentTarget.style.borderColor = '#FF168B')}
+                onBlur={(e) => (e.currentTarget.style.borderColor = '#C9E7FF')}
               />
               <button
                 onClick={testConnection}
                 className="px-4 py-2 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
                 style={{
-                  backgroundColor: '#FDF2F8',
-                  border: '1px solid #FBCFE8',
-                  color: '#E83E91',
+                  backgroundColor: '#F8E6F7',
+                  border: '1px solid #F5A6D6',
+                  color: '#FF168B',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#E83E91';
+                  e.currentTarget.style.backgroundColor = '#FF168B';
                   e.currentTarget.style.color = '#FFFFFF';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#FDF2F8';
-                  e.currentTarget.style.color = '#E83E91';
+                  e.currentTarget.style.backgroundColor = '#F8E6F7';
+                  e.currentTarget.style.color = '#FF168B';
                 }}
               >
                 {apiStatus === 'testing' ? 'Testing Ping...' : 'Test Connection'}
@@ -142,12 +142,12 @@ export const SettingsPage: React.FC = () => {
             <div
               className="p-3 flex items-center gap-2 text-xs font-['Inter',sans-serif]"
               style={{
-                backgroundColor: '#FDF2F8',
-                border: '1px solid #FBCFE8',
-                color: '#102638',
+                backgroundColor: '#F8E6F7',
+                border: '1px solid #F5A6D6',
+                color: '#0B2038',
               }}
             >
-              <CheckCircle2 className="w-4 h-4 text-[#E83E91] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#FF168B] shrink-0" />
               <span>Backend endpoint verified. Active pipeline: <strong className="font-['JetBrains_Mono',monospace]">neurodetect_pipeline.joblib</strong> (Scikit-learn 1.4+).</span>
             </div>
           )}
@@ -155,13 +155,13 @@ export const SettingsPage: React.FC = () => {
             <div
               className="p-3 flex items-center gap-2 text-xs font-['Inter',sans-serif]"
               style={{
-                backgroundColor: '#FFF1F6',
-                border: '1px solid #56C6D8',
-                color: '#C21872',
+                backgroundColor: '#FDE7F3',
+                border: '1px solid #00D9F5',
+                color: '#D50078',
               }}
             >
               <span className="w-4 h-4 shrink-0 font-bold">✕</span>
-              <span>Backend not reachable. Start with: <code className="font-['JetBrains_Mono',monospace] bg-[#E5F0FF] px-1 py-0.5 text-[10px]">python -m uvicorn backend.server:app --port 8000</code></span>
+              <span>Backend not reachable. Start with: <code className="font-['JetBrains_Mono',monospace] bg-[#C9E7FF] px-1 py-0.5 text-[10px]">python -m uvicorn backend.server:app --port 8000</code></span>
             </div>
           )}
         </div>
@@ -172,39 +172,39 @@ export const SettingsPage: React.FC = () => {
         className="p-6 space-y-4"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #DCE7F3',
+          border: '1px solid #C9E7FF',
         }}
       >
-        <div className="flex items-start justify-between pb-3 border-b border-[#F1F5F9]">
+        <div className="flex items-start justify-between pb-3 border-b border-[#EAF1FA]">
           <div>
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#E83E91] block mb-1">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#FF168B] block mb-1">
               Filter Calibration
             </span>
             <h3
               className="text-2xl font-normal"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
             >
               Electrophysiological Conditioning Parameters
             </h3>
-            <p className="font-['Inter',sans-serif] text-xs text-[#64748B] mt-1">
+            <p className="font-['Inter',sans-serif] text-xs text-[#40566F] mt-1">
               Standard filter cutoffs and impedance tolerances applied during preprocessing and feature extraction.
             </p>
           </div>
-          <Sliders className="w-5 h-5 text-[#E83E91] shrink-0 mt-1" />
+          <Sliders className="w-5 h-5 text-[#FF168B] shrink-0 mt-1" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div>
-            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#64748B] mb-1.5">
+            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#40566F] mb-1.5">
               Mains Notch Filter Frequency
             </label>
             <select
               value={notchFreq}
               onChange={(e) => setNotchFreq(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#102638] outline-none cursor-pointer"
+              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#0B2038] outline-none cursor-pointer"
               style={{
-                backgroundColor: '#E5F0FF',
-                border: '1px solid #DCE7F3',
+                backgroundColor: '#C9E7FF',
+                border: '1px solid #C9E7FF',
               }}
             >
               <option value="50">50 Hz (Europe, Asia, Oceania Standard)</option>
@@ -214,16 +214,16 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#64748B] mb-1.5">
+            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#40566F] mb-1.5">
               Electrode Impedance Cutoff Threshold
             </label>
             <select
               value={impedanceThreshold}
               onChange={(e) => setImpedanceThreshold(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#102638] outline-none cursor-pointer"
+              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#0B2038] outline-none cursor-pointer"
               style={{
-                backgroundColor: '#E5F0FF',
-                border: '1px solid #DCE7F3',
+                backgroundColor: '#C9E7FF',
+                border: '1px solid #C9E7FF',
               }}
             >
               <option value="10">&le; 10 kΩ (Strict Clinical Quality)</option>
@@ -233,33 +233,33 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#64748B] mb-1.5">
+            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#40566F] mb-1.5">
               Bandpass Lower Cutoff (Hz)
             </label>
             <input
               type="text"
               value={bandpassLow}
               onChange={(e) => setBandpassLow(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#102638] outline-none"
+              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#0B2038] outline-none"
               style={{
-                backgroundColor: '#E5F0FF',
-                border: '1px solid #DCE7F3',
+                backgroundColor: '#C9E7FF',
+                border: '1px solid #C9E7FF',
               }}
             />
           </div>
 
           <div>
-            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#64748B] mb-1.5">
+            <label className="block font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.14em] text-[#40566F] mb-1.5">
               Bandpass Upper Cutoff (Hz)
             </label>
             <input
               type="text"
               value={bandpassHigh}
               onChange={(e) => setBandpassHigh(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#102638] outline-none"
+              className="w-full px-3 py-2 text-xs font-['JetBrains_Mono',monospace] text-[#0B2038] outline-none"
               style={{
-                backgroundColor: '#E5F0FF',
-                border: '1px solid #DCE7F3',
+                backgroundColor: '#C9E7FF',
+                border: '1px solid #C9E7FF',
               }}
             />
           </div>
@@ -271,32 +271,32 @@ export const SettingsPage: React.FC = () => {
         className="p-6 space-y-4"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #DCE7F3',
+          border: '1px solid #C9E7FF',
         }}
       >
-        <div className="flex items-start justify-between pb-3 border-b border-[#F1F5F9]">
+        <div className="flex items-start justify-between pb-3 border-b border-[#EAF1FA]">
           <div>
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#E83E91] block mb-1">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#FF168B] block mb-1">
               Data Governance
             </span>
             <h3
               className="text-2xl font-normal"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
             >
               Privacy by Design & Zero External Telemetry
             </h3>
-            <p className="font-['Inter',sans-serif] text-xs text-[#64748B] mt-1">
+            <p className="font-['Inter',sans-serif] text-xs text-[#40566F] mt-1">
               Guaranteed 100% on-premises execution without transmitting brainwave signals to third-party cloud servers.
             </p>
           </div>
-          <ShieldCheck className="w-5 h-5 text-[#E83E91] shrink-0 mt-1" />
+          <ShieldCheck className="w-5 h-5 text-[#FF168B] shrink-0 mt-1" />
         </div>
 
         <div
-          className="p-4 text-xs font-['Inter',sans-serif] text-[#64748B] leading-relaxed"
+          className="p-4 text-xs font-['Inter',sans-serif] text-[#40566F] leading-relaxed"
           style={{
-            backgroundColor: '#E5F0FF',
-            border: '1px solid #DCE7F3',
+            backgroundColor: '#C9E7FF',
+            border: '1px solid #C9E7FF',
           }}
         >
           NeuroDetect processes all EDF signals locally on the client host or your secure on-premise backend. No personal health information (PHI), raw microvolt waveforms, or patient metadata are transmitted over external networks.
@@ -306,7 +306,7 @@ export const SettingsPage: React.FC = () => {
       {/* Action Bar */}
       <div className="flex items-center justify-end gap-3 pt-2">
         {saveSuccess && (
-          <span className="font-['JetBrains_Mono',monospace] text-xs text-[#E83E91] animate-in fade-in">
+          <span className="font-['JetBrains_Mono',monospace] text-xs text-[#FF168B] animate-in fade-in">
             ✓ Configuration parameters persisted
           </span>
         )}
