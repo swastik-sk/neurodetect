@@ -9,10 +9,10 @@ interface SectionBackground3DProps {
 }
 
 const ACCENT_MAP = {
-  sage: ['#06B6D4', '#7C3AED', '#ECE1FF'],
-  lavender: ['#C084FC', '#EC4899', '#DFECFF'],
-  amber: ['#2563EB', '#06B6D4', '#ECE1FF'],
-  terracotta: ['#EC4899', '#7C3AED', '#DFECFF'],
+  sage: ['#56C6D8', '#E83E91', '#F0E1F4'],
+  lavender: ['#C084FC', '#E83E91', '#E5F0FF'],
+  amber: ['#E83E91', '#56C6D8', '#DCE7F3'],
+  terracotta: ['#C21872', '#56C6D8', '#F0E1F4'],
 };
 
 export const SectionBackground3D: React.FC<SectionBackground3DProps> = ({

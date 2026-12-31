@@ -255,7 +255,7 @@ function AppShell() {
         />
         <NeuralPortalTransition active={isPortalActive} />
         {showAuth && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/40 backdrop-blur-xs p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#102638]/40 backdrop-blur-xs p-4">
             <AuthPage
               onCancel={() => setShowAuth(false)}
               onSuccess={handleAuthSuccess}
@@ -267,9 +267,9 @@ function AppShell() {
             <div
               className="p-4 shadow-md text-xs font-['Inter',sans-serif] flex items-start justify-between gap-3"
               style={{
-                backgroundColor: verificationBanner.ok ? '#F3E8FF' : '#FCE7F3',
-                border: `1px solid ${verificationBanner.ok ? '#7C3AED' : '#06B6D4'}`,
-                color: verificationBanner.ok ? '#18181B' : '#6D28D9',
+                backgroundColor: verificationBanner.ok ? '#FDF2F8' : '#FFF1F6',
+                border: `1px solid ${verificationBanner.ok ? '#E83E91' : '#56C6D8'}`,
+                color: verificationBanner.ok ? '#102638' : '#C21872',
               }}
             >
               <div>
@@ -296,9 +296,8 @@ function AppShell() {
     <div
       className="flex min-h-screen relative"
       style={{
-        background:
-          'radial-gradient(circle at 10% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 42%), radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.13) 0%, transparent 44%), radial-gradient(circle at 50% 88%, rgba(139, 92, 246, 0.15) 0%, transparent 48%), linear-gradient(135deg, #F8F7FC 0%, #DFECFF 38%, #ECE1FF 72%, #FCE4F3 100%)',
-        color: '#18181B',
+        background: 'linear-gradient(135deg, #F1F5F9 0%, #E5F0FF 55%, #F0E1F4 100%)',
+        color: '#102638',
         fontFamily: "'Inter', sans-serif",
       }}
     >
@@ -328,7 +327,7 @@ function AppShell() {
           <PageTransition routeKey={currentPage}>
             <Suspense
               fallback={
-                <div className="p-10 text-center text-xs font-['JetBrains_Mono',monospace] text-[#4B5563]">
+                <div className="p-10 text-center text-xs font-['JetBrains_Mono',monospace] text-[#64748B]">
                   Loading workstation module...
                 </div>
               }
@@ -395,7 +394,7 @@ function AppShell() {
               user?.role === 'admin' ? (
                 <AdminDashboardPage />
               ) : (
-                <div className="p-8 text-center text-xs text-[#6D28D9] bg-[#FCE7F3] border border-[#06B6D4]">
+                <div className="p-8 text-center text-xs text-[#C21872] bg-[#FFF1F6] border border-[#56C6D8]">
                   Access Denied: Institutional administrator privileges required.
                 </div>
               )
@@ -410,7 +409,7 @@ function AppShell() {
 
       {/* Authentication Modal */}
       {showAuth && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/40 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#102638]/40 backdrop-blur-xs p-4">
           <AuthPage
             onCancel={() => setShowAuth(false)}
             onSuccess={handleAuthSuccess}
@@ -425,13 +424,13 @@ function AppShell() {
             className="flex items-center gap-3 px-4 py-2.5 shadow-md text-xs font-['Inter',sans-serif]"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1px solid #7C3AED',
-              color: '#18181B',
+              border: '1px solid #E83E91',
+              color: '#102638',
             }}
           >
             <span
               className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: '#7C3AED' }}
+              style={{ backgroundColor: '#E83E91' }}
             />
             <span>{toastMessage}</span>
           </div>

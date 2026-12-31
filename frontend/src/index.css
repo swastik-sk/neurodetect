@@ -2,32 +2,24 @@
 
 @layer base {
   :root {
-    --bg-primary: #F8F7FC;
-    --bg-lavender: #ECE1FF;
-    --bg-pastel-blue: #DFECFF;
-    --bg-pink-blush: #FCE4F3;
+    --bg-icy: #F1F5F9;
+    --bg-pale-blue: #E5F0FF;
+    --bg-lavender: #F0E1F4;
     --bg-surface: #FFFFFF;
-    --text-charcoal: #18181B;
-    --text-secondary: #4B5563;
-    --text-muted: #6B7280;
-    --accent-blue: #2563EB;
-    --accent-cyan: #06B6D4;
-    --accent-purple: #7C3AED;
-    --accent-violet: #8B5CF6;
-    --accent-magenta: #D946EF;
-    --accent-pink: #EC4899;
-    --border-soft: #DDD6FE;
+    --text-navy: #102638;
+    --text-slate: #64748B;
+    --accent-pink: #E83E91;
+    --accent-magenta: #C21872;
+    --accent-cyan: #56C6D8;
+    --border-icy: #DCE7F3;
+    --border-subtle: #E5F0FF;
   }
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background:
-      radial-gradient(circle at 10% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 42%),
-      radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.13) 0%, transparent 44%),
-      radial-gradient(circle at 50% 88%, rgba(139, 92, 246, 0.16) 0%, transparent 48%),
-      linear-gradient(135deg, #F8F7FC 0%, #DFECFF 38%, #ECE1FF 72%, #FCE4F3 100%);
+    background: linear-gradient(135deg, #F1F5F9 0%, #E5F0FF 52%, #F0E1F4 100%);
     background-attachment: fixed;
-    color: #18181B;
+    color: #102638;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
@@ -43,24 +35,23 @@
   }
 }
 
-/* Futuristic PROSION-Inspired Medical AI Surface Cards */
+/* Futuristic AI-Medical Surface Cards */
 .nd-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FCFBFF 100%);
-  border: 1px solid #DDD6FE;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE7F3;
   border-radius: 2px;
-  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.06), 0 2px 8px rgba(37, 99, 235, 0.05);
+  box-shadow: 0 2px 10px rgba(16, 38, 56, 0.04);
 }
 
 .nd-card-pale {
-  background: linear-gradient(135deg, #DFECFF 0%, #ECE1FF 52%, #FCE4F3 100%);
-  border: 1px solid #DDD6FE;
+  background: linear-gradient(135deg, #FDF2F8 0%, #F0E1F4 100%);
+  border: 1px solid #FBCFE8;
   border-radius: 2px;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.08);
 }
 
 .nd-card-ivory {
-  background: linear-gradient(135deg, #FCFBFF 0%, #F3E8FF 100%);
-  border: 1px solid #DDD6FE;
+  background-color: #F1F5F9;
+  border: 1px solid #DCE7F3;
   border-radius: 2px;
 }
 
@@ -70,12 +61,12 @@
   font-weight: 500;
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
-  background: linear-gradient(135deg, #2563EB 0%, #7C3AED 55%, #EC4899 100%);
+  background: linear-gradient(135deg, #E83E91 0%, #C21872 100%);
   color: #FFFFFF;
   padding: 0.5rem 1.125rem;
   border-radius: 2px;
-  border: 1px solid #7C3AED;
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.28), 0 2px 8px rgba(236, 72, 153, 0.2);
+  border: 1px solid #E83E91;
+  box-shadow: 0 2px 10px rgba(232, 62, 145, 0.2);
   transition: all 0.15s ease-in-out;
   display: inline-flex;
   align-items: center;
@@ -84,10 +75,8 @@
   cursor: pointer;
 }
 .nd-btn-primary:hover {
-  background: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 52%, #DB2777 100%);
-  border-color: #EC4899;
-  box-shadow: 0 6px 22px rgba(124, 58, 237, 0.4), 0 2px 12px rgba(236, 72, 153, 0.3);
-  filter: brightness(1.05);
+  background: linear-gradient(135deg, #D82D80 0%, #A91362 100%);
+  border-color: #C21872;
 }
 
 .nd-btn-sage {
@@ -95,12 +84,11 @@
   font-weight: 500;
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
-  background: linear-gradient(135deg, #06B6D4 0%, #2563EB 100%);
-  color: #FFFFFF;
+  background-color: #56C6D8;
+  color: #102638;
   padding: 0.5rem 1.125rem;
   border-radius: 2px;
-  border: 1px solid #06B6D4;
-  box-shadow: 0 3px 14px rgba(6, 182, 212, 0.25);
+  border: 1px solid #56C6D8;
   transition: all 0.15s ease-in-out;
   display: inline-flex;
   align-items: center;
@@ -109,9 +97,8 @@
   cursor: pointer;
 }
 .nd-btn-sage:hover {
-  background: linear-gradient(135deg, #00D4FF 0%, #3B82F6 100%);
-  border-color: #06B6D4;
-  box-shadow: 0 5px 18px rgba(6, 182, 212, 0.38);
+  background-color: #3BB3C7;
+  border-color: #3BB3C7;
 }
 
 .nd-btn-outline {
@@ -120,10 +107,10 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   background-color: #FFFFFF;
-  color: #18181B;
+  color: #102638;
   padding: 0.4375rem 0.875rem;
   border-radius: 2px;
-  border: 1px solid #DDD6FE;
+  border: 1px solid #DCE7F3;
   transition: all 0.15s ease-in-out;
   display: inline-flex;
   align-items: center;
@@ -132,26 +119,25 @@
   cursor: pointer;
 }
 .nd-btn-outline:hover {
-  background: linear-gradient(135deg, #DFECFF 0%, #ECE1FF 100%);
-  border-color: #06B6D4;
-  box-shadow: 0 0 14px rgba(6, 182, 212, 0.22);
-  color: #18181B;
+  background-color: #E5F0FF;
+  border-color: #56C6D8;
+  color: #102638;
 }
 
 /* Editorial Form Inputs */
 .nd-input {
-  background-color: #FCFBFF;
-  border: 1px solid #DDD6FE;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE7F3;
   border-radius: 2px;
-  color: #18181B;
+  color: #102638;
   font-size: 0.8125rem;
   padding: 0.45rem 0.75rem;
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition: border-color 0.15s ease-in-out;
   outline: none;
 }
 .nd-input:focus {
-  border-color: #7C3AED;
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.22);
+  border-color: #56C6D8;
+  box-shadow: 0 0 0 1px rgba(86, 198, 216, 0.25);
 }
 
 /* Custom Scrollbar */
@@ -160,14 +146,14 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F8F7FC;
+  background: #F1F5F9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #DDD6FE;
+  background: #DCE7F3;
   border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7C3AED;
+  background: #64748B;
 }
 
 /* Smooth Page & Portal Transitions */
@@ -206,8 +192,7 @@
   width: 54px;
   height: 54px;
   border-radius: 9999px;
-  border: 2px solid #7C3AED;
-  box-shadow: 0 0 22px rgba(124, 58, 237, 0.45), 0 0 12px rgba(6, 182, 212, 0.35);
+  border: 1.5px solid #E83E91;
   animation: ndRingPulse 0.72s ease-out infinite;
 }
 

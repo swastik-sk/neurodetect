@@ -82,11 +82,11 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
     keyLight.position.set(140, 180, 120);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xec4899, 1.15);
+    const rimLight = new THREE.DirectionalLight(0xc77b61, 0.9);
     rimLight.position.set(-140, -90, -80);
     scene.add(rimLight);
 
-    const warmFill = new THREE.PointLight(0x06b6d4, 1.1, 440);
+    const warmFill = new THREE.PointLight(0xd6b56d, 0.75, 420);
     warmFill.position.set(70, -60, 110);
     scene.add(warmFill);
 
@@ -97,13 +97,13 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
     const bgParticlesGroup = new THREE.Group();
     scene.add(bgParticlesGroup);
 
-    // Vibrant PROSION-Inspired Palette
-    const colTeal = new THREE.Color('#06B6D4');
-    const colSage = new THREE.Color('#7C3AED');
-    const colPaleSage = new THREE.Color('#ECE1FF');
+    // Brand Palette
+    const colTeal = new THREE.Color('#56C6D8');
+    const colSage = new THREE.Color('#E83E91');
+    const colPaleSage = new THREE.Color('#F0E1F4');
     const colLavender = new THREE.Color('#C084FC');
-    const colTerracotta = new THREE.Color('#EC4899');
-    const colAmber = new THREE.Color('#2563EB');
+    const colTerracotta = new THREE.Color('#C21872');
+    const colAmber = new THREE.Color('#102638');
 
     // Deterministic PRNG for consistent anatomical geometry
     let seed = 4219;
@@ -443,13 +443,13 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
   if (!webglOk) {
     return (
       <div
-        className={`flex items-center justify-center border border-[#DDD6FE] bg-[#DDD6FE] text-center p-8 ${className}`}
+        className={`flex items-center justify-center border border-[#DCE7F3] bg-[#E5F0FF] text-center p-8 ${className}`}
       >
         <div>
-          <p className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#7C3AED] mb-2">
+          <p className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#E83E91] mb-2">
             Cortical Connectome Model
           </p>
-          <p className="font-['Cormorant_Garamond',serif] text-2xl text-[#18181B]">
+          <p className="font-['Cormorant_Garamond',serif] text-2xl text-[#102638]">
             1,550 Cortical Nodes · 10-20 Montage Active
           </p>
         </div>
