@@ -59,21 +59,21 @@ export const ProfilePage: React.FC = () => {
         className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #C9E7FF',
-          boxShadow: '0 1px 3px rgba(11, 32, 56, 0.03)',
+          border: '1px solid #DDD6FE',
+          boxShadow: '0 1px 3px rgba(24, 24, 27, 0.03)',
         }}
       >
         <div>
-          <div className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#FF168B] mb-1">
+          <div className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#7C3AED] mb-1">
             § 07 — CLINICAL CREDENTIALS &amp; IDENTITY
           </div>
           <h2
             className="text-2xl md:text-3xl font-normal tracking-[-0.01em]"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
           >
             Investigator Profile &amp; Protocol Verification
           </h2>
-          <p className="text-xs text-[#40566F] mt-1">
+          <p className="text-xs text-[#4B5563] mt-1">
             Institutional account record, email verification status, and audit permissions.
           </p>
         </div>
@@ -89,12 +89,12 @@ export const ProfilePage: React.FC = () => {
       {message && (
         <div
           className="p-3.5 text-xs flex items-center justify-between animate-in fade-in"
-          style={{ backgroundColor: '#F8E6F7', border: '1px solid #F5A6D6', color: '#0B2038' }}
+          style={{ backgroundColor: '#F3E8FF', border: '1px solid #DDD6FE', color: '#18181B' }}
         >
           <span>{message}</span>
           <button
             onClick={() => setMessage(null)}
-            className="text-[10px] text-[#FF168B] underline cursor-pointer"
+            className="text-[10px] text-[#7C3AED] underline cursor-pointer"
           >
             Dismiss
           </button>
@@ -102,23 +102,23 @@ export const ProfilePage: React.FC = () => {
       )}
 
       {/* Main Account Card */}
-      <div className="bg-white border border-[#C9E7FF] p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-[#C9E7FF]">
+      <div className="bg-white border border-[#DDD6FE] p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-[#DDD6FE]">
           <div className="flex items-center gap-3.5">
             <div
               className="w-12 h-12 flex items-center justify-center text-lg font-semibold font-['JetBrains_Mono',monospace]"
               style={{
-                backgroundColor: '#F8E6F7',
-                color: '#FF168B',
-                border: '1px solid #F5A6D6',
+                backgroundColor: '#F3E8FF',
+                color: '#7C3AED',
+                border: '1px solid #DDD6FE',
               }}
             >
               {user?.name ? user.name[0].toUpperCase() : 'R'}
             </div>
             <div>
-              <h3 className="text-lg font-serif text-[#0B2038]">{user?.name || 'Investigator'}</h3>
-              <p className="text-xs text-[#40566F] font-['JetBrains_Mono',monospace]">
-                User ID: <span className="text-[#FF168B] font-semibold">{user?.user_id || 'ND-DEMO-001'}</span>
+              <h3 className="text-lg font-serif text-[#18181B]">{user?.name || 'Investigator'}</h3>
+              <p className="text-xs text-[#4B5563] font-['JetBrains_Mono',monospace]">
+                User ID: <span className="text-[#7C3AED] font-semibold">{user?.user_id || 'ND-DEMO-001'}</span>
               </p>
             </div>
           </div>
@@ -127,9 +127,9 @@ export const ProfilePage: React.FC = () => {
             <span
               className="px-2.5 py-1 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider"
               style={{
-                backgroundColor: '#F8E6F7',
-                color: '#FF168B',
-                border: '1px solid #F5A6D6',
+                backgroundColor: '#F3E8FF',
+                color: '#7C3AED',
+                border: '1px solid #DDD6FE',
               }}
             >
               Role: {user?.role || 'researcher'}
@@ -137,9 +137,9 @@ export const ProfilePage: React.FC = () => {
             <span
               className="px-2.5 py-1 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider"
               style={{
-                backgroundColor: user?.account_status === 'disabled' ? '#FDE7F3' : '#F8E6F7',
-                color: user?.account_status === 'disabled' ? '#D50078' : '#FF168B',
-                border: `1px solid ${user?.account_status === 'disabled' ? '#00D9F5' : '#F5A6D6'}`,
+                backgroundColor: user?.account_status === 'disabled' ? '#FCE7F3' : '#F3E8FF',
+                color: user?.account_status === 'disabled' ? '#6D28D9' : '#7C3AED',
+                border: `1px solid ${user?.account_status === 'disabled' ? '#06B6D4' : '#DDD6FE'}`,
               }}
             >
               Status: {user?.account_status || 'active'}
@@ -151,36 +151,36 @@ export const ProfilePage: React.FC = () => {
         {isEditing ? (
           <form onSubmit={handleSave} className="space-y-4 max-w-lg">
             <div>
-              <label className="block text-[10px] uppercase tracking-wider font-mono text-[#40566F] mb-1">
+              <label className="block text-[10px] uppercase tracking-wider font-mono text-[#4B5563] mb-1">
                 Full Name &amp; Title
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full text-xs p-2 border border-[#C9E7FF] outline-none"
+                className="w-full text-xs p-2 border border-[#DDD6FE] outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] uppercase tracking-wider font-mono text-[#40566F] mb-1">
+              <label className="block text-[10px] uppercase tracking-wider font-mono text-[#4B5563] mb-1">
                 Institution or Affiliated Center
               </label>
               <input
                 type="text"
                 value={institution}
                 onChange={(e) => setInstitution(e.target.value)}
-                className="w-full text-xs p-2 border border-[#C9E7FF] outline-none"
+                className="w-full text-xs p-2 border border-[#DDD6FE] outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] uppercase tracking-wider font-mono text-[#40566F] mb-1">
+              <label className="block text-[10px] uppercase tracking-wider font-mono text-[#4B5563] mb-1">
                 Clinical Designation
               </label>
               <input
                 type="text"
                 value={designation}
                 onChange={(e) => setDesignation(e.target.value)}
-                className="w-full text-xs p-2 border border-[#C9E7FF] outline-none"
+                className="w-full text-xs p-2 border border-[#DDD6FE] outline-none"
               />
             </div>
             <button type="submit" disabled={isSaving} className="nd-btn-primary cursor-pointer">
@@ -189,25 +189,25 @@ export const ProfilePage: React.FC = () => {
           </form>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-4 bg-[#C9E7FF] border border-[#C9E7FF] space-y-1">
-              <span className="text-[#40566F] text-[10px] font-mono uppercase block">Registered Institutional Email</span>
-              <div className="font-mono text-sm text-[#0B2038]">{user?.email}</div>
+            <div className="p-4 bg-[#DDD6FE] border border-[#DDD6FE] space-y-1">
+              <span className="text-[#4B5563] text-[10px] font-mono uppercase block">Registered Institutional Email</span>
+              <div className="font-mono text-sm text-[#18181B]">{user?.email}</div>
             </div>
 
-            <div className="p-4 bg-[#C9E7FF] border border-[#C9E7FF] space-y-1">
-              <span className="text-[#40566F] text-[10px] font-mono uppercase block">Affiliated Institution</span>
-              <div className="text-sm text-[#0B2038]">{user?.institution || 'Independent Medical Institute'}</div>
+            <div className="p-4 bg-[#DDD6FE] border border-[#DDD6FE] space-y-1">
+              <span className="text-[#4B5563] text-[10px] font-mono uppercase block">Affiliated Institution</span>
+              <div className="text-sm text-[#18181B]">{user?.institution || 'Independent Medical Institute'}</div>
             </div>
 
-            <div className="p-4 bg-[#C9E7FF] border border-[#C9E7FF] space-y-1">
-              <span className="text-[#40566F] text-[10px] font-mono uppercase block">Clinical Role &amp; Title</span>
-              <div className="text-sm text-[#0B2038]">{user?.designation || 'Clinical Researcher'}</div>
+            <div className="p-4 bg-[#DDD6FE] border border-[#DDD6FE] space-y-1">
+              <span className="text-[#4B5563] text-[10px] font-mono uppercase block">Clinical Role &amp; Title</span>
+              <div className="text-sm text-[#18181B]">{user?.designation || 'Clinical Researcher'}</div>
             </div>
 
-            <div className="p-4 bg-[#C9E7FF] border border-[#C9E7FF] space-y-1">
-              <span className="text-[#40566F] text-[10px] font-mono uppercase block">Email Verification</span>
+            <div className="p-4 bg-[#DDD6FE] border border-[#DDD6FE] space-y-1">
+              <span className="text-[#4B5563] text-[10px] font-mono uppercase block">Email Verification</span>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#FF168B]">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#7C3AED]">
                   {user?.email_verified ? (
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -215,8 +215,8 @@ export const ProfilePage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Clock className="w-3.5 h-3.5 text-[#40566F]" />
-                      <span className="text-[#40566F]">Pending Verification</span>
+                      <Clock className="w-3.5 h-3.5 text-[#4B5563]" />
+                      <span className="text-[#4B5563]">Pending Verification</span>
                     </>
                   )}
                 </span>
@@ -224,7 +224,7 @@ export const ProfilePage: React.FC = () => {
                   <button
                     onClick={handleResendVerification}
                     disabled={isSendingVerify}
-                    className="text-[10px] font-mono text-[#FF168B] underline cursor-pointer"
+                    className="text-[10px] font-mono text-[#7C3AED] underline cursor-pointer"
                   >
                     {isSendingVerify ? 'Sending...' : 'Resend Email'}
                   </button>

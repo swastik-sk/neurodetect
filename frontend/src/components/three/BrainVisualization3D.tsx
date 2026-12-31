@@ -71,11 +71,11 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
     const colors = new Float32Array(count * 3);
     const baseVecs: THREE.Vector3[] = [];
 
-    const cTeal = new THREE.Color('#00D9F5');
-    const cSage = new THREE.Color('#FF168B');
-    const cTerracotta = new THREE.Color('#D50078');
-    const cAmber = new THREE.Color('#B026FF');
-    const cLavender = new THREE.Color('#269BFF');
+    const cTeal = new THREE.Color('#06B6D4');
+    const cSage = new THREE.Color('#7C3AED');
+    const cTerracotta = new THREE.Color('#EC4899');
+    const cAmber = new THREE.Color('#D946EF');
+    const cLavender = new THREE.Color('#2563EB');
 
     for (let i = 0; i < count; i++) {
       const side = rand() > 0.5 ? 1 : -1;
@@ -217,7 +217,7 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
 
         const pulse = 1 + (isMatch ? 0.28 * Math.sin(t * 4 + idx) : 0);
         mesh.scale.setScalar(isMatch ? 1.25 * pulse : 0.75);
-        mat.color.set(slowing ? '#00D9F5' : isMatch ? '#FF168B' : '#40566F');
+        mat.color.set(slowing ? '#06B6D4' : isMatch ? '#7C3AED' : '#4B5563');
         mat.opacity = isMatch ? 0.95 : 0.45;
       });
 
@@ -245,7 +245,7 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
   if (fallback) {
     return (
       <div
-        className={`flex items-center justify-center border border-[#C9E7FF] bg-[#C9E7FF] text-xs text-[#40566F] ${className}`}
+        className={`flex items-center justify-center border border-[#DDD6FE] bg-[#DDD6FE] text-xs text-[#4B5563] ${className}`}
         style={{ height }}
       >
         3D Cortical Spatial Map (WebGL Unavailable)

@@ -29,11 +29,11 @@ export const NeuroLogo: React.FC<NeuroLogoProps> = ({
 
   // Color mappings based on refined natural color palette
   const strokeColor =
-    theme === 'dark' ? '#EAF1FA' : '#0B2038';
+    theme === 'dark' ? '#F8F7FC' : '#18181B';
   const textColor =
-    theme === 'dark' ? 'text-[#EAF1FA]' : 'text-[#0B2038]';
+    theme === 'dark' ? 'text-[#F8F7FC]' : 'text-[#18181B]';
   const subtextColor =
-    theme === 'dark' ? 'text-[#00D9F5]' : 'text-[#FF168B]';
+    theme === 'dark' ? 'text-[#06B6D4]' : 'text-[#7C3AED]';
 
   return (
     <div className={`flex items-center gap-2.5 select-none ${className}`}>
@@ -77,14 +77,14 @@ export const NeuroLogo: React.FC<NeuroLogoProps> = ({
           {/* Central Transverse EEG Waveform (Botanical Teal Caliper Style) */}
           <path
             d="M 6 22 L 13 22 L 16 19 L 19 28 L 22 13 L 25 31 L 28 20 L 31 22 L 38 22"
-            stroke="#FF168B"
+            stroke="#7C3AED"
             strokeWidth="1.3"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
           {/* Minimal Landmark Reference Nodes */}
-          <circle cx="22" cy="13" r="1.3" fill="#FF168B" />
+          <circle cx="22" cy="13" r="1.3" fill="#7C3AED" />
           <circle cx="21" cy="9" r="1.1" fill={strokeColor} />
           <circle cx="23" cy="9" r="1.1" fill={strokeColor} />
         </svg>
@@ -98,7 +98,7 @@ export const NeuroLogo: React.FC<NeuroLogoProps> = ({
               textStyles[size]
             } ${textColor}`}
           >
-            Neuro<span className="font-normal text-[#FF168B]">Detect</span>
+            Neuro<span className="font-normal text-[#7C3AED]">Detect</span>
           </div>
           <span
             className={`font-['JetBrains_Mono',monospace] text-[8px] uppercase tracking-[0.2em] font-normal mt-0.5 ${subtextColor}`}

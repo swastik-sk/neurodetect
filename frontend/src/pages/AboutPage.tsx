@@ -25,28 +25,28 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage }) => {
         className="p-6 lg:p-10 space-y-4"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #C9E7FF',
-          boxShadow: '0 1px 3px rgba(11, 32, 56, 0.03)',
+          border: '1px solid #DDD6FE',
+          boxShadow: '0 1px 3px rgba(24, 24, 27, 0.03)',
         }}
       >
         <div className="flex items-center gap-2">
-          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#FF168B]">
+          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#7C3AED]">
             § 05 / Scientific Protocol & Foundations
           </span>
-          <span className="text-[#C9E7FF]">·</span>
-          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#40566F]">
+          <span className="text-[#DDD6FE]">·</span>
+          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#4B5563]">
             Peer-Reviewed Methodology
           </span>
         </div>
 
         <h1
           className="text-3xl lg:text-5xl font-normal tracking-tight leading-tight"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
         >
           Where Neuroscience Meets Computational Rigor
         </h1>
 
-        <p className="font-['Inter',sans-serif] text-sm lg:text-base text-[#40566F] leading-relaxed max-w-3xl">
+        <p className="font-['Inter',sans-serif] text-sm lg:text-base text-[#4B5563] leading-relaxed max-w-3xl">
           NeuroDetect is an academic research platform investigating whether non-invasive, resting-state electroencephalography (EEG) coupled with machine-learning feature extraction can reliably characterize subclinical cortical slowing in early Alzheimer’s disease.
         </p>
       </div>
@@ -58,25 +58,25 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage }) => {
           className="p-6 lg:p-8 space-y-4"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #C9E7FF',
+            border: '1px solid #DDD6FE',
           }}
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#EAF1FA]">
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#FF168B]">
+          <div className="flex items-center justify-between pb-3 border-b border-[#F8F7FC]">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#7C3AED]">
               Module 01 / Objective
             </span>
-            <Target className="w-4 h-4 text-[#FF168B]" />
+            <Target className="w-4 h-4 text-[#7C3AED]" />
           </div>
           <h3
             className="text-2xl font-normal"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
           >
             Early Electrophysiological Stratification
           </h3>
-          <p className="font-['Inter',sans-serif] text-xs text-[#40566F] leading-relaxed">
+          <p className="font-['Inter',sans-serif] text-xs text-[#4B5563] leading-relaxed">
             Dementia syndromes affect over 55 million individuals globally. While definitive pathological confirmation historically relied on post-mortem tau and amyloid immunohistochemistry, synaptic dysfunction begins decades prior to gross macroscopic atrophy.
           </p>
-          <p className="font-['Inter',sans-serif] text-xs text-[#40566F] leading-relaxed">
+          <p className="font-['Inter',sans-serif] text-xs text-[#4B5563] leading-relaxed">
             By analyzing resting-state microvoltage oscillations across canonical 10-20 montage electrodes, NeuroDetect explores non-invasive markers of cholinergic denervation—specifically diffuse alpha power attenuation and concurrent theta rhythm hypersynchrony.
           </p>
         </div>
@@ -86,35 +86,35 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage }) => {
           className="p-6 lg:p-8 space-y-4"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #C9E7FF',
+            border: '1px solid #DDD6FE',
           }}
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#EAF1FA]">
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#FF168B]">
+          <div className="flex items-center justify-between pb-3 border-b border-[#F8F7FC]">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#7C3AED]">
               Module 02 / Conditioning
             </span>
-            <Activity className="w-4 h-4 text-[#FF168B]" />
+            <Activity className="w-4 h-4 text-[#7C3AED]" />
           </div>
           <h3
             className="text-2xl font-normal"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
           >
             Standardized Signal Preprocessing
           </h3>
-          <p className="font-['Inter',sans-serif] text-xs text-[#40566F] leading-relaxed">
+          <p className="font-['Inter',sans-serif] text-xs text-[#4B5563] leading-relaxed">
             Raw scalp potentials are inherently contaminated by cranial muscle tremor, ocular saccades, and powerline harmonics. All inputs undergo:
           </p>
-          <ul className="space-y-2 text-xs font-['Inter',sans-serif] text-[#0B2038]">
+          <ul className="space-y-2 text-xs font-['Inter',sans-serif] text-[#18181B]">
             <li className="flex items-start gap-2.5">
-              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#FF168B] shrink-0 font-bold mt-0.5">01</span>
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#7C3AED] shrink-0 font-bold mt-0.5">01</span>
               <span><strong>Mains Notch Filter:</strong> Zero-phase IIR notch at 50 Hz / 60 Hz to eliminate electrical distribution interference.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#FF168B] shrink-0 font-bold mt-0.5">02</span>
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#7C3AED] shrink-0 font-bold mt-0.5">02</span>
               <span><strong>Butterworth Bandpass:</strong> 4th-order zero-phase filter bounded between 0.5 Hz and 45.0 Hz to suppress galvanic DC drift.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#FF168B] shrink-0 font-bold mt-0.5">03</span>
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#7C3AED] shrink-0 font-bold mt-0.5">03</span>
               <span><strong>Welch Spectral Estimation:</strong> 2.0-second Hanning-windowed periodograms with 50% overlap for robust PSD computation.</span>
             </li>
           </ul>
@@ -125,35 +125,35 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage }) => {
           className="p-6 lg:p-8 space-y-4"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #C9E7FF',
+            border: '1px solid #DDD6FE',
           }}
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#EAF1FA]">
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#00D9F5]">
+          <div className="flex items-center justify-between pb-3 border-b border-[#F8F7FC]">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#06B6D4]">
               Module 03 / Methodology
             </span>
-            <Cpu className="w-4 h-4 text-[#00D9F5]" />
+            <Cpu className="w-4 h-4 text-[#06B6D4]" />
           </div>
           <h3
             className="text-2xl font-normal"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
           >
             Leakage Prevention & Cross-Validation
           </h3>
-          <p className="font-['Inter',sans-serif] text-xs text-[#40566F] leading-relaxed">
+          <p className="font-['Inter',sans-serif] text-xs text-[#4B5563] leading-relaxed">
             To prevent optimistic artifact overestimation prevalent in literature, our Python machine learning pipeline adheres to strict validation standards:
           </p>
-          <ul className="space-y-2 text-xs font-['Inter',sans-serif] text-[#0B2038]">
+          <ul className="space-y-2 text-xs font-['Inter',sans-serif] text-[#18181B]">
             <li className="flex items-start gap-2.5">
-              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#FF168B] shrink-0 font-bold mt-0.5">01</span>
-              <span><strong>Subject-Level Grouping:</strong> Cross-validation splits enforce <code className="font-['JetBrains_Mono',monospace] bg-[#C9E7FF] px-1 py-0.5 text-[10px] text-[#FF168B]">GroupShuffleSplit</code> ensuring no participant epochs cross train/test boundaries.</span>
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#7C3AED] shrink-0 font-bold mt-0.5">01</span>
+              <span><strong>Subject-Level Grouping:</strong> Cross-validation splits enforce <code className="font-['JetBrains_Mono',monospace] bg-[#DDD6FE] px-1 py-0.5 text-[10px] text-[#7C3AED]">GroupShuffleSplit</code> ensuring no participant epochs cross train/test boundaries.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#FF168B] shrink-0 font-bold mt-0.5">02</span>
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#7C3AED] shrink-0 font-bold mt-0.5">02</span>
               <span><strong>Leakage Exclusion:</strong> Clinical diagnostic scores (such as CDR or Post-hoc MMSE) are strictly barred from the classifier feature space.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#FF168B] shrink-0 font-bold mt-0.5">03</span>
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] text-[#7C3AED] shrink-0 font-bold mt-0.5">03</span>
               <span><strong>Permutation Importance:</strong> Empirical feature rankings compute real loss metrics when spectral bands are independently shuffled.</span>
             </li>
           </ul>
@@ -164,33 +164,33 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage }) => {
           className="p-6 lg:p-8 space-y-4"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #C9E7FF',
+            border: '1px solid #DDD6FE',
           }}
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#EAF1FA]">
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#00D9F5]">
+          <div className="flex items-center justify-between pb-3 border-b border-[#F8F7FC]">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.18em] text-[#06B6D4]">
               Module 04 / Boundaries
             </span>
-            <ShieldAlert className="w-4 h-4 text-[#00D9F5]" />
+            <ShieldAlert className="w-4 h-4 text-[#06B6D4]" />
           </div>
           <h3
             className="text-2xl font-normal"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
           >
             Research Constraints & Ethics
           </h3>
-          <p className="font-['Inter',sans-serif] text-xs text-[#40566F] leading-relaxed">
+          <p className="font-['Inter',sans-serif] text-xs text-[#4B5563] leading-relaxed">
             Electrophysiological slowing is a non-pathognomonic biomarker; similar spectral shifts can arise from vascular multi-infarcts, psychoactive pharmacotherapies, drowsiness, or metabolic disturbances.
           </p>
           <div
             className="p-4 text-xs font-['Inter',sans-serif] leading-relaxed"
             style={{
-              backgroundColor: '#FDE7F3',
-              border: '1px solid #F5A6D6',
-              color: '#0B2038',
+              backgroundColor: '#FCE7F3',
+              border: '1px solid #DDD6FE',
+              color: '#18181B',
             }}
           >
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#D50078] font-bold block mb-1">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#6D28D9] font-bold block mb-1">
               Investigational Use Only
             </span>
             NeuroDetect is an academic research software platform. It has not undergone regulatory clearance by the FDA, EMA, or CE marking. Classification results represent exploratory statistical probabilities and must never be utilized as standalone medical diagnoses.
@@ -203,13 +203,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage }) => {
         className="p-6 lg:p-8 space-y-3"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #C9E7FF',
+          border: '1px solid #DDD6FE',
         }}
       >
-        <h4 className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#FF168B]">
+        <h4 className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#7C3AED]">
           Reference Datasets & Citations
         </h4>
-        <div className="space-y-2 text-xs font-['Inter',sans-serif] text-[#40566F]">
+        <div className="space-y-2 text-xs font-['Inter',sans-serif] text-[#4B5563]">
           <p>
             1. <strong>OASIS-3: Longitudinal Multimodal Neuroimaging:</strong> LaMontagne PJ, Benzinger TLS, Morris JC, et al. OASIS-3: Longitudinal Multimodal Neuroimaging: Normal Aging & Alzheimer&apos;s Disease. <em>medRxiv</em>, 2019.
           </p>

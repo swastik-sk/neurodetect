@@ -100,28 +100,28 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
         className="relative overflow-hidden p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #C9E7FF',
-          boxShadow: '0 1px 3px rgba(11, 32, 56, 0.03)',
+          border: '1px solid #DDD6FE',
+          boxShadow: '0 1px 3px rgba(24, 24, 27, 0.03)',
         }}
       >
         <SectionBackground3D accent="sage" density="low" />
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#FF168B]">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.22em] text-[#7C3AED]">
               § 04 / Longitudinal Registry
             </span>
-            <span className="text-[#C9E7FF]">·</span>
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#40566F]">
+            <span className="text-[#DDD6FE]">·</span>
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#4B5563]">
               Cohort Directory
             </span>
           </div>
           <h2
             className="text-3xl md:text-4xl font-normal tracking-[-0.01em]"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
           >
             Research Participants & Cohort Directory
           </h2>
-          <p className="font-['Inter',sans-serif] text-xs text-[#40566F] mt-2 max-w-2xl leading-relaxed">
+          <p className="font-['Inter',sans-serif] text-xs text-[#4B5563] mt-2 max-w-2xl leading-relaxed">
             Longitudinal participant cohorts, baseline Mini-Mental State Examination (MMSE) scores, demographic strata, and resting-state recording history.
           </p>
         </div>
@@ -140,28 +140,28 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
         className="p-4 flex flex-wrap items-center justify-between gap-4"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #C9E7FF',
+          border: '1px solid #DDD6FE',
         }}
       >
         <div className="relative flex-1 min-w-[260px] max-w-md">
-          <Search className="w-3.5 h-3.5 text-[#40566F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#4B5563] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search participant ID (e.g. SUB-OASIS-401)..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs font-['JetBrains_Mono',monospace] text-[#0B2038] placeholder-[#40566F] outline-none"
+            className="w-full pl-9 pr-3 py-1.5 text-xs font-['JetBrains_Mono',monospace] text-[#18181B] placeholder-[#4B5563] outline-none"
             style={{
-              backgroundColor: '#C9E7FF',
-              border: '1px solid #C9E7FF',
+              backgroundColor: '#DDD6FE',
+              border: '1px solid #DDD6FE',
             }}
-            onFocus={(e) => (e.currentTarget.style.borderColor = '#FF168B')}
-            onBlur={(e) => (e.currentTarget.style.borderColor = '#C9E7FF')}
+            onFocus={(e) => (e.currentTarget.style.borderColor = '#7C3AED')}
+            onBlur={(e) => (e.currentTarget.style.borderColor = '#DDD6FE')}
           />
         </div>
 
-        <div className="font-['JetBrains_Mono',monospace] text-[11px] text-[#40566F]">
-          Active Cohort: <strong className="text-[#0B2038]">{filtered.length}</strong> enrolled subjects
+        <div className="font-['JetBrains_Mono',monospace] text-[11px] text-[#4B5563]">
+          Active Cohort: <strong className="text-[#18181B]">{filtered.length}</strong> enrolled subjects
         </div>
       </div>
 
@@ -173,30 +173,30 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             className="p-5 flex flex-col justify-between transition-colors"
             style={{
               backgroundColor: '#FFFFFF',
-              border: '1px solid #C9E7FF',
+              border: '1px solid #DDD6FE',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#FF168B')}
-            onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#C9E7FF')}
+            onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#7C3AED')}
+            onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#DDD6FE')}
           >
             <div>
               <div
                 className="flex items-center justify-between pb-3 mb-3"
-                style={{ borderBottom: '1px solid #EAF1FA' }}
+                style={{ borderBottom: '1px solid #F8F7FC' }}
               >
                 <div>
-                  <span className="block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider text-[#FF168B]">
+                  <span className="block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider text-[#7C3AED]">
                     Participant ID
                   </span>
-                  <span className="font-['JetBrains_Mono',monospace] text-sm font-semibold text-[#0B2038]">
+                  <span className="font-['JetBrains_Mono',monospace] text-sm font-semibold text-[#18181B]">
                     {p.subjectId}
                   </span>
                 </div>
                 <span
                   className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider px-2.5 py-1"
                   style={{
-                    backgroundColor: '#C9E7FF',
-                    border: '1px solid #C9E7FF',
-                    color: '#40566F',
+                    backgroundColor: '#DDD6FE',
+                    border: '1px solid #DDD6FE',
+                    color: '#4B5563',
                   }}
                 >
                   {p.visitsCount} Longitudinal Visits
@@ -205,55 +205,55 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
 
               {/* Demographic & Clinical Indicators */}
               <div
-                className="grid grid-cols-2 gap-2 text-xs text-[#0B2038] mb-4 p-3"
+                className="grid grid-cols-2 gap-2 text-xs text-[#18181B] mb-4 p-3"
                 style={{
-                  backgroundColor: '#C9E7FF',
-                  border: '1px solid #C9E7FF',
+                  backgroundColor: '#DDD6FE',
+                  border: '1px solid #DDD6FE',
                 }}
               >
                 <div>
-                  <span className="text-[#40566F] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Age / Sex</span>
+                  <span className="text-[#4B5563] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Age / Sex</span>
                   <span className="font-medium">{p.age} yrs · {p.gender}</span>
                 </div>
                 <div>
-                  <span className="text-[#40566F] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Education</span>
+                  <span className="text-[#4B5563] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Education</span>
                   <span className="font-medium">{p.educ}</span>
                 </div>
                 <div>
-                  <span className="text-[#40566F] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Baseline MMSE</span>
-                  <span className="font-['JetBrains_Mono',monospace] font-semibold text-[#FF168B]">{p.lastMmse}</span>
+                  <span className="text-[#4B5563] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Baseline MMSE</span>
+                  <span className="font-['JetBrains_Mono',monospace] font-semibold text-[#7C3AED]">{p.lastMmse}</span>
                 </div>
                 <div>
-                  <span className="text-[#40566F] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Latest Session</span>
-                  <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#40566F]">{p.latestDate}</span>
+                  <span className="text-[#4B5563] block font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider">Latest Session</span>
+                  <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#4B5563]">{p.latestDate}</span>
                 </div>
               </div>
 
               {/* Classifier Status */}
               <div className="mb-5">
-                <span className="font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider text-[#40566F] block mb-1.5">
+                <span className="font-['JetBrains_Mono',monospace] text-[9px] uppercase tracking-wider text-[#4B5563] block mb-1.5">
                   Latest Phenotypic Signature
                 </span>
                 <span
                   className="inline-block px-2.5 py-1 font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider"
                   style={{
                     backgroundColor: p.lastResult.includes('Class B')
-                      ? '#FDE7F3'
+                      ? '#FCE7F3'
                       : p.lastResult.includes('Review')
-                      ? '#E6C9F5'
-                      : '#F8E6F7',
+                      ? '#ECE1FF'
+                      : '#F3E8FF',
                     border: `1px solid ${
                       p.lastResult.includes('Class B')
-                        ? '#F5A6D6'
+                        ? '#DDD6FE'
                         : p.lastResult.includes('Review')
-                        ? '#E6C9F5'
-                        : '#F5A6D6'
+                        ? '#ECE1FF'
+                        : '#DDD6FE'
                     }`,
                     color: p.lastResult.includes('Class B')
-                      ? '#D50078'
+                      ? '#6D28D9'
                       : p.lastResult.includes('Review')
-                      ? '#0B2038'
-                      : '#0B2038',
+                      ? '#18181B'
+                      : '#18181B',
                   }}
                 >
                   {p.lastResult}
@@ -268,22 +268,22 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
               }}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-wider transition-colors cursor-pointer"
               style={{
-                backgroundColor: '#C9E7FF',
-                border: '1px solid #C9E7FF',
-                color: '#0B2038',
+                backgroundColor: '#DDD6FE',
+                border: '1px solid #DDD6FE',
+                color: '#18181B',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#F8E6F7';
-                e.currentTarget.style.borderColor = '#FF168B';
+                e.currentTarget.style.backgroundColor = '#F3E8FF';
+                e.currentTarget.style.borderColor = '#7C3AED';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#C9E7FF';
-                e.currentTarget.style.borderColor = '#C9E7FF';
+                e.currentTarget.style.backgroundColor = '#DDD6FE';
+                e.currentTarget.style.borderColor = '#DDD6FE';
               }}
             >
-              <Activity className="w-3.5 h-3.5 text-[#FF168B]" />
+              <Activity className="w-3.5 h-3.5 text-[#7C3AED]" />
               <span>Launch EEG Analysis</span>
-              <ArrowRight className="w-3 h-3 ml-1 text-[#40566F]" />
+              <ArrowRight className="w-3 h-3 ml-1 text-[#4B5563]" />
             </button>
           </div>
         ))}

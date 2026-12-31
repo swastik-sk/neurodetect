@@ -47,9 +47,9 @@ export const ArtisticBrainVisual: React.FC = () => {
     scene.add(brainSculptureGroup);
 
     // Color palette: Icy Blue, Electric Cyan, Electric Pink
-    const stoneColor = new THREE.Color('#C9E7FF');
-    const sageColor = new THREE.Color('#00D9F5');
-    const deepSageColor = new THREE.Color('#FF168B');
+    const stoneColor = new THREE.Color('#DDD6FE');
+    const sageColor = new THREE.Color('#06B6D4');
+    const deepSageColor = new THREE.Color('#7C3AED');
 
     // Create anatomical node lattice
     const particleCount = 1800;
@@ -287,13 +287,13 @@ export const ArtisticBrainVisual: React.FC = () => {
   return (
     <div className="relative w-full aspect-square max-w-[580px] flex items-center justify-center select-none">
       {/* Soft Ambient Shadow at Base */}
-      <div className="absolute bottom-6 w-3/4 h-16 bg-[#C9E7FF]/60 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute bottom-6 w-3/4 h-16 bg-[#DDD6FE]/60 rounded-full blur-2xl pointer-events-none" />
 
       {/* 3D WebGL Canvas */}
       <div ref={mountRef} className="w-full h-full relative z-10 cursor-grab active:cursor-grabbing" />
 
       {/* Understated Editorial Caption Tag */}
-      <div className="absolute bottom-2 right-4 z-20 text-[10px] font-mono tracking-widest text-[#FF168B] uppercase opacity-75">
+      <div className="absolute bottom-2 right-4 z-20 text-[10px] font-mono tracking-widest text-[#7C3AED] uppercase opacity-75">
         Fig. 01 — Bilateral Cortical Lattice
       </div>
     </div>

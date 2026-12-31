@@ -63,11 +63,11 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
   };
 
   const getBandColor = (band: string): string => {
-    if (band.startsWith('Delta')) return '#1769AA';
-    if (band.startsWith('Theta')) return '#D50078';
-    if (band.startsWith('Alpha')) return '#FF168B';
-    if (band.startsWith('Beta')) return '#00D9F5';
-    return '#269BFF';
+    if (band.startsWith('Delta')) return '#2563EB';
+    if (band.startsWith('Theta')) return '#EC4899';
+    if (band.startsWith('Alpha')) return '#06B6D4';
+    if (band.startsWith('Beta')) return '#7C3AED';
+    return '#D946EF';
   };
 
   return (
@@ -77,28 +77,28 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
         className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #C9E7FF',
-          boxShadow: '0 1px 3px rgba(11, 32, 56, 0.03)',
+          border: '1px solid #DDD6FE',
+          boxShadow: '0 1px 3px rgba(24, 24, 27, 0.03)',
         }}
       >
         <div className="space-y-2">
           <div
             className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace]"
-            style={{ color: '#FF168B' }}
+            style={{ color: '#7C3AED' }}
           >
-            <span style={{ width: '16px', height: '1px', backgroundColor: '#FF168B', display: 'inline-block' }} />
+            <span style={{ width: '16px', height: '1px', backgroundColor: '#7C3AED', display: 'inline-block' }} />
             <span>§ 04 — SCREENING ASSESSMENT ARCHIVE</span>
           </div>
           <h2
             className="text-2xl md:text-3xl font-normal tracking-[-0.01em]"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038', lineHeight: 1.15 }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B', lineHeight: 1.15 }}
           >
             Electrophysiological Screening Summary
           </h2>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-['JetBrains_Mono',monospace]" style={{ color: '#40566F' }}>
-            <span>Record: <strong style={{ color: '#0B2038' }}>{result.recordId}</strong></span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-['JetBrains_Mono',monospace]" style={{ color: '#4B5563' }}>
+            <span>Record: <strong style={{ color: '#18181B' }}>{result.recordId}</strong></span>
             <span>·</span>
-            <span>Subject: <strong style={{ color: '#0B2038' }}>{result.subjectId}</strong></span>
+            <span>Subject: <strong style={{ color: '#18181B' }}>{result.subjectId}</strong></span>
             <span>·</span>
             <span>Age: {result.age} yrs</span>
             <span>·</span>
@@ -113,7 +113,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
             onClick={() => onNavigatePage('visualization')}
             className="nd-btn-outline cursor-pointer"
           >
-            <Activity className="w-3.5 h-3.5" style={{ color: '#FF168B' }} />
+            <Activity className="w-3.5 h-3.5" style={{ color: '#7C3AED' }} />
             <span>Examine Raw Traces</span>
           </button>
           <button
@@ -130,8 +130,8 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
       <div
         className="p-6 md:p-8"
         style={{
-          backgroundColor: isClassB ? '#FDE7F3' : isReview ? '#E6C9F5' : '#F8E6F7',
-          border: `1px solid ${isClassB ? '#00D9F5' : isReview ? '#269BFF' : '#FF168B'}`,
+          backgroundColor: isClassB ? '#FCE7F3' : isReview ? '#ECE1FF' : '#F3E8FF',
+          border: `1px solid ${isClassB ? '#06B6D4' : isReview ? '#2563EB' : '#7C3AED'}`,
         }}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -140,13 +140,13 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
               <span
                 className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider font-semibold"
                 style={{
-                  backgroundColor: isClassB ? '#00D9F5' : isReview ? '#269BFF' : '#FF168B',
-                  color: isClassB ? '#0B2038' : isReview ? '#0B2038' : '#FFFFFF',
+                  backgroundColor: isClassB ? '#06B6D4' : isReview ? '#2563EB' : '#7C3AED',
+                  color: isClassB ? '#18181B' : isReview ? '#18181B' : '#FFFFFF',
                 }}
               >
                 {result.predictedClass}
               </span>
-              <span className="text-xs font-['JetBrains_Mono',monospace] text-[#40566F]">
+              <span className="text-xs font-['JetBrains_Mono',monospace] text-[#4B5563]">
                 {isClassB
                   ? 'Significant Electrophysiological Slowing'
                   : isReview
@@ -157,7 +157,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
 
             <h3
               className="text-2xl md:text-3xl font-normal tracking-[-0.01em]"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038', lineHeight: 1.2 }}
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B', lineHeight: 1.2 }}
             >
               {isClassB
                 ? 'Candidate Cognitive Impairment Biomarker Profile Detected'
@@ -166,7 +166,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
                 : 'Baseline Electrophysiological Dynamics Consistent with Normal Control Profile'}
             </h3>
 
-            <p className="text-xs md:text-sm text-[#0B2038] max-w-3xl leading-relaxed font-['Inter',sans-serif]">
+            <p className="text-xs md:text-sm text-[#18181B] max-w-3xl leading-relaxed font-['Inter',sans-serif]">
               {result.classDescription}
             </p>
           </div>
@@ -174,7 +174,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
           {/* Model Confidence Metric + 3D Cortical Activity */}
           <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-64">
             <div
-              className="p-4 bg-[#FFFFFF] border border-[#C9E7FF]"
+              className="p-4 bg-[#FFFFFF] border border-[#DDD6FE]"
             >
               <BrainVisualization3D
                 variant="results"
@@ -187,32 +187,32 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
               className="p-5 flex flex-col justify-between"
               style={{
                 backgroundColor: '#FFFFFF',
-                border: '1px solid #C9E7FF',
+                border: '1px solid #DDD6FE',
               }}
             >
             <div>
-              <span className="text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-[0.16em] text-[#40566F] block mb-1">
+              <span className="text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-[0.16em] text-[#4B5563] block mb-1">
                 Ensemble Confidence
               </span>
               <div className="flex items-baseline gap-1.5">
                 <span
                   className="text-3xl font-normal"
-                  style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+                  style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
                 >
                   {(result.confidenceScore * 100).toFixed(1)}%
                 </span>
-                <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#40566F]">
+                <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#4B5563]">
                   Posterior
                 </span>
               </div>
             </div>
 
-            <div className="w-full h-1.5 bg-[#EAF1FA] mt-3 overflow-hidden">
+            <div className="w-full h-1.5 bg-[#F8F7FC] mt-3 overflow-hidden">
               <div
                 className="h-full"
                 style={{
                   width: `${(result.confidenceScore * 100).toFixed(0)}%`,
-                  backgroundColor: isClassB ? '#00D9F5' : '#FF168B',
+                  backgroundColor: isClassB ? '#06B6D4' : '#7C3AED',
                 }}
               />
             </div>
@@ -228,22 +228,22 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
           className="lg:col-span-7 p-6 space-y-4"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #C9E7FF',
+            border: '1px solid #DDD6FE',
           }}
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#EAF1FA]">
+          <div className="flex items-center justify-between pb-3 border-b border-[#F8F7FC]">
             <div>
-              <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#FF168B] block mb-0.5">
+              <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#7C3AED] block mb-0.5">
                 Quantitative Indices
               </span>
               <h4
                 className="text-lg font-normal tracking-[-0.01em]"
-                style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+                style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
               >
                 Calculated Electrophysiological Biomarkers
               </h4>
             </div>
-            <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#40566F]">
+            <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#4B5563]">
               Welch PSD Periodogram
             </span>
           </div>
@@ -285,27 +285,27 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
                   key={idx}
                   className="p-3.5 flex flex-col justify-between"
                   style={{
-                    backgroundColor: isWarning ? '#FDE7F3' : '#C9E7FF',
-                    border: `1px solid ${isWarning ? '#00D9F5' : '#C9E7FF'}`,
+                    backgroundColor: isWarning ? '#FCE7F3' : '#DDD6FE',
+                    border: `1px solid ${isWarning ? '#06B6D4' : '#DDD6FE'}`,
                   }}
                 >
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#40566F] block">
+                    <span className="text-[9px] uppercase tracking-wider font-['JetBrains_Mono',monospace] text-[#4B5563] block">
                       {b.name}
                     </span>
                     <div className="flex items-baseline gap-1.5 mt-1">
-                      <span className="font-['JetBrains_Mono',monospace] font-bold text-lg text-[#0B2038]">
+                      <span className="font-['JetBrains_Mono',monospace] font-bold text-lg text-[#18181B]">
                         {b.val}
                       </span>
-                      <span className="text-[10px] text-[#40566F] font-['JetBrains_Mono',monospace]">
+                      <span className="text-[10px] text-[#4B5563] font-['JetBrains_Mono',monospace]">
                         {b.unit}
                       </span>
                     </div>
                   </div>
-                  <div className="mt-3 pt-2 border-t border-[#C9E7FF]/60">
+                  <div className="mt-3 pt-2 border-t border-[#DDD6FE]/60">
                     <span
                       className="text-[9px] font-['JetBrains_Mono',monospace] block truncate"
-                      style={{ color: isWarning ? '#D50078' : '#FF168B' }}
+                      style={{ color: isWarning ? '#6D28D9' : '#7C3AED' }}
                     >
                       {b.sig}
                     </span>
@@ -321,23 +321,23 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
           className="lg:col-span-5 p-6 flex flex-col justify-between"
           style={{
             backgroundColor: '#FFFFFF',
-            border: '1px solid #C9E7FF',
+            border: '1px solid #DDD6FE',
           }}
         >
           <div>
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#EAF1FA]">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#F8F7FC]">
               <div>
-                <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#FF168B] block mb-0.5">
+                <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#7C3AED] block mb-0.5">
                   Frequency Bands
                 </span>
                 <h4
                   className="text-lg font-normal tracking-[-0.01em]"
-                  style={{ fontFamily: "'Cormorant Garamond', serif", color: '#0B2038' }}
+                  style={{ fontFamily: "'Cormorant Garamond', serif", color: '#18181B' }}
                 >
                   Relative Band Power Density
                 </h4>
               </div>
-              <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#40566F]">
+              <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#4B5563]">
                 0.5–45 Hz
               </span>
             </div>
@@ -346,12 +346,12 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
               {result.bandPowers.map((bp) => (
                 <div key={bp.band}>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-[#0B2038] font-medium">{bp.band}</span>
-                    <span className="font-['JetBrains_Mono',monospace] font-semibold text-[#0B2038]">
+                    <span className="text-[#18181B] font-medium">{bp.band}</span>
+                    <span className="font-['JetBrains_Mono',monospace] font-semibold text-[#18181B]">
                       {(bp.patientPower * 100).toFixed(1)}%
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-[#EAF1FA] overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#F8F7FC] overflow-hidden">
                     <div
                       className="h-full"
                       style={{
@@ -365,7 +365,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-[#EAF1FA] text-[11px] text-[#40566F]">
+          <div className="pt-4 mt-4 border-t border-[#F8F7FC] text-[11px] text-[#4B5563]">
             {isClassB
               ? 'Noticeable shift toward lower frequencies (elevated theta/delta ratios).'
               : 'Preserved peak in posterior dominant alpha band (8–13 Hz).'}
@@ -378,33 +378,33 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
         className="p-6 md:p-8 space-y-4"
         style={{
           backgroundColor: '#FFFFFF',
-          border: '1px solid #C9E7FF',
+          border: '1px solid #DDD6FE',
         }}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#EAF1FA]">
-          <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#FF168B]">
+        <div className="flex items-center justify-between pb-3 border-b border-[#F8F7FC]">
+          <span className="text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#7C3AED]">
             Clinical Interpretation Narrative
           </span>
-          <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#40566F]">
+          <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#4B5563]">
             Automated Research Synthesis
           </span>
         </div>
 
-        <p className="text-xs md:text-sm text-[#0B2038] leading-relaxed font-['Inter',sans-serif]">
+        <p className="text-xs md:text-sm text-[#18181B] leading-relaxed font-['Inter',sans-serif]">
           {result.interpretation}
         </p>
 
         <div
           className="p-4 flex items-start gap-3 text-xs"
           style={{
-            backgroundColor: '#C9E7FF',
-            border: '1px solid #C9E7FF',
-            color: '#40566F',
+            backgroundColor: '#DDD6FE',
+            border: '1px solid #DDD6FE',
+            color: '#4B5563',
           }}
         >
-          <ShieldCheck className="w-4 h-4 text-[#FF168B] shrink-0 mt-0.5" />
+          <ShieldCheck className="w-4 h-4 text-[#7C3AED] shrink-0 mt-0.5" />
           <div className="leading-relaxed">
-            <strong className="text-[#0B2038]">Academic Research Disclaimer:</strong> NeuroDetect is a computational neuroscience research platform designed for statistical exploration of electrophysiological markers. Outputs do not constitute formal neurological diagnoses.
+            <strong className="text-[#18181B]">Academic Research Disclaimer:</strong> NeuroDetect is a computational neuroscience research platform designed for statistical exploration of electrophysiological markers. Outputs do not constitute formal neurological diagnoses.
           </div>
         </div>
       </div>
