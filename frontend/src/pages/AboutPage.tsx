@@ -1,15 +1,9 @@
 import React from 'react';
 import {
-  Brain,
   Cpu,
   ShieldAlert,
   Target,
-  Sparkles,
-  Layers,
   Activity,
-  CheckCircle2,
-  FileText,
-  ExternalLink,
 } from 'lucide-react';
 import type { PageView } from '../types';
 
@@ -17,7 +11,7 @@ interface AboutPageProps {
   onNavigatePage: (page: PageView) => void;
 }
 
-export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage }) => {
+export const AboutPage: React.FC<AboutPageProps> = ({ onNavigatePage: _onNavigatePage }) => {
   return (
     <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-150 text-left">
       {/* Editorial Header Banner */}

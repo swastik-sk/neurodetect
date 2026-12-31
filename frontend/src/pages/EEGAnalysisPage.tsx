@@ -37,7 +37,7 @@ const MAX_FILE_SIZE_MB = 250;
 
 export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
   onAnalysisComplete,
-  onNavigatePage,
+  onNavigatePage: _onNavigatePage,
   initialSubject,
 }) => {
   const [selectedFile, setSelectedFile] = useState<{
@@ -50,15 +50,17 @@ export const EEGAnalysisPage: React.FC<EEGAnalysisPageProps> = ({
     format: 'EDF+ (16-ch)',
   });
   const [rawFileObj, setRawFileObj] = useState<File | null>(null);
-  const [uploadProgress, setUploadProgress] = useState<number>(100);
+  const [uploadProgress] = useState<number>(100);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   // Subject Form State
   const [subjectId, setSubjectId] = useState<string>('SUB-OASIS-401');
   const [age, setAge] = useState<number>(72);
   const [gender, setGender] = useState<string>('F');
-  const [duration, setDuration] = useState<string>('10 min');
-  const [samplingRate, setSamplingRate] = useState<number>(256);
+  const [duration] = useState<string>('10 min');
+  const [samplingRate] = useState<number>(256);
+  void uploadProgress;
+  void duration;
 
   // Sync initial subject if passed from cohort registry
   useEffect(() => {

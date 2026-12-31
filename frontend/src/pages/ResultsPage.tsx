@@ -2,11 +2,7 @@ import React from 'react';
 import {
   Download,
   Activity,
-  FileCheck,
-  BarChart3,
-  Brain,
   ShieldCheck,
-  ArrowRight,
 } from 'lucide-react';
 import type { AnalysisResultDetails, PageView } from '../types';
 import { BrainVisualization3D } from '../components/three/BrainVisualization3D';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Bell, Calendar, ChevronDown, CheckCircle2, AlertCircle, Info, Menu } from 'lucide-react';
+import { Search, Bell, Calendar, CheckCircle2, AlertCircle, Info, Menu } from 'lucide-react';
 import type { User } from '../api/client';
 
 interface NavbarProps {
@@ -9,7 +9,7 @@ interface NavbarProps {
   onToggleMobileMenu?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onToggleMobileMenu }) => {
+export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user: _user, onToggleMobileMenu }) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [searchValue, setSearchValue] = useState('');
 

@@ -1,19 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
   Users,
-  ShieldCheck,
   Mail,
   Activity,
   CheckCircle2,
-  XCircle,
   Search,
-  Filter,
   RefreshCw,
   Clock,
-  KeyRound,
-  FileText,
-  UserCheck,
-  UserX,
 } from 'lucide-react';
 import {
   apiAdminMetrics,

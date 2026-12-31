@@ -2,12 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Play,
   Pause,
-  RotateCcw,
   ZoomIn,
   ZoomOut,
-  Sliders,
-  Activity,
-  Layers,
 } from 'lucide-react';
 import type { EEGChannelData } from '../types';
 

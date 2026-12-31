@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
 import {
-  User as UserIcon,
-  Mail,
-  Building2,
-  Shield,
   CheckCircle2,
   Clock,
-  RotateCw,
-  Send,
-  KeyRound,
-  FileCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiResendVerification, apiUpdateProfile } from '../api/client';

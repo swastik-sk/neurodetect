@@ -1,18 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Activity,
   Layers,
-  Sparkles,
-  Download,
-  Filter,
-  Eye,
-  Sliders,
-  Maximize2,
-  FileText,
 } from 'lucide-react';
 import { WaveformChart } from '../components/WaveformChart';
 import { BrainVisualization3D } from '../components/three/BrainVisualization3D';
-import { EEG_CHANNELS, getFullEEGDataset } from '../data/sampleData';
+import { getFullEEGDataset } from '../data/sampleData';
 import type { EEGChannelData, PageView } from '../types';
 
 interface SignalVisualizationPageProps {

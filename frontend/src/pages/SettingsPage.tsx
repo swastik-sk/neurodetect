@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   Save,
 } from 'lucide-react';
-import { apiHealth, getApiBaseUrl, setCustomBackendUrl } from '../api/client';
+import { getApiBaseUrl, setCustomBackendUrl } from '../api/client';
 import { SectionBackground3D } from '../components/three/SectionBackground3D';
 
 export const SettingsPage: React.FC = () => {

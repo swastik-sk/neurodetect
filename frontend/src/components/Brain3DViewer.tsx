@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { Activity, Radio, Cpu, Sparkles } from 'lucide-react';
+import { Activity, Cpu } from 'lucide-react';
 
 export const Brain3DViewer: React.FC = () => {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const container = mountRef.current;
@@ -40,6 +39,7 @@ export const Brain3DViewer: React.FC = () => {
     const cyanColor = new THREE.Color('#56C6D8');
     const blueColor = new THREE.Color('#C084FC');
     const deepBlueColor = new THREE.Color('#64748B');
+    void blueColor;
 
     let pIdx = 0;
     for (let i = 0; i < particleCount; i++) {
@@ -197,7 +197,6 @@ export const Brain3DViewer: React.FC = () => {
       const y = (event.clientY - rect.top) / rect.height - 0.5;
       targetRotationY = x * 0.8;
       targetRotationX = y * 0.6;
-      setMousePos({ x: Math.round(x * 100), y: Math.round(y * 100) });
     };
 
     window.addEventListener('mousemove', handleMouseMove);

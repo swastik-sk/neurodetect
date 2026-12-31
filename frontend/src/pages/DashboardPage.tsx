@@ -1,16 +1,9 @@
 import React from 'react';
 import {
   Activity,
-  Brain,
-  CheckCircle2,
-  Clock,
   Eye,
   Plus,
   ShieldCheck,
-  TrendingUp,
-  FileText,
-  Users,
-  Layers,
   ArrowRight,
 } from 'lucide-react';
 import type { AnalysisRecord, PageView } from '../types';

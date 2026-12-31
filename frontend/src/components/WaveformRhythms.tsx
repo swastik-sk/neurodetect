@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Play, Pause, Activity, Zap, CheckCircle2, Sliders } from 'lucide-react';
+import React, { useState } from 'react';
+import { Play, Pause, Activity, CheckCircle2 } from 'lucide-react';
 
 export const WaveformRhythms: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'alpha' | 'beta' | 'theta' | 'delta'>('alpha');
@@ -149,7 +149,6 @@ export const WaveformRhythms: React.FC = () => {
 // Section 4: Full Multi-Channel Interactive Dark-Mode EEG Visualizer for Landing Page
 export const DarkMultiChannelViewer: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(true);
-  const [activeChannel, setActiveChannel] = useState('All Channels');
 
   const channels = ['Fp1', 'Fp2', 'C3', 'C4', 'P3', 'P4', 'O1', 'O2'];
 

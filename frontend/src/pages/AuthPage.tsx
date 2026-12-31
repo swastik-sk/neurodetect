@@ -8,14 +8,11 @@ import {
   CheckCircle2,
   Building2,
   Mail,
-  ShieldCheck,
   Server,
   Lock,
   User as UserIcon,
   Settings,
   Link2,
-  Terminal,
-  ExternalLink,
 } from 'lucide-react';
 import { NeuroLogo } from '../components/NeuroLogo';
 import { useAuth } from '../context/AuthContext';
@@ -24,7 +21,6 @@ import {
   getApiBaseUrl,
   setCustomBackendUrl,
   clearCustomBackendUrl,
-  type ConnectionStatus,
   type ServerHealthInfo,
 } from '../api/client';
 
@@ -96,7 +92,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
       } else {
         setEndpointTestMsg({ ok: false, text: `Server returned HTTP ${res.status}` });
       }
-    } catch (e: any) {
+    } catch {
       if (typeof window !== "undefined" && window.location.protocol === "https:" && clean.startsWith("http:")) {
         setEndpointTestMsg({
           ok: false,

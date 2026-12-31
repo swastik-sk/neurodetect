@@ -31,7 +31,7 @@ import {
 // ── App shell wired with auth ─────────────────────────────────────────────────
 
 function AppShell() {
-  const { user, isLoading, isAuthenticated, logout, refreshUser } = useAuth();
+  const { user, isAuthenticated, logout, refreshUser } = useAuth();
 
   // Page routing
   const [currentPage, setCurrentPage] = useState<PageView>('landing');

@@ -212,7 +212,7 @@ export async function checkBackendConnection(): Promise<ServerHealthInfo> {
       };
     }
     return { status: "disconnected" };
-  } catch (err) {
+  } catch {
     return { status: "disconnected" };
   }
 }
@@ -276,7 +276,7 @@ async function apiFetch<T>(
       return { data: null, error: (json as ApiError).error || `HTTP error ${res.status}` };
     }
     return { data: json as T, error: null };
-  } catch (err: unknown) {
+  } catch {
     return {
       data: null,
       error:
