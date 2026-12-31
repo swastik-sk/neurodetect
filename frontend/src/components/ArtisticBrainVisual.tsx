@@ -28,16 +28,16 @@ export const ArtisticBrainVisual: React.FC = () => {
 
     // 2. Controlled Natural Lighting (Editorial Gallery Lighting)
     // Soft warm ambient fill
-    const ambientLight = new THREE.AmbientLight(0xf4f1ea, 1.4);
+    const ambientLight = new THREE.AmbientLight(0xf7f3ea, 1.4);
     scene.add(ambientLight);
 
     // Top-left soft directional gallery key light
-    const keyLight = new THREE.DirectionalLight(0xfffdfa, 1.6);
+    const keyLight = new THREE.DirectionalLight(0xfffcf6, 1.6);
     keyLight.position.set(120, 160, 100);
     scene.add(keyLight);
 
-    // Soft sage-tinted bounce light from the opposite lower angle
-    const bounceLight = new THREE.DirectionalLight(0x768a79, 0.7);
+    // Soft dusty-rose bounce light from the opposite lower angle
+    const bounceLight = new THREE.DirectionalLight(0xd9a69a, 0.7);
     bounceLight.position.set(-100, -80, -60);
     scene.add(bounceLight);
 
@@ -46,10 +46,10 @@ export const ArtisticBrainVisual: React.FC = () => {
     const brainSculptureGroup = new THREE.Group();
     scene.add(brainSculptureGroup);
 
-    // Color palette: Muted sage, pale stone, warm ivory
-    const stoneColor = new THREE.Color('#D8D4CA');
-    const sageColor = new THREE.Color('#768A79');
-    const deepSageColor = new THREE.Color('#4E6152');
+    // Color palette: Light warm grey, dusty rose, muted terracotta
+    const stoneColor = new THREE.Color('#DED5C9');
+    const sageColor = new THREE.Color('#D9A69A');
+    const deepSageColor = new THREE.Color('#C77B61');
 
     // Create anatomical node lattice
     const particleCount = 1800;
@@ -175,7 +175,7 @@ export const ArtisticBrainVisual: React.FC = () => {
 
     const signalMaterial = new THREE.PointsMaterial({
       size: 3.5,
-      color: 0x527c78, // Muted teal
+      color: 0xc77b61, // Muted terracotta
       transparent: true,
       opacity: 0.75,
     });
@@ -186,7 +186,7 @@ export const ArtisticBrainVisual: React.FC = () => {
     // 4. Subtle Ambient Base Halo (Soft scientific compass ring)
     const compassGeometry = new THREE.RingGeometry(76, 76.8, 80);
     const compassMaterial = new THREE.MeshBasicMaterial({
-      color: 0x768a79,
+      color: 0xd9a69a,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.12,
@@ -198,7 +198,7 @@ export const ArtisticBrainVisual: React.FC = () => {
     // Subtle natural shadow plane beneath
     const shadowGeo = new THREE.PlaneGeometry(160, 160);
     const shadowMat = new THREE.MeshBasicMaterial({
-      color: 0xe5e1d6,
+      color: 0xeae2d5,
       transparent: true,
       opacity: 0.45,
     });
@@ -287,13 +287,13 @@ export const ArtisticBrainVisual: React.FC = () => {
   return (
     <div className="relative w-full aspect-square max-w-[580px] flex items-center justify-center select-none">
       {/* Soft Ambient Shadow at Base */}
-      <div className="absolute bottom-6 w-3/4 h-16 bg-[#E0DDD5]/60 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute bottom-6 w-3/4 h-16 bg-[#DED5C9]/60 rounded-full blur-2xl pointer-events-none" />
 
       {/* 3D WebGL Canvas */}
       <div ref={mountRef} className="w-full h-full relative z-10 cursor-grab active:cursor-grabbing" />
 
       {/* Understated Editorial Caption Tag */}
-      <div className="absolute bottom-2 right-4 z-20 text-[10px] font-mono tracking-widest text-[#768A79] uppercase opacity-75">
+      <div className="absolute bottom-2 right-4 z-20 text-[10px] font-mono tracking-widest text-[#C77B61] uppercase opacity-75">
         Fig. 01 — Bilateral Cortical Lattice
       </div>
     </div>

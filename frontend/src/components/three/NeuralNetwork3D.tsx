@@ -57,7 +57,7 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
 
     // 1. Scene & Camera
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xf6f4ef, 0.0018);
+    scene.fog = new THREE.FogExp2(0xf7f3ea, 0.0018);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1200);
     camera.position.set(0, 8, 255);
@@ -74,19 +74,19 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
     renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
-    // 2. Volumetric-style Botanical Lighting
-    const ambient = new THREE.AmbientLight(0xf6f4ef, 1.35);
+    // 2. Warm Medical-Scientific Lighting
+    const ambient = new THREE.AmbientLight(0xf7f3ea, 1.35);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    const keyLight = new THREE.DirectionalLight(0xfffcf6, 1.5);
     keyLight.position.set(140, 180, 120);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x5d8277, 0.9);
+    const rimLight = new THREE.DirectionalLight(0xc77b61, 0.9);
     rimLight.position.set(-140, -90, -80);
     scene.add(rimLight);
 
-    const warmFill = new THREE.PointLight(0xe4c58a, 0.75, 420);
+    const warmFill = new THREE.PointLight(0xd6b56d, 0.75, 420);
     warmFill.position.set(70, -60, 110);
     scene.add(warmFill);
 
@@ -98,12 +98,12 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
     scene.add(bgParticlesGroup);
 
     // Brand Palette
-    const colTeal = new THREE.Color('#5D8277');
-    const colSage = new THREE.Color('#789483');
-    const colPaleSage = new THREE.Color('#C5D5C8');
-    const colLavender = new THREE.Color('#B9A9CF');
-    const colTerracotta = new THREE.Color('#DDA6A0');
-    const colAmber = new THREE.Color('#E4C58A');
+    const colTeal = new THREE.Color('#C77B61');
+    const colSage = new THREE.Color('#D9A69A');
+    const colPaleSage = new THREE.Color('#EAE2D5');
+    const colLavender = new THREE.Color('#D9A69A');
+    const colTerracotta = new THREE.Color('#C77B61');
+    const colAmber = new THREE.Color('#D6B56D');
 
     // Deterministic PRNG for consistent anatomical geometry
     let seed = 4219;
@@ -249,7 +249,7 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
     // Subtle orbital telemetry ring around cortex
     const ringGeo = new THREE.RingGeometry(82, 82.45, 96);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x789483,
+      color: 0xd9a69a,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.22,
@@ -443,13 +443,13 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
   if (!webglOk) {
     return (
       <div
-        className={`flex items-center justify-center border border-[#E2DDD5] bg-[#FAF9F6] text-center p-8 ${className}`}
+        className={`flex items-center justify-center border border-[#DED5C9] bg-[#EAE2D5] text-center p-8 ${className}`}
       >
         <div>
-          <p className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#789483] mb-2">
+          <p className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#C77B61] mb-2">
             Cortical Connectome Model
           </p>
-          <p className="font-['Cormorant_Garamond',serif] text-2xl text-[#353A36]">
+          <p className="font-['Cormorant_Garamond',serif] text-2xl text-[#302D2A]">
             1,550 Cortical Nodes · 10-20 Montage Active
           </p>
         </div>

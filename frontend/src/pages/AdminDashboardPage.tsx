@@ -97,23 +97,23 @@ export const AdminDashboardPage: React.FC = () => {
       <div
         className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
         style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #E2DDD5',
-          boxShadow: '0 1px 3px rgba(53, 58, 54, 0.03)',
+          backgroundColor: '#FFFCF6',
+          border: '1px solid #DED5C9',
+          boxShadow: '0 1px 3px rgba(48, 45, 42, 0.03)',
         }}
       >
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#789483]">
-            <span style={{ width: '16px', height: '1px', backgroundColor: '#789483', display: 'inline-block' }} />
+          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace] text-[#C77B61]">
+            <span style={{ width: '16px', height: '1px', backgroundColor: '#C77B61', display: 'inline-block' }} />
             <span>§ 08 — INSTITUTIONAL ACCESS GOVERNANCE</span>
           </div>
           <h2
             className="text-2xl md:text-3xl font-normal tracking-[-0.01em]"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#353A36' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#302D2A' }}
           >
             User Administration &amp; Audit Console
           </h2>
-          <p className="text-xs md:text-sm text-[#858983] max-w-2xl">
+          <p className="text-xs md:text-sm text-[#81766D] max-w-2xl">
             Live database registry of enrolled clinical investigators, real SMTP confirmation status,
             login event histories, and role-based permissions.
           </p>
@@ -131,12 +131,12 @@ export const AdminDashboardPage: React.FC = () => {
       {actionNotice && (
         <div
           className="p-3.5 flex items-center justify-between text-xs animate-in fade-in"
-          style={{ backgroundColor: '#E3EBE4', border: '1px solid #D1DCD3', color: '#353A36' }}
+          style={{ backgroundColor: '#F4E8E2', border: '1px solid #E6CEC6', color: '#302D2A' }}
         >
           <span>{actionNotice}</span>
           <button
             onClick={() => setActionNotice(null)}
-            className="font-['JetBrains_Mono',monospace] text-[10px] text-[#5D8277] hover:underline cursor-pointer"
+            className="font-['JetBrains_Mono',monospace] text-[10px] text-[#C77B61] hover:underline cursor-pointer"
           >
             Dismiss
           </button>
@@ -145,82 +145,82 @@ export const AdminDashboardPage: React.FC = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 bg-white border border-[#E2DDD5] space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#858983]">
+        <div className="p-5 bg-white border border-[#DED5C9] space-y-1">
+          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#81766D]">
             <span>Enrolled Accounts</span>
-            <Users className="w-3.5 h-3.5 text-[#5D8277]" />
+            <Users className="w-3.5 h-3.5 text-[#C77B61]" />
           </div>
-          <div className="text-2xl font-serif text-[#353A36]">
+          <div className="text-2xl font-serif text-[#302D2A]">
             {metrics?.total_users ?? totalUsers}
           </div>
-          <div className="text-[11px] text-[#6F7570]">
+          <div className="text-[11px] text-[#81766D]">
             {metrics?.active_accounts ?? 0} active · {metrics?.disabled_accounts ?? 0} disabled
           </div>
         </div>
 
-        <div className="p-5 bg-white border border-[#E2DDD5] space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#858983]">
+        <div className="p-5 bg-white border border-[#DED5C9] space-y-1">
+          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#81766D]">
             <span>Email Verifications</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#789483]" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#C77B61]" />
           </div>
-          <div className="text-2xl font-serif text-[#353A36]">
+          <div className="text-2xl font-serif text-[#302D2A]">
             {metrics?.verified_users ?? 0}
           </div>
-          <div className="text-[11px] text-[#6F7570]">
+          <div className="text-[11px] text-[#81766D]">
             {metrics?.unverified_users ?? 0} pending confirmation
           </div>
         </div>
 
-        <div className="p-5 bg-white border border-[#E2DDD5] space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#858983]">
+        <div className="p-5 bg-white border border-[#DED5C9] space-y-1">
+          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#81766D]">
             <span>SMTP Dispatches</span>
-            <Mail className="w-3.5 h-3.5 text-[#5D8277]" />
+            <Mail className="w-3.5 h-3.5 text-[#C77B61]" />
           </div>
-          <div className="text-2xl font-serif text-[#353A36]">
+          <div className="text-2xl font-serif text-[#302D2A]">
             {metrics?.emails_sent ?? 0}
           </div>
-          <div className="text-[11px] text-[#6F7570]">
+          <div className="text-[11px] text-[#81766D]">
             {metrics?.emails_failed ?? 0} delivery exceptions
           </div>
         </div>
 
-        <div className="p-5 bg-white border border-[#E2DDD5] space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#858983]">
+        <div className="p-5 bg-white border border-[#DED5C9] space-y-1">
+          <div className="flex items-center justify-between text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#81766D]">
             <span>Authenticated Sessions</span>
-            <Activity className="w-3.5 h-3.5 text-[#789483]" />
+            <Activity className="w-3.5 h-3.5 text-[#C77B61]" />
           </div>
-          <div className="text-2xl font-serif text-[#353A36]">
+          <div className="text-2xl font-serif text-[#302D2A]">
             {metrics?.total_logins ?? 0}
           </div>
-          <div className="text-[11px] text-[#6F7570]">
+          <div className="text-[11px] text-[#81766D]">
             PBKDF2-HMAC-SHA256 audits
           </div>
         </div>
       </div>
 
       {/* User Management Registry Table */}
-      <div className="bg-white border border-[#E2DDD5]">
+      <div className="bg-white border border-[#DED5C9]">
         {/* Controls Bar */}
-        <div className="p-4 border-b border-[#ECE7DF] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="p-4 border-b border-[#DED5C9] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#858983]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#81766D]" />
             <input
               type="text"
               placeholder="Search by investigator name, email, institution, or User ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full text-xs pl-8 pr-3 py-1.5 border border-[#E2DDD5] outline-none"
+              className="w-full text-xs pl-8 pr-3 py-1.5 border border-[#DED5C9] outline-none"
             />
           </form>
 
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#858983]">
+            <span className="text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider text-[#81766D]">
               Status:
             </span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-xs py-1.5 px-2.5 border border-[#E2DDD5] bg-white outline-none cursor-pointer"
+              className="text-xs py-1.5 px-2.5 border border-[#DED5C9] bg-white outline-none cursor-pointer"
             >
               <option value="">All Accounts</option>
               <option value="active">Active Only</option>
@@ -233,7 +233,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#ECE7DF] bg-[#FAF9F6] text-[#858983] font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider">
+              <tr className="border-b border-[#DED5C9] bg-[#EAE2D5] text-[#81766D] font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider">
                 <th className="py-3 px-4">User ID</th>
                 <th className="py-3 px-4">Investigator &amp; Institution</th>
                 <th className="py-3 px-4">Role</th>
@@ -243,15 +243,15 @@ export const AdminDashboardPage: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F6F4EF]">
+            <tbody className="divide-y divide-[#F7F3EA]">
               {users.map((u) => (
-                <tr key={u.id} className="hover:bg-[#FAF9F6] transition-colors">
-                  <td className="py-3 px-4 font-['JetBrains_Mono',monospace] font-semibold text-[#5D8277]">
+                <tr key={u.id} className="hover:bg-[#EAE2D5] transition-colors">
+                  <td className="py-3 px-4 font-['JetBrains_Mono',monospace] font-semibold text-[#C77B61]">
                     {u.user_id}
                   </td>
                   <td className="py-3 px-4">
-                    <div className="font-medium text-[#353A36]">{u.name}</div>
-                    <div className="text-[11px] text-[#858983]">
+                    <div className="font-medium text-[#302D2A]">{u.name}</div>
+                    <div className="text-[11px] text-[#81766D]">
                       {u.email} · {u.institution || 'Independent Medical Institute'}
                     </div>
                   </td>
@@ -259,9 +259,9 @@ export const AdminDashboardPage: React.FC = () => {
                     <span
                       className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider"
                       style={{
-                        backgroundColor: u.role === 'admin' ? '#FAF9F6' : '#E3EBE4',
-                        color: u.role === 'admin' ? '#8C4E48' : '#5D8277',
-                        border: `1px solid ${u.role === 'admin' ? '#DDA6A0' : '#D1DCD3'}`,
+                        backgroundColor: u.role === 'admin' ? '#EAE2D5' : '#F4E8E2',
+                        color: u.role === 'admin' ? '#8F4435' : '#C77B61',
+                        border: `1px solid ${u.role === 'admin' ? '#D9A69A' : '#E6CEC6'}`,
                       }}
                     >
                       {u.role}
@@ -269,12 +269,12 @@ export const AdminDashboardPage: React.FC = () => {
                   </td>
                   <td className="py-3 px-4">
                     {u.email_verified ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] text-[#5D8277]">
+                      <span className="inline-flex items-center gap-1 text-[10px] text-[#C77B61]">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>Verified</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] text-[#858983]">
+                      <span className="inline-flex items-center gap-1 text-[10px] text-[#81766D]">
                         <Clock className="w-3 h-3" />
                         <span>Pending</span>
                       </span>
@@ -284,8 +284,8 @@ export const AdminDashboardPage: React.FC = () => {
                     <span
                       className={`inline-block px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase ${
                         u.account_status === 'disabled'
-                          ? 'bg-[#FDF3F2] text-[#8C4E48] border border-[#DDA6A0]'
-                          : 'bg-[#E3EBE4] text-[#5D8277] border border-[#D1DCD3]'
+                          ? 'bg-[#F9EBE8] text-[#8F4435] border border-[#D9A69A]'
+                          : 'bg-[#F4E8E2] text-[#C77B61] border border-[#E6CEC6]'
                       }`}
                     >
                       {u.account_status || 'active'}
@@ -297,14 +297,14 @@ export const AdminDashboardPage: React.FC = () => {
                   <td className="py-3 px-4 text-right space-x-2">
                     <button
                       onClick={() => handleInspectUser(u.id)}
-                      className="text-[11px] text-[#5D8277] hover:underline cursor-pointer"
+                      className="text-[11px] text-[#C77B61] hover:underline cursor-pointer"
                     >
                       Audit
                     </button>
                     <button
                       onClick={() => handleToggleStatus(u)}
                       className={`text-[11px] hover:underline cursor-pointer ${
-                        u.account_status === 'disabled' ? 'text-[#5D8277]' : 'text-[#8C4E48]'
+                        u.account_status === 'disabled' ? 'text-[#C77B61]' : 'text-[#8F4435]'
                       }`}
                     >
                       {u.account_status === 'disabled' ? 'Enable' : 'Disable'}
@@ -319,14 +319,14 @@ export const AdminDashboardPage: React.FC = () => {
 
       {/* Individual User Audit Modal / Inspection Drawer */}
       {selectedUserDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#353A36]/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-2xl bg-white border border-[#E2DDD5] p-6 max-h-[90vh] overflow-y-auto space-y-5 shadow-xl text-left">
-            <div className="flex items-center justify-between pb-3 border-b border-[#ECE7DF]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#302D2A]/40 backdrop-blur-xs p-4">
+          <div className="w-full max-w-2xl bg-white border border-[#DED5C9] p-6 max-h-[90vh] overflow-y-auto space-y-5 shadow-xl text-left">
+            <div className="flex items-center justify-between pb-3 border-b border-[#DED5C9]">
               <div>
-                <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#789483]">
+                <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#C77B61]">
                   Account Audit Dossier
                 </span>
-                <h3 className="text-xl font-serif text-[#353A36]">
+                <h3 className="text-xl font-serif text-[#302D2A]">
                   {selectedUserDetail.name} ({selectedUserDetail.user_id})
                 </h3>
               </div>
@@ -339,17 +339,17 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Quick Specs */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs bg-[#FAF9F6] p-4 border border-[#E2DDD5]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs bg-[#EAE2D5] p-4 border border-[#DED5C9]">
               <div>
-                <span className="text-[#858983] block text-[10px]">Email:</span>
+                <span className="text-[#81766D] block text-[10px]">Email:</span>
                 <strong>{selectedUserDetail.email}</strong>
               </div>
               <div>
-                <span className="text-[#858983] block text-[10px]">Institution:</span>
+                <span className="text-[#81766D] block text-[10px]">Institution:</span>
                 <span>{selectedUserDetail.institution}</span>
               </div>
               <div>
-                <span className="text-[#858983] block text-[10px]">Role:</span>
+                <span className="text-[#81766D] block text-[10px]">Role:</span>
                 <div className="flex gap-1 mt-0.5">
                   {(['researcher', 'admin', 'demo'] as const).map((r) => (
                     <button
@@ -357,8 +357,8 @@ export const AdminDashboardPage: React.FC = () => {
                       onClick={() => handleRoleChange(selectedUserDetail, r)}
                       className={`px-1.5 py-0.5 text-[9px] font-mono uppercase cursor-pointer ${
                         selectedUserDetail.role === r
-                          ? 'bg-[#5D8277] text-white'
-                          : 'bg-white border border-[#D9D4CB] text-[#353A36]'
+                          ? 'bg-[#C77B61] text-white'
+                          : 'bg-white border border-[#DED5C9] text-[#302D2A]'
                       }`}
                     >
                       {r}
@@ -370,23 +370,23 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Recent Login History */}
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#789483] font-mono mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#C77B61] font-mono mb-2">
                 Recent Login Attempts &amp; Sessions
               </h4>
-              <div className="border border-[#E2DDD5] divide-y divide-[#F6F4EF] text-xs max-h-36 overflow-y-auto">
+              <div className="border border-[#DED5C9] divide-y divide-[#F7F3EA] text-xs max-h-36 overflow-y-auto">
                 {(selectedUserDetail.login_history || []).map((lh: any) => (
                   <div key={lh.id} className="p-2.5 flex items-center justify-between">
                     <div>
                       <span
                         className={`font-mono text-[9px] px-1.5 py-0.5 mr-2 ${
-                          lh.outcome === 'SUCCESS' ? 'bg-[#E3EBE4] text-[#5D8277]' : 'bg-[#FDF3F2] text-[#8C4E48]'
+                          lh.outcome === 'SUCCESS' ? 'bg-[#F4E8E2] text-[#C77B61]' : 'bg-[#F9EBE8] text-[#8F4435]'
                         }`}
                       >
                         {lh.outcome}
                       </span>
-                      <span className="text-[#6F7570] text-[11px]">{lh.ip_address || 'Local IP'}</span>
+                      <span className="text-[#81766D] text-[11px]">{lh.ip_address || 'Local IP'}</span>
                     </div>
-                    <span className="text-[10px] font-mono text-[#858983]">{lh.timestamp}</span>
+                    <span className="text-[10px] font-mono text-[#81766D]">{lh.timestamp}</span>
                   </div>
                 ))}
               </div>
@@ -394,23 +394,23 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* Email Activity History */}
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#789483] font-mono mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#C77B61] font-mono mb-2">
                 Automated SMTP Dispatches
               </h4>
-              <div className="border border-[#E2DDD5] divide-y divide-[#F6F4EF] text-xs max-h-36 overflow-y-auto">
+              <div className="border border-[#DED5C9] divide-y divide-[#F7F3EA] text-xs max-h-36 overflow-y-auto">
                 {(selectedUserDetail.email_activity || []).map((ea: any) => (
                   <div key={ea.id} className="p-2.5 flex items-center justify-between">
                     <div>
                       <span
                         className={`font-mono text-[9px] px-1.5 py-0.5 mr-2 ${
-                          ea.delivery_status === 'SENT' ? 'bg-[#E3EBE4] text-[#5D8277]' : 'bg-[#FDF3F2] text-[#8C4E48]'
+                          ea.delivery_status === 'SENT' ? 'bg-[#F4E8E2] text-[#C77B61]' : 'bg-[#F9EBE8] text-[#8F4435]'
                         }`}
                       >
                         {ea.delivery_status}
                       </span>
                       <span className="font-medium">{ea.subject}</span>
                     </div>
-                    <span className="text-[10px] font-mono text-[#858983]">{ea.sent_at}</span>
+                    <span className="text-[10px] font-mono text-[#81766D]">{ea.sent_at}</span>
                   </div>
                 ))}
               </div>

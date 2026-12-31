@@ -71,11 +71,11 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
     const colors = new Float32Array(count * 3);
     const baseVecs: THREE.Vector3[] = [];
 
-    const cTeal = new THREE.Color('#5D8277');
-    const cSage = new THREE.Color('#789483');
-    const cTerracotta = new THREE.Color('#DDA6A0');
-    const cAmber = new THREE.Color('#E4C58A');
-    const cLavender = new THREE.Color('#B9A9CF');
+    const cTeal = new THREE.Color('#C77B61');
+    const cSage = new THREE.Color('#D9A69A');
+    const cTerracotta = new THREE.Color('#C77B61');
+    const cAmber = new THREE.Color('#D6B56D');
+    const cLavender = new THREE.Color('#D9A69A');
 
     for (let i = 0; i < count; i++) {
       const side = rand() > 0.5 ? 1 : -1;
@@ -129,7 +129,7 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
     }
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineCoords, 3));
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x789483, transparent: true, opacity: 0.25 });
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xd9a69a, transparent: true, opacity: 0.25 });
     group.add(new THREE.LineSegments(lineGeo, lineMat));
 
     // 10-20 Electrode Spatial Markers
@@ -146,7 +146,7 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
     const markerGeo = new THREE.SphereGeometry(2.1, 12, 12);
     const markerMeshes: { name: string; mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }[] = [];
     Object.entries(electrodeCoords).forEach(([name, [ex, ey, ez]]) => {
-      const mat = new THREE.MeshBasicMaterial({ color: 0x5d8277, transparent: true, opacity: 0.85 });
+      const mat = new THREE.MeshBasicMaterial({ color: 0xc77b61, transparent: true, opacity: 0.85 });
       const mesh = new THREE.Mesh(markerGeo, mat);
       mesh.position.set(ex, ey, ez);
       group.add(mesh);
@@ -217,7 +217,7 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
 
         const pulse = 1 + (isMatch ? 0.28 * Math.sin(t * 4 + idx) : 0);
         mesh.scale.setScalar(isMatch ? 1.25 * pulse : 0.75);
-        mat.color.set(slowing ? '#DDA6A0' : isMatch ? '#5D8277' : '#B0ABA0');
+        mat.color.set(slowing ? '#D9A69A' : isMatch ? '#C77B61' : '#81766D');
         mat.opacity = isMatch ? 0.95 : 0.45;
       });
 
@@ -245,7 +245,7 @@ export const BrainVisualization3D: React.FC<BrainVisualization3DProps> = ({
   if (fallback) {
     return (
       <div
-        className={`flex items-center justify-center border border-[#E2DDD5] bg-[#FAF9F6] text-xs text-[#858983] ${className}`}
+        className={`flex items-center justify-center border border-[#DED5C9] bg-[#EAE2D5] text-xs text-[#81766D] ${className}`}
         style={{ height }}
       >
         3D Cortical Spatial Map (WebGL Unavailable)
