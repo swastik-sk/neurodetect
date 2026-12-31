@@ -146,17 +146,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
 
   // Password Strength Calculation (0 - 4)
   const getPasswordStrength = (pass: string): { score: number; label: string; color: string } => {
-    if (!pass) return { score: 0, label: 'None', color: '#DED5C9' };
+    if (!pass) return { score: 0, label: 'None', color: '#DCE7F3' };
     let score = 0;
     if (pass.length >= 8) score++;
     if (pass.length >= 12) score++;
     if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) score++;
     if (/\d/.test(pass) || /[^A-Za-z0-9]/.test(pass)) score++;
 
-    if (score <= 1) return { score: 1, label: 'Weak (8+ chars required)', color: '#D9A69A' };
-    if (score === 2) return { score: 2, label: 'Moderate', color: '#D6B56D' };
-    if (score === 3) return { score: 3, label: 'Strong', color: '#C77B61' };
-    return { score: 4, label: 'Excellent (Institutional Grade)', color: '#C77B61' };
+    if (score <= 1) return { score: 1, label: 'Weak (8+ chars required)', color: '#56C6D8' };
+    if (score === 2) return { score: 2, label: 'Moderate', color: '#C084FC' };
+    if (score === 3) return { score: 3, label: 'Strong', color: '#E83E91' };
+    return { score: 4, label: 'Excellent (Institutional Grade)', color: '#E83E91' };
   };
 
   const strength = getPasswordStrength(password);
@@ -246,21 +246,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
     <div
       className="w-full max-w-lg p-6 sm:p-9 select-none animate-in fade-in duration-150 text-left"
       style={{
-        backgroundColor: '#FFFCF6',
-        border: '1px solid #DED5C9',
-        boxShadow: '0 8px 30px rgba(48, 45, 42, 0.08)',
-        color: '#302D2A',
+        backgroundColor: '#FFFFFF',
+        border: '1px solid #DCE7F3',
+        boxShadow: '0 8px 30px rgba(16, 38, 56, 0.08)',
+        color: '#102638',
         fontFamily: "'Inter', sans-serif",
       }}
     >
       {/* Top Bar: Back Button & Logo */}
       <div
         className="flex items-center justify-between pb-4 mb-5"
-        style={{ borderBottom: '1px solid #DED5C9' }}
+        style={{ borderBottom: '1px solid #DCE7F3' }}
       >
         <button
           onClick={onCancel}
-          className="flex items-center gap-1.5 text-xs transition-colors cursor-pointer text-[#81766D] hover:text-[#302D2A]"
+          className="flex items-center gap-1.5 text-xs transition-colors cursor-pointer text-[#64748B] hover:text-[#102638]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Exit</span>
@@ -271,7 +271,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
       {/* Header Info */}
       <div className="mb-5">
         <div className="flex items-center justify-between gap-2 mb-1">
-          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#C77B61]">
+          <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#E83E91]">
             {mode === 'login' && '§ 01 — AUTHENTICATED ACCESS'}
             {mode === 'register' && '§ 02 — INSTITUTIONAL ENROLLMENT'}
             {mode === 'forgot' && '§ 03 — CREDENTIAL RECOVERY'}
@@ -286,32 +286,32 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
               style={{
                 backgroundColor:
                   backendHealth.status === 'connected'
-                    ? '#F4E8E2'
+                    ? '#FDF2F8'
                     : backendHealth.status === 'connecting'
-                    ? '#F7F3EA'
-                    : '#F9EBE8',
+                    ? '#F1F5F9'
+                    : '#FFF1F6',
                 color:
                   backendHealth.status === 'connected'
-                    ? '#C77B61'
+                    ? '#E83E91'
                     : backendHealth.status === 'connecting'
-                    ? '#81766D'
-                    : '#8F4435',
+                    ? '#64748B'
+                    : '#C21872',
                 border: `1px solid ${
                   backendHealth.status === 'connected'
-                    ? '#E6CEC6'
+                    ? '#FBCFE8'
                     : backendHealth.status === 'connecting'
-                    ? '#DED5C9'
-                    : '#D9A69A'
+                    ? '#DCE7F3'
+                    : '#56C6D8'
                 }`,
               }}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
                   backendHealth.status === 'connected'
-                    ? 'bg-[#C77B61]'
+                    ? 'bg-[#E83E91]'
                     : backendHealth.status === 'connecting'
-                    ? 'bg-[#81766D] animate-ping'
-                    : 'bg-[#8F4435]'
+                    ? 'bg-[#64748B] animate-ping'
+                    : 'bg-[#C21872]'
                 }`}
               />
               <span>
@@ -324,7 +324,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
             <button
               type="button"
               onClick={() => setShowEndpointConfig(!showEndpointConfig)}
-              className="p-1 text-[#81766D] hover:text-[#302D2A] cursor-pointer"
+              className="p-1 text-[#64748B] hover:text-[#102638] cursor-pointer"
               title="Configure API Endpoint"
             >
               <Settings className="w-3.5 h-3.5" />
@@ -337,26 +337,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
           <div
             className="mb-4 p-3.5 text-xs space-y-2.5 animate-in fade-in duration-150"
             style={{
-              backgroundColor: '#EAE2D5',
-              border: '1px solid #E6CEC6',
+              backgroundColor: '#E5F0FF',
+              border: '1px solid #FBCFE8',
             }}
           >
             <div className="flex items-center justify-between">
-              <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#C77B61] font-semibold flex items-center gap-1.5">
+              <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#E83E91] font-semibold flex items-center gap-1.5">
                 <Link2 className="w-3.5 h-3.5" />
                 Backend API Endpoint Configuration
               </span>
               <button
                 type="button"
                 onClick={() => setShowEndpointConfig(false)}
-                className="text-[10px] text-[#81766D] hover:text-[#302D2A] cursor-pointer"
+                className="text-[10px] text-[#64748B] hover:text-[#102638] cursor-pointer"
               >
                 Close ✕
               </button>
             </div>
 
             <div>
-              <label className="block text-[10px] font-['JetBrains_Mono',monospace] uppercase text-[#81766D] mb-1">
+              <label className="block text-[10px] font-['JetBrains_Mono',monospace] uppercase text-[#64748B] mb-1">
                 API Base URL (Active: {getApiBaseUrl() || 'None'})
               </label>
               <div className="flex gap-2">
@@ -365,20 +365,20 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                   value={endpointInput}
                   onChange={(e) => setEndpointInput(e.target.value)}
                   placeholder="http://localhost:8000"
-                  className="flex-1 px-2.5 py-1 text-xs font-['JetBrains_Mono',monospace] bg-white border border-[#DED5C9] text-[#302D2A] outline-none focus:border-[#C77B61]"
+                  className="flex-1 px-2.5 py-1 text-xs font-['JetBrains_Mono',monospace] bg-white border border-[#DCE7F3] text-[#102638] outline-none focus:border-[#E83E91]"
                 />
                 <button
                   type="button"
                   onClick={() => testEndpointUrl(endpointInput)}
                   disabled={isTestingEndpoint}
-                  className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#E6CEC6] text-[#C77B61] hover:bg-[#F4E8E2] cursor-pointer"
+                  className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#FBCFE8] text-[#E83E91] hover:bg-[#FDF2F8] cursor-pointer"
                 >
                   {isTestingEndpoint ? 'Testing...' : 'Test'}
                 </button>
                 <button
                   type="button"
                   onClick={saveEndpoint}
-                  className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-[#C77B61] text-white hover:bg-[#B26850] cursor-pointer"
+                  className="px-2.5 py-1 text-[10px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-[#E83E91] text-white hover:bg-[#C21872] cursor-pointer"
                 >
                   Save & Connect
                 </button>
@@ -389,17 +389,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
               <div
                 className="p-2 text-[11px] font-['JetBrains_Mono',monospace]"
                 style={{
-                  backgroundColor: endpointTestMsg.ok ? '#F4E8E2' : '#F9EBE8',
-                  color: endpointTestMsg.ok ? '#302D2A' : '#8F4435',
-                  border: `1px solid ${endpointTestMsg.ok ? '#E6CEC6' : '#D9A69A'}`,
+                  backgroundColor: endpointTestMsg.ok ? '#FDF2F8' : '#FFF1F6',
+                  color: endpointTestMsg.ok ? '#102638' : '#C21872',
+                  border: `1px solid ${endpointTestMsg.ok ? '#FBCFE8' : '#56C6D8'}`,
                 }}
               >
                 {endpointTestMsg.text}
               </div>
             )}
 
-            <div className="flex items-center justify-between text-[10px] text-[#81766D] pt-1.5 border-t border-[#DED5C9]">
-              <span>Run locally: <code className="text-[#302D2A] font-['JetBrains_Mono',monospace]">python -m backend.server</code></span>
+            <div className="flex items-center justify-between text-[10px] text-[#64748B] pt-1.5 border-t border-[#DCE7F3]">
+              <span>Run locally: <code className="text-[#102638] font-['JetBrains_Mono',monospace]">python -m backend.server</code></span>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -407,7 +407,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                     setEndpointInput('http://localhost:8000');
                     testEndpointUrl('http://localhost:8000');
                   }}
-                  className="text-[#C77B61] hover:underline cursor-pointer"
+                  className="text-[#E83E91] hover:underline cursor-pointer"
                 >
                   Localhost:8000
                 </button>
@@ -418,7 +418,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                     setEndpointInput('https://neurodetect-api-xcxc.onrender.com');
                     testEndpointUrl('https://neurodetect-api-xcxc.onrender.com');
                   }}
-                  className="text-[#C77B61] hover:underline cursor-pointer"
+                  className="text-[#E83E91] hover:underline cursor-pointer"
                 >
                   Render Cloud
                 </button>
@@ -426,7 +426,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                 <button
                   type="button"
                   onClick={resetEndpoint}
-                  className="text-[#81766D] hover:underline cursor-pointer"
+                  className="text-[#64748B] hover:underline cursor-pointer"
                 >
                   Reset
                 </button>
@@ -440,9 +440,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
           <div
             className="mb-4 p-2.5 text-xs flex items-center justify-between gap-2.5"
             style={{
-              backgroundColor: backendHealth.status === 'unavailable' ? '#EAE2D5' : '#F9EBE8',
-              border: `1px solid ${backendHealth.status === 'unavailable' ? '#DED5C9' : '#D9A69A'}`,
-              color: backendHealth.status === 'unavailable' ? '#81766D' : '#8F4435',
+              backgroundColor: backendHealth.status === 'unavailable' ? '#E5F0FF' : '#FFF1F6',
+              border: `1px solid ${backendHealth.status === 'unavailable' ? '#DCE7F3' : '#56C6D8'}`,
+              color: backendHealth.status === 'unavailable' ? '#64748B' : '#C21872',
             }}
           >
             <div className="flex items-center gap-2 min-w-0">
@@ -456,7 +456,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
             <button
               type="button"
               onClick={() => setShowEndpointConfig(true)}
-              className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#E6CEC6] text-[#C77B61] hover:bg-[#F4E8E2] shrink-0 cursor-pointer"
+              className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#FBCFE8] text-[#E83E91] hover:bg-[#FDF2F8] shrink-0 cursor-pointer"
             >
               Configure
             </button>
@@ -465,13 +465,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
 
         <h2
           className="text-2xl font-normal tracking-[-0.01em]"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#302D2A' }}
+          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
         >
           {mode === 'login' && 'Clinical Investigator Sign In'}
           {mode === 'register' && 'Institutional Investigator Registration'}
           {mode === 'forgot' && 'Reset Account Credentials'}
         </h2>
-        <p className="text-xs text-[#81766D] mt-1 leading-relaxed">
+        <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
           {mode === 'login' &&
             'Access the electrophysiological signal pipeline, OASIS cohort database, and screening records.'}
           {mode === 'register' &&
@@ -486,37 +486,37 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
         <div
           className="mb-5 p-3 text-xs"
           style={{
-            backgroundColor: '#EAE2D5',
-            border: '1px solid #DED5C9',
+            backgroundColor: '#E5F0FF',
+            border: '1px solid #DCE7F3',
           }}
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#C77B61] font-semibold">
+            <span className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-wider text-[#E83E91] font-semibold">
               Authorized Test Credentials
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={fillDemo}
-                className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#E6CEC6] text-[#C77B61] hover:bg-[#F4E8E2] cursor-pointer"
+                className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#FBCFE8] text-[#E83E91] hover:bg-[#FDF2F8] cursor-pointer"
               >
                 Researcher Demo
               </button>
               <button
                 type="button"
                 onClick={fillAdmin}
-                className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#DED5C9] text-[#302D2A] hover:bg-[#EAE2D5] cursor-pointer"
+                className="px-2 py-0.5 text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider bg-white border border-[#DCE7F3] text-[#102638] hover:bg-[#E5F0FF] cursor-pointer"
               >
                 Admin
               </button>
             </div>
           </div>
-          <div className="text-[11px] font-['JetBrains_Mono',monospace] text-[#81766D] space-y-0.5">
+          <div className="text-[11px] font-['JetBrains_Mono',monospace] text-[#64748B] space-y-0.5">
             <div>
-              <strong className="text-[#302D2A]">Researcher:</strong> demo@neurodetect.org · Password123!
+              <strong className="text-[#102638]">Researcher:</strong> demo@neurodetect.org · Password123!
             </div>
             <div>
-              <strong className="text-[#302D2A]">Admin:</strong> admin@neurodetect.org · AdminSecure2026!
+              <strong className="text-[#102638]">Admin:</strong> admin@neurodetect.org · AdminSecure2026!
             </div>
           </div>
         </div>
@@ -527,16 +527,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
         <div
           className="mb-4 p-3 flex items-start gap-2.5 text-xs animate-in fade-in"
           style={{
-            backgroundColor: '#F9EBE8',
-            border: '1px solid #D9A69A',
-            color: '#8F4435',
+            backgroundColor: '#FFF1F6',
+            border: '1px solid #56C6D8',
+            color: '#C21872',
           }}
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#8F4435]" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#C21872]" />
           <div className="space-y-1 text-left leading-relaxed">
             <span className="block">{error}</span>
             {error.includes('localhost:8000') && (
-              <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#81766D] block mt-1">
+              <span className="text-[10px] font-['JetBrains_Mono',monospace] text-[#64748B] block mt-1">
                 Tip: Run <code>venv\Scripts\python.exe -m backend.server</code> in terminal.
               </span>
             )}
@@ -548,12 +548,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
         <div
           className="mb-4 p-3 flex items-start gap-2.5 text-xs animate-in fade-in"
           style={{
-            backgroundColor: '#F4E8E2',
-            border: '1px solid #E6CEC6',
-            color: '#302D2A',
+            backgroundColor: '#FDF2F8',
+            border: '1px solid #FBCFE8',
+            color: '#102638',
           }}
         >
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#C77B61]" />
+          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#E83E91]" />
           <span className="leading-relaxed">{successNotice}</span>
         </div>
       )}
@@ -563,7 +563,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
         {mode === 'register' && (
           <>
             <div>
-              <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#81766D] mb-1">
+              <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
                 Full Name &amp; Academic Credentials *
               </label>
               <div className="relative">
@@ -572,26 +572,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                   placeholder="e.g. Dr. Sharon Vance, MD, PhD"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full text-xs text-[#302D2A] px-3 py-2 outline-none pl-8"
+                  className="w-full text-xs text-[#102638] px-3 py-2 outline-none pl-8"
                   style={{
-                    backgroundColor: '#FFFCF6',
-                    border: `1px solid ${fieldErrors.name ? '#D9A69A' : '#DED5C9'}`,
+                    backgroundColor: '#FFFFFF',
+                    border: `1px solid ${fieldErrors.name ? '#56C6D8' : '#DCE7F3'}`,
                   }}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = '#C77B61')}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
                   onBlur={(e) =>
-                    (e.currentTarget.style.borderColor = fieldErrors.name ? '#D9A69A' : '#DED5C9')
+                    (e.currentTarget.style.borderColor = fieldErrors.name ? '#56C6D8' : '#DCE7F3')
                   }
                 />
-                <UserIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#81766D]" />
+                <UserIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
               </div>
               {fieldErrors.name && (
-                <span className="text-[10px] text-[#8F4435] mt-0.5 block">{fieldErrors.name}</span>
+                <span className="text-[10px] text-[#C21872] mt-0.5 block">{fieldErrors.name}</span>
               )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#81766D] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
                   Institution or Hospital *
                 </label>
                 <div className="relative">
@@ -600,29 +600,29 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                     placeholder="e.g. Harvard Medical School"
                     value={institution}
                     onChange={(e) => setInstitution(e.target.value)}
-                    className="w-full text-xs text-[#302D2A] px-3 py-2 outline-none pl-8"
+                    className="w-full text-xs text-[#102638] px-3 py-2 outline-none pl-8"
                     style={{
-                      backgroundColor: '#FFFCF6',
-                      border: `1px solid ${fieldErrors.institution ? '#D9A69A' : '#DED5C9'}`,
+                      backgroundColor: '#FFFFFF',
+                      border: `1px solid ${fieldErrors.institution ? '#56C6D8' : '#DCE7F3'}`,
                     }}
-                    onFocus={(e) => (e.currentTarget.style.borderColor = '#C77B61')}
+                    onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
                     onBlur={(e) =>
                       (e.currentTarget.style.borderColor = fieldErrors.institution
-                        ? '#D9A69A'
-                        : '#DED5C9')
+                        ? '#56C6D8'
+                        : '#DCE7F3')
                     }
                   />
-                  <Building2 className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#81766D]" />
+                  <Building2 className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
                 </div>
                 {fieldErrors.institution && (
-                  <span className="text-[10px] text-[#8F4435] mt-0.5 block">
+                  <span className="text-[10px] text-[#C21872] mt-0.5 block">
                     {fieldErrors.institution}
                   </span>
                 )}
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#81766D] mb-1">
+                <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
                   Professional Role
                 </label>
                 <input
@@ -630,13 +630,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                   placeholder="e.g. Principal Investigator"
                   value={designation}
                   onChange={(e) => setDesignation(e.target.value)}
-                  className="w-full text-xs text-[#302D2A] px-3 py-2 outline-none"
+                  className="w-full text-xs text-[#102638] px-3 py-2 outline-none"
                   style={{
-                    backgroundColor: '#FFFCF6',
-                    border: '1px solid #DED5C9',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #DCE7F3',
                   }}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = '#C77B61')}
-                  onBlur={(e) => (e.currentTarget.style.borderColor = '#DED5C9')}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = '#DCE7F3')}
                 />
               </div>
             </div>
@@ -644,7 +644,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
         )}
 
         <div>
-          <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#81766D] mb-1">
+          <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
             Institutional Email Address *
           </label>
           <div className="relative">
@@ -653,34 +653,34 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
               placeholder="investigator@institution.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full text-xs text-[#302D2A] px-3 py-2 outline-none font-['JetBrains_Mono',monospace] pl-8"
+              className="w-full text-xs text-[#102638] px-3 py-2 outline-none font-['JetBrains_Mono',monospace] pl-8"
               style={{
-                backgroundColor: '#FFFCF6',
-                border: `1px solid ${fieldErrors.email ? '#D9A69A' : '#DED5C9'}`,
+                backgroundColor: '#FFFFFF',
+                border: `1px solid ${fieldErrors.email ? '#56C6D8' : '#DCE7F3'}`,
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#C77B61')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
               onBlur={(e) =>
-                (e.currentTarget.style.borderColor = fieldErrors.email ? '#D9A69A' : '#DED5C9')
+                (e.currentTarget.style.borderColor = fieldErrors.email ? '#56C6D8' : '#DCE7F3')
               }
             />
-            <Mail className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#81766D]" />
+            <Mail className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
           </div>
           {fieldErrors.email && (
-            <span className="text-[10px] text-[#8F4435] mt-0.5 block">{fieldErrors.email}</span>
+            <span className="text-[10px] text-[#C21872] mt-0.5 block">{fieldErrors.email}</span>
           )}
         </div>
 
         {mode !== 'forgot' && (
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#81766D]">
+              <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B]">
                 Password {mode === 'register' && '(min. 8 characters)'} *
               </label>
               {mode === 'login' && (
                 <button
                   type="button"
                   onClick={() => switchMode('forgot')}
-                  className="text-[10px] text-[#C77B61] hover:underline cursor-pointer"
+                  className="text-[10px] text-[#E83E91] hover:underline cursor-pointer"
                 >
                   Forgot password?
                 </button>
@@ -692,27 +692,27 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                 placeholder="••••••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full text-xs text-[#302D2A] px-3 py-2 pr-9 outline-none font-['JetBrains_Mono',monospace] pl-8"
+                className="w-full text-xs text-[#102638] px-3 py-2 pr-9 outline-none font-['JetBrains_Mono',monospace] pl-8"
                 style={{
-                  backgroundColor: '#FFFCF6',
-                  border: `1px solid ${fieldErrors.password ? '#D9A69A' : '#DED5C9'}`,
+                  backgroundColor: '#FFFFFF',
+                  border: `1px solid ${fieldErrors.password ? '#56C6D8' : '#DCE7F3'}`,
                 }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = '#C77B61')}
+                onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
                 onBlur={(e) =>
-                  (e.currentTarget.style.borderColor = fieldErrors.password ? '#D9A69A' : '#DED5C9')
+                  (e.currentTarget.style.borderColor = fieldErrors.password ? '#56C6D8' : '#DCE7F3')
                 }
               />
-              <Lock className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#81766D]" />
+              <Lock className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#81766D] hover:text-[#302D2A] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#102638] cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
             {fieldErrors.password && (
-              <span className="text-[10px] text-[#8F4435] mt-0.5 block">{fieldErrors.password}</span>
+              <span className="text-[10px] text-[#C21872] mt-0.5 block">{fieldErrors.password}</span>
             )}
 
             {/* Password Strength Indicator during registration */}
@@ -724,12 +724,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
                       key={step}
                       className="flex-1 rounded-[1px] transition-all"
                       style={{
-                        backgroundColor: step <= strength.score ? strength.color : '#DED5C9',
+                        backgroundColor: step <= strength.score ? strength.color : '#DCE7F3',
                       }}
                     />
                   ))}
                 </div>
-                <div className="text-[9px] font-['JetBrains_Mono',monospace] text-[#81766D] flex justify-between">
+                <div className="text-[9px] font-['JetBrains_Mono',monospace] text-[#64748B] flex justify-between">
                   <span>Strength: {strength.label}</span>
                   <span>PBKDF2-SHA256 Encrypted</span>
                 </div>
@@ -740,7 +740,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
 
         {mode === 'register' && (
           <div>
-            <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#81766D] mb-1">
+            <label className="block text-[10px] uppercase tracking-[0.14em] font-['JetBrains_Mono',monospace] text-[#64748B] mb-1">
               Confirm Password *
             </label>
             <input
@@ -748,20 +748,20 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
               placeholder="••••••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full text-xs text-[#302D2A] px-3 py-2 outline-none font-['JetBrains_Mono',monospace]"
+              className="w-full text-xs text-[#102638] px-3 py-2 outline-none font-['JetBrains_Mono',monospace]"
               style={{
-                backgroundColor: '#FFFCF6',
-                border: `1px solid ${fieldErrors.confirmPassword ? '#D9A69A' : '#DED5C9'}`,
+                backgroundColor: '#FFFFFF',
+                border: `1px solid ${fieldErrors.confirmPassword ? '#56C6D8' : '#DCE7F3'}`,
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = '#C77B61')}
+              onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
               onBlur={(e) =>
                 (e.currentTarget.style.borderColor = fieldErrors.confirmPassword
-                  ? '#D9A69A'
-                  : '#DED5C9')
+                  ? '#56C6D8'
+                  : '#DCE7F3')
               }
             />
             {fieldErrors.confirmPassword && (
-              <span className="text-[10px] text-[#8F4435] mt-0.5 block">
+              <span className="text-[10px] text-[#C21872] mt-0.5 block">
                 {fieldErrors.confirmPassword}
               </span>
             )}
@@ -773,16 +773,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
           disabled={isLoading}
           className="w-full py-2.5 text-xs font-['JetBrains_Mono',monospace] uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer mt-4"
           style={{
-            backgroundColor: '#C77B61',
-            color: '#FFFCF6',
+            backgroundColor: '#E83E91',
+            color: '#FFFFFF',
             border: 'none',
             opacity: isLoading ? 0.7 : 1,
           }}
           onMouseEnter={(e) => {
-            if (!isLoading) e.currentTarget.style.backgroundColor = '#B26850';
+            if (!isLoading) e.currentTarget.style.backgroundColor = '#C21872';
           }}
           onMouseLeave={(e) => {
-            if (!isLoading) e.currentTarget.style.backgroundColor = '#C77B61';
+            if (!isLoading) e.currentTarget.style.backgroundColor = '#E83E91';
           }}
         >
           {isLoading ? (
@@ -806,15 +806,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
 
       {/* Switch Mode Footer */}
       <div
-        className="pt-4 mt-5 text-center text-xs text-[#81766D]"
-        style={{ borderTop: '1px solid #DED5C9' }}
+        className="pt-4 mt-5 text-center text-xs text-[#64748B]"
+        style={{ borderTop: '1px solid #DCE7F3' }}
       >
         {mode === 'login' && (
           <p>
             New clinical investigator?{' '}
             <button
               onClick={() => switchMode('register')}
-              className="text-[#C77B61] hover:underline font-medium cursor-pointer"
+              className="text-[#E83E91] hover:underline font-medium cursor-pointer"
             >
               Enroll institutional profile
             </button>
@@ -825,7 +825,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
             Already enrolled?{' '}
             <button
               onClick={() => switchMode('login')}
-              className="text-[#C77B61] hover:underline font-medium cursor-pointer"
+              className="text-[#E83E91] hover:underline font-medium cursor-pointer"
             >
               Sign in to active station
             </button>
@@ -836,7 +836,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onCancel, onSuccess, initial
             Remembered your credentials?{' '}
             <button
               onClick={() => switchMode('login')}
-              className="text-[#C77B61] hover:underline font-medium cursor-pointer"
+              className="text-[#E83E91] hover:underline font-medium cursor-pointer"
             >
               Back to sign in
             </button>

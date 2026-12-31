@@ -4,7 +4,7 @@ export const BrainVisual: React.FC = () => {
   return (
     <div className="relative w-full max-w-lg aspect-square flex items-center justify-center">
       {/* Subtle background glow */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-[#C77B61]/10 via-[#D9A69A]/10 to-[#D6B56D]/10 rounded-full blur-3xl pulse-glow" />
+      <div className="absolute inset-0 bg-gradient-to-tr from-[#E83E91]/10 via-[#56C6D8]/10 to-[#C084FC]/10 rounded-full blur-3xl pulse-glow" />
 
       {/* SVG Brain & EEG waves graphic */}
       <svg
@@ -15,21 +15,21 @@ export const BrainVisual: React.FC = () => {
       >
         <defs>
           <linearGradient id="brainStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#C77B61" />
-            <stop offset="50%" stopColor="#D9A69A" />
-            <stop offset="100%" stopColor="#D6B56D" />
+            <stop offset="0%" stopColor="#E83E91" />
+            <stop offset="50%" stopColor="#56C6D8" />
+            <stop offset="100%" stopColor="#C084FC" />
           </linearGradient>
 
           <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#C77B61" stopOpacity="0.2" />
-            <stop offset="50%" stopColor="#C77B61" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#D6B56D" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#E83E91" stopOpacity="0.2" />
+            <stop offset="50%" stopColor="#E83E91" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#C084FC" stopOpacity="0.2" />
           </linearGradient>
         </defs>
 
         {/* Outer Circular Reference Coordinates */}
-        <circle cx="250" cy="250" r="220" stroke="#DED5C9" strokeWidth="1" strokeDasharray="4 6" />
-        <circle cx="250" cy="250" r="170" stroke="#DED5C9" strokeWidth="1" strokeDasharray="2 4" />
+        <circle cx="250" cy="250" r="220" stroke="#DCE7F3" strokeWidth="1" strokeDasharray="4 6" />
+        <circle cx="250" cy="250" r="170" stroke="#DCE7F3" strokeWidth="1" strokeDasharray="2 4" />
         
         {/* Minimal 10-20 Electrode Coordinates */}
         {[
@@ -56,9 +56,9 @@ export const BrainVisual: React.FC = () => {
           { cx: 290, cy: 400, label: 'O2' },
         ].map((pt, idx) => (
           <g key={idx}>
-            <circle cx={pt.cx} cy={pt.cy} r="4" fill="#C77B61" className="animate-pulse" />
-            <circle cx={pt.cx} cy={pt.cy} r="9" stroke="#D9A69A" strokeWidth="1" opacity="0.45" />
-            <text x={pt.cx} y={pt.cy - 10} fill="#81766D" fontSize="9" fontWeight="600" textAnchor="middle">
+            <circle cx={pt.cx} cy={pt.cy} r="4" fill="#E83E91" className="animate-pulse" />
+            <circle cx={pt.cx} cy={pt.cy} r="9" stroke="#56C6D8" strokeWidth="1" opacity="0.45" />
+            <text x={pt.cx} y={pt.cy - 10} fill="#64748B" fontSize="9" fontWeight="600" textAnchor="middle">
               {pt.label}
             </text>
           </g>
@@ -67,7 +67,7 @@ export const BrainVisual: React.FC = () => {
         {/* Neural Network Interconnecting Synapses */}
         <path
           d="M180 110 L200 180 M250 60 L250 170 M320 110 L300 180 M200 180 L250 170 M250 170 L300 180 M200 180 L190 260 M250 170 L250 250 M300 180 L310 260 M190 260 L250 250 M250 250 L310 260 M190 260 L200 330 M250 250 L250 330 M310 260 L300 330 M200 330 L250 330 M250 330 L300 330 M200 330 L210 400 M250 330 L250 410 M300 330 L290 400 M210 400 L250 410 M250 410 L290 400"
-          stroke="#81766D"
+          stroke="#64748B"
           strokeWidth="1.2"
           strokeDasharray="2 3"
           opacity="0.6"

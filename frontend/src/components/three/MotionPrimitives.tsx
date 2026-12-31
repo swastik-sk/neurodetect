@@ -23,14 +23,14 @@ export const NeuralPortalTransition: React.FC<{ active: boolean }> = ({ active }
     <div
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center pointer-events-none nd-portal-overlay"
       style={{
-        background: 'radial-gradient(circle at center, rgba(227, 235, 228, 0.88) 0%, rgba(247, 243, 234, 0.98) 70%)',
+        background: 'radial-gradient(circle at center, rgba(227, 235, 228, 0.88) 0%, rgba(241, 245, 249, 0.98) 70%)',
       }}
     >
       <div className="flex flex-col items-center gap-3">
         <div className="nd-portal-ring" />
         <span
           className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.28em]"
-          style={{ color: '#C77B61' }}
+          style={{ color: '#E83E91' }}
         >
           Initializing Neuroscience Workspace
         </span>
@@ -79,16 +79,16 @@ export const NeuralLoadingAnimation: React.FC<{ label?: string }> = ({
     <span className="relative flex h-3 w-3">
       <span
         className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-        style={{ backgroundColor: '#C77B61' }}
+        style={{ backgroundColor: '#E83E91' }}
       />
       <span
         className="relative inline-flex rounded-full h-3 w-3"
-        style={{ backgroundColor: '#C77B61' }}
+        style={{ backgroundColor: '#E83E91' }}
       />
     </span>
     <span
       className="font-['JetBrains_Mono',monospace] text-[11px] uppercase tracking-[0.14em]"
-      style={{ color: '#C77B61' }}
+      style={{ color: '#E83E91' }}
     >
       {label}
     </span>

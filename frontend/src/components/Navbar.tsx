@@ -48,9 +48,9 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
     <header
       className="h-14 sm:h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 select-none"
       style={{
-        backgroundColor: '#EAE2D5',
-        borderBottom: '1px solid #DED5C9',
-        color: '#302D2A',
+        backgroundColor: '#E5F0FF',
+        borderBottom: '1px solid #DCE7F3',
+        color: '#102638',
       }}
     >
       {/* Mobile Hamburger & Page Title & Breadcrumb */}
@@ -58,32 +58,32 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
         {onToggleMobileMenu && (
           <button
             onClick={onToggleMobileMenu}
-            className="md:hidden p-1.5 -ml-1 text-[#302D2A] hover:bg-[#F4E8E2] transition-colors rounded-[2px] cursor-pointer"
+            className="md:hidden p-1.5 -ml-1 text-[#102638] hover:bg-[#FDF2F8] transition-colors rounded-[2px] cursor-pointer"
             title="Open navigation menu"
             aria-label="Toggle navigation drawer"
           >
-            <Menu className="w-5 h-5 text-[#302D2A]" />
+            <Menu className="w-5 h-5 text-[#102638]" />
           </button>
         )}
         <span
           className="hidden xs:inline-block text-[9px] uppercase tracking-[0.2em] font-['JetBrains_Mono',monospace]"
-          style={{ color: '#C77B61' }}
+          style={{ color: '#E83E91' }}
         >
           PLATFORM
         </span>
-        <span className="hidden xs:inline-block" style={{ width: '12px', height: '1px', backgroundColor: '#DED5C9' }} />
+        <span className="hidden xs:inline-block" style={{ width: '12px', height: '1px', backgroundColor: '#DCE7F3' }} />
         <h1
           className="text-base sm:text-lg font-normal tracking-[-0.01em] truncate"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#302D2A' }}
+          style={{ fontFamily: "'Cormorant Garamond', serif", color: '#102638' }}
         >
           {pageTitle}
         </h1>
         <span
           className="hidden sm:inline-block px-2 py-0.5 text-[8px] font-['JetBrains_Mono',monospace] uppercase tracking-wider shrink-0"
           style={{
-            border: '1px solid #E6CEC6',
-            color: '#C77B61',
-            backgroundColor: '#F4E8E2',
+            border: '1px solid #FBCFE8',
+            color: '#E83E91',
+            backgroundColor: '#FDF2F8',
           }}
         >
           Research Protocol
@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
       <div className="flex items-center gap-2 sm:gap-3.5">
         {/* Search Bar */}
         <div className="relative hidden md:block w-56">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2" style={{ color: '#81766D' }} />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2" style={{ color: '#64748B' }} />
           <input
             type="text"
             placeholder="Search records, subjects..."
@@ -103,15 +103,15 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
               setSearchValue(e.target.value);
               onSearch?.(e.target.value);
             }}
-            className="w-full pl-8 pr-3 py-1.5 text-xs text-[#302D2A] placeholder-[#81766D] transition-colors"
+            className="w-full pl-8 pr-3 py-1.5 text-xs text-[#102638] placeholder-[#64748B] transition-colors"
             style={{
-              backgroundColor: '#FFFCF6',
-              border: '1px solid #DED5C9',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #DCE7F3',
               fontFamily: "'Inter', sans-serif",
               outline: 'none',
             }}
-            onFocus={(e) => (e.currentTarget.style.borderColor = '#C77B61')}
-            onBlur={(e) => (e.currentTarget.style.borderColor = '#DED5C9')}
+            onFocus={(e) => (e.currentTarget.style.borderColor = '#E83E91')}
+            onBlur={(e) => (e.currentTarget.style.borderColor = '#DCE7F3')}
           />
         </div>
 
@@ -119,12 +119,12 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
         <div
           className="hidden lg:flex items-center gap-1.5 text-[10px] font-['JetBrains_Mono',monospace] px-2.5 py-1"
           style={{
-            backgroundColor: '#F7F3EA',
-            border: '1px solid #DED5C9',
-            color: '#81766D',
+            backgroundColor: '#F1F5F9',
+            border: '1px solid #DCE7F3',
+            color: '#64748B',
           }}
         >
-          <Calendar className="w-3 h-3 text-[#C77B61]" />
+          <Calendar className="w-3 h-3 text-[#E83E91]" />
           <span>{currentDate}</span>
         </div>
 
@@ -132,14 +132,14 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
         <div
           className="flex items-center gap-1.5 px-2 py-1 text-[8px] sm:text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-wider shrink-0"
           style={{
-            backgroundColor: '#F4E8E2',
-            border: '1px solid #E6CEC6',
-            color: '#C77B61',
+            backgroundColor: '#FDF2F8',
+            border: '1px solid #FBCFE8',
+            color: '#E83E91',
           }}
         >
           <span
             className="w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ backgroundColor: '#C77B61' }}
+            style={{ backgroundColor: '#E83E91' }}
           />
           <span className="hidden xs:inline">API 8000</span>
           <span>LIVE</span>
@@ -151,16 +151,16 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
             onClick={() => setShowNotifications(!showNotifications)}
             className="p-1.5 sm:p-2 transition-colors relative cursor-pointer"
             style={{
-              border: '1px solid #DED5C9',
-              backgroundColor: showNotifications ? '#F4E8E2' : '#FFFCF6',
-              color: '#302D2A',
+              border: '1px solid #DCE7F3',
+              backgroundColor: showNotifications ? '#FDF2F8' : '#FFFFFF',
+              color: '#102638',
             }}
             title="Notifications"
           >
             <Bell className="w-3.5 h-3.5" />
             <span
               className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: '#D9A69A' }}
+              style={{ backgroundColor: '#56C6D8' }}
             />
           </button>
 
@@ -168,38 +168,38 @@ export const Navbar: React.FC<NavbarProps> = ({ pageTitle, onSearch, user, onTog
             <div
               className="absolute right-0 mt-2 w-72 sm:w-80 shadow-md py-2 z-50 animate-in fade-in duration-100"
               style={{
-                backgroundColor: '#FFFCF6',
-                border: '1px solid #DED5C9',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #DCE7F3',
               }}
             >
               <div
                 className="px-3 py-2 flex items-center justify-between"
-                style={{ borderBottom: '1px solid #DED5C9' }}
+                style={{ borderBottom: '1px solid #DCE7F3' }}
               >
                 <span
                   className="text-[9px] font-['JetBrains_Mono',monospace] uppercase tracking-[0.16em]"
-                  style={{ color: '#C77B61' }}
+                  style={{ color: '#E83E91' }}
                 >
                   System Notifications
                 </span>
-                <span className="text-[10px] text-[#81766D]">3 Unread</span>
+                <span className="text-[10px] text-[#64748B]">3 Unread</span>
               </div>
-              <div className="divide-y divide-[#F7F3EA] max-h-64 overflow-y-auto">
+              <div className="divide-y divide-[#F1F5F9] max-h-64 overflow-y-auto">
                 {notifications.map((n) => (
                   <div
                     key={n.id}
-                    className="p-3 transition-colors cursor-pointer hover:bg-[#EAE2D5]"
+                    className="p-3 transition-colors cursor-pointer hover:bg-[#E5F0FF]"
                   >
                     <div className="flex items-center justify-between mb-1">
                       <div className="flex items-center gap-1.5">
-                        {n.type === 'success' && <CheckCircle2 className="w-3 h-3 text-[#C77B61]" />}
-                        {n.type === 'alert' && <AlertCircle className="w-3 h-3 text-[#D9A69A]" />}
-                        {n.type === 'info' && <Info className="w-3 h-3 text-[#D9A69A]" />}
-                        <span className="text-xs font-medium text-[#302D2A]">{n.title}</span>
+                        {n.type === 'success' && <CheckCircle2 className="w-3 h-3 text-[#E83E91]" />}
+                        {n.type === 'alert' && <AlertCircle className="w-3 h-3 text-[#56C6D8]" />}
+                        {n.type === 'info' && <Info className="w-3 h-3 text-[#56C6D8]" />}
+                        <span className="text-xs font-medium text-[#102638]">{n.title}</span>
                       </div>
-                      <span className="text-[9px] font-['JetBrains_Mono',monospace] text-[#81766D]">{n.time}</span>
+                      <span className="text-[9px] font-['JetBrains_Mono',monospace] text-[#64748B]">{n.time}</span>
                     </div>
-                    <p className="text-[11px] text-[#81766D] pl-4 leading-relaxed">{n.desc}</p>
+                    <p className="text-[11px] text-[#64748B] pl-4 leading-relaxed">{n.desc}</p>
                   </div>
                 ))}
               </div>

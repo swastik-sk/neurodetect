@@ -98,12 +98,12 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
     scene.add(bgParticlesGroup);
 
     // Brand Palette
-    const colTeal = new THREE.Color('#C77B61');
-    const colSage = new THREE.Color('#D9A69A');
-    const colPaleSage = new THREE.Color('#EAE2D5');
-    const colLavender = new THREE.Color('#D9A69A');
-    const colTerracotta = new THREE.Color('#C77B61');
-    const colAmber = new THREE.Color('#D6B56D');
+    const colTeal = new THREE.Color('#56C6D8');
+    const colSage = new THREE.Color('#E83E91');
+    const colPaleSage = new THREE.Color('#F0E1F4');
+    const colLavender = new THREE.Color('#C084FC');
+    const colTerracotta = new THREE.Color('#C21872');
+    const colAmber = new THREE.Color('#102638');
 
     // Deterministic PRNG for consistent anatomical geometry
     let seed = 4219;
@@ -443,13 +443,13 @@ export const NeuralNetwork3D: React.FC<NeuralNetwork3DProps> = ({
   if (!webglOk) {
     return (
       <div
-        className={`flex items-center justify-center border border-[#DED5C9] bg-[#EAE2D5] text-center p-8 ${className}`}
+        className={`flex items-center justify-center border border-[#DCE7F3] bg-[#E5F0FF] text-center p-8 ${className}`}
       >
         <div>
-          <p className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#C77B61] mb-2">
+          <p className="font-['JetBrains_Mono',monospace] text-[10px] uppercase tracking-[0.2em] text-[#E83E91] mb-2">
             Cortical Connectome Model
           </p>
-          <p className="font-['Cormorant_Garamond',serif] text-2xl text-[#302D2A]">
+          <p className="font-['Cormorant_Garamond',serif] text-2xl text-[#102638]">
             1,550 Cortical Nodes · 10-20 Montage Active
           </p>
         </div>
